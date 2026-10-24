@@ -20,6 +20,29 @@ MonoBehaviour:
   SegmentSpring: 1000
   SegmentDamper: 80
   AngularLimitDegrees: 80
+  SolverIterations: 24
+  SolverVelocityIterations: 12
+  LinearDamping: 1.5
+  AngularDamping: 3
+  JointAngularDamper: 0.05
+  SegmentFriction: 0.3
+  SleepThreshold: 0.01
+  MaxDepenetrationVelocity: 0.5
+  MaxPlugToSegmentMassRatio: 10
+  PlugBackOffset: 0.15
+  SlackFraction: 0.05
+  MaxSlackScale: 1.25
+  PlugSlideSpeed: 1.5
+  SeatGraceSeconds: 1
+  SettleEnergy: 0.01
+  SettleWithinSeconds: 2
+  SettleStaySeconds: 10
+  TubeRadius: 0.025
+  TubeSides: 6
+  SplineSubdivisions: 4
+  CableColor:
+    serializedVersion: 2
+    rgba: 4279174917
   SnapStretch: 0.15
   SnapSeconds: 0.5
   PopOutStretch: 0.1
@@ -27,3 +50,27 @@ MonoBehaviour:
   ReelReadySeconds: 3
   PiecesDespawnSeconds: 8
   PlugReach: 1.5
+  TierAmps:
+  - 5
+  - 10
+  - 20
+  OverloadBaseHeat: 0.6
+  HeatPerOverloadRatio: 7.8
+  HeatCoolPerSecond: 4
+  MeltHeat: 100
+  WarmHeat: 40
+  GlowHeat: 70
+  SmokeHeat: 90
+  MarkerHeat: 70
+  HeatSyncStep: 2
+  TierColors:
+  - serializedVersion: 2
+    rgba: 4293324526
+  - serializedVersion: 2
+    rgba: 4280187632
+  - serializedVersion: 2
+    rgba: 4279174917
+  TierRadius:
+  - 0.7
+  - 1
+  - 1.45

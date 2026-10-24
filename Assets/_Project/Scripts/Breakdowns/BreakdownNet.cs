@@ -231,7 +231,7 @@ namespace PowerCutCrew.Breakdowns
         {
             GeneratorNet gen = GeneratorNet.Instance;
             int spot = _director.PickSweetSpot();
-            int outlet = _director.PickOutlet(gen.Grid.ConnectedOutlets(), gen.Outlets.Length);
+            int outlet = _director.PickOutlet(gen.Grid.ConnectedOutlets(), gen.OutletCount);
             if (!_model.Start(type, spot, outlet)) { return; }
             if (type == BreakdownType.Breaker) { _leverUp.Value = false; }
             NetMetrics.Count("breakdowns");
@@ -417,7 +417,7 @@ namespace PowerCutCrew.Breakdowns
             if (!IsServer || _model == null || _model.IsActive(type)) { return false; }
             GeneratorNet gen = GeneratorNet.Instance;
             int spot = sweetSpot >= 0 ? sweetSpot : _director.PickSweetSpot();
-            int pick = outlet >= 0 ? outlet : _director.PickOutlet(gen.Grid.ConnectedOutlets(), gen.Outlets.Length);
+            int pick = outlet >= 0 ? outlet : _director.PickOutlet(gen.Grid.ConnectedOutlets(), gen.OutletCount);
             if (!_model.Start(type, spot, pick)) { return false; }
             if (type == BreakdownType.Breaker) { _leverUp.Value = false; }
             NetMetrics.Count("breakdowns");

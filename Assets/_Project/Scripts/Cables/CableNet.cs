@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using PowerCutCrew.Core;
 using PowerCutCrew.Generator;
 using PowerCutCrew.Net;
 using Unity.Netcode;
@@ -22,13 +23,25 @@ namespace PowerCutCrew.Cables
         /// <summary>Host: a snapped cable asks for a fresh one on this outlet (raised after the reel delay).</summary>
         public static event Action<int> RespawnRequested;
 
+        /// <summary>Host: a cable melted (outlet, the socket it was plugged into).</summary>
+        public static event Action<int, int> Melted;
+
+        /// <summary>Every machine: a sound should play (no sounds in the project yet: the hook).</summary>
+        public static event Action<CableSound, Vector3> Sound;
+
         [SerializeField] private Mesh _segmentMesh;
         [SerializeField] private Material _segmentMaterial;
+        [Tooltip("The plug look for each tier: white, orange, black.")]
+        [SerializeField] private Material[] _plugTierMaterials;
+        [Tooltip("Smoke and sparks of a cable that is about to melt (an unlit particle material).")]
+        [SerializeField] private Material _fxMaterial;
 
         private readonly NetworkVariable<int> _outlet = new NetworkVariable<int>(-1);
         private readonly NetworkVariable<byte> _state = new NetworkVariable<byte>((byte)CableState.Fresh);
         private readonly NetworkVariable<int> _socket = new NetworkVariable<int>(-1);
         private readonly NetworkVariable<int> _snapIndex = new NetworkVariable<int>(-1);
+        private readonly NetworkVariable<byte> _tier = new NetworkVariable<byte>(0);
+        private readonly NetworkVariable<byte> _heat = new NetworkVariable<byte>(0);
 
         private Transform[] _bodies;        // segments 0..N-1, then the plug (this transform)
         private Rigidbody[] _rbs;
@@ -61,6 +74,13 @@ namespace PowerCutCrew.Cables
         private CableModel _model;
         private PowerSocket _socketRef;
         private float _stretch;
+        private CableHeatModel _heatModel;
+        private int _tubeLongest;
+        private int _shownTier = -1;
+        private float _shownHeat = -1f;
+        private float _loadAmps;
+        private bool _melted;
+        private ParticleSystem _smoke, _sparks;
         // diagnostics: why a cable came loose (see Cause)
         private float _plugInAt, _lastHitAt = -100f, _nextTrace;
         private string _lastHitName = "";
@@ -77,6 +97,37 @@ namespace PowerCutCrew.Cables
         public float Stretch => _stretch;
         public int SnapIndex => _snapIndex.Value;
         public Transform[] Bodies => _bodies;
+
+        /// <summary>The tier of this cable: 0 white 5 A, 1 orange 10 A, 2 black 20 A (counted from the start tier).</summary>
+        public int Tier => _tier.Value;
+
+        /// <summary>How hot the cable is, 0 to 100 (the host exact value, the synced one elsewhere).</summary>
+        public float Heat => IsServer && _heatModel != null ? _heatModel.Heat : _heat.Value;
+
+        public CableHeatStage HeatStage => CableHeatModel.StageOf(CableTuning.Instance.ToHeatSettings(), Heat);
+
+        /// <summary>Host: the amps this cable carries right now.</summary>
+        public float LoadAmps => _loadAmps;
+
+        /// <summary>This cable rating in amps.</summary>
+        public float RatingAmps => RatingOf(Outlet, Tier);
+
+        public bool HasMelted => _melted;
+
+        /// <summary>The rating of the cable on an outlet: from the upgrades when there is a shop, else from the tuning.</summary>
+        public static float RatingOf(int outlet, int tier)
+        {
+            IUpgradeLevels levels = UpgradeLevels.Current;
+            if (levels != null && outlet >= 0) { return levels.CableAmps(outlet); }
+            float[] amps = CableTuning.Instance.TierAmps;
+            return amps[Mathf.Clamp(tier, 0, amps.Length - 1)];
+        }
+
+        private static int TierOf(int outlet)
+        {
+            IUpgradeLevels levels = UpgradeLevels.Current;
+            return levels != null ? levels.CableTier(outlet) : 0;
+        }
 
         /// <summary>The newest cable of an outlet that is not a dead pile of pieces.</summary>
         public static CableNet ForOutlet(int outlet)
@@ -124,6 +175,7 @@ namespace PowerCutCrew.Cables
             _stream.SetBodies(_bodies);
 
             int longest = CableSpline.SampleCount(t.SegmentCount + 3, t.SplineSubdivisions) + 2 + t.SplineSubdivisions * 4;   // outlet + every segment + plug end (two tubes share this)
+            _tubeLongest = longest;
             _tube = new CableTubeMesh(t.TubeSides, t.TubeRadius, longest);
             _points.Capacity = Mathf.Max(_points.Capacity, t.SegmentCount + 3);
             _pieceB.Capacity = Mathf.Max(_pieceB.Capacity, t.SegmentCount + 3);
@@ -195,6 +247,8 @@ namespace PowerCutCrew.Cables
             CableTuning t = CableTuning.Instance;
             _outlet.Value = outlet;
             _model = new CableModel(t.ToSettings());
+            _heatModel = new CableHeatModel(t.ToHeatSettings());
+            _tier.Value = (byte)TierOf(outlet);
             _state.Value = (byte)CableState.Fresh;
 
             int n = t.SegmentCount;
@@ -203,7 +257,8 @@ namespace PowerCutCrew.Cables
             Vector3 outwards = outletT.forward;
             outwards.y = 0f;
             outwards.Normalize();
-            Vector3[] pos = Coil(outletT.position, outwards, n + 1, length);
+            // the third and fourth cable lie on top of the first two (their outlets are above): the same coil, a little higher, so they never start inside each other
+            Vector3[] pos = Coil(outletT.position, outwards, n + 1, length, outlet >= 2 ? 0.25f : 0.05f);
 
             _rbs = new Rigidbody[n + 1];
             _joints = new ConfigurableJoint[n + 1];
@@ -299,12 +354,12 @@ namespace PowerCutCrew.Cables
         }
 
         /// <summary>A flat spiral on the ground starting at the outlet: bodies spaced one segment length apart.</summary>
-        private static Vector3[] Coil(Vector3 outlet, Vector3 outwards, int count, float step)
+        private static Vector3[] Coil(Vector3 outlet, Vector3 outwards, int count, float step, float height = 0.05f)
         {
             var pos = new Vector3[count];
             pos[0] = outlet;
             Vector3 side = Vector3.Cross(Vector3.up, outwards);
-            Vector3 centre = new Vector3(outlet.x, 0.05f, outlet.z) + outwards * 0.9f;
+            Vector3 centre = new Vector3(outlet.x, height, outlet.z) + outwards * 0.9f;
             float theta = Mathf.PI;               // start on the generator side of the coil
             float r = 0.5f;
             for (int i = 1; i < count; i++)
@@ -312,7 +367,7 @@ namespace PowerCutCrew.Cables
                 theta += step / r;
                 r = 0.5f + 0.09f * (theta - Mathf.PI);
                 Vector3 p = centre + (outwards * Mathf.Cos(theta) + side * Mathf.Sin(theta)) * r;
-                p.y = 0.05f;
+                p.y = height;
                 pos[i] = p;
             }
             return pos;
@@ -359,6 +414,7 @@ namespace PowerCutCrew.Cables
 
             if (_model.State == CableState.Plugged && _socketRef != null) { TickSeat(); }
 
+            TickHeat();
             _stretch = ComputeStretch();
             if (_plugInAt > 0f && Time.time - _plugInAt < 4f && Time.time >= _nextTrace && LaunchArgs.Has("-cabletrace"))
             {
@@ -387,6 +443,124 @@ namespace PowerCutCrew.Cables
                     NetworkObject.Despawn(true);
                     break;
             }
+        }
+
+        /// <summary>Host: the cable tier follows its outlet upgrade; the load heats it above its rating; at the melt heat it melts.</summary>
+        private float _pinnedHeat = -1f;
+
+        /// <summary>Host, doc screenshots and tests: hold the cable at this heat (a negative value lets it heat and cool by the rules again).</summary>
+        public void HostDevPinHeat(float heat)
+        {
+            _pinnedHeat = heat;
+            if (heat >= 0f && _heatModel != null) { _heatModel.Set(heat); }
+        }
+
+        /// <summary>Host, doc screenshots and tests: melt this cable now (it has to be plugged in).</summary>
+        public void HostDevMelt()
+        {
+            if (IsServer && _model != null && _model.State == CableState.Plugged) { HostOnMelted(); }
+        }
+
+        private void TickHeat()
+        {
+            if (_heatModel == null || _melted) { return; }
+            if (_pinnedHeat >= 0f)
+            {
+                _heatModel.Set(_pinnedHeat);
+                _heat.Value = (byte)Mathf.Clamp(Mathf.RoundToInt(_pinnedHeat), 0, 100);
+                int pinnedTier = TierOf(Outlet);
+                if (_tier.Value != pinnedTier) { _tier.Value = (byte)pinnedTier; }
+                return;
+            }
+            int tier = TierOf(Outlet);
+            if (_tier.Value != tier) { _tier.Value = (byte)tier; }
+            GeneratorNet gen = GeneratorNet.Instance;
+            float load = 0f;
+            if (_model.State == CableState.Plugged && gen != null && gen.Feeds(_model.SocketId)) { load = gen.Grid.DrawOnOutlet(Outlet); }
+            _loadAmps = load;
+            if (_heatModel.Tick(Time.fixedDeltaTime, load, RatingOf(Outlet, tier)) && _model.State == CableState.Plugged) { HostOnMelted(); }
+            float step = Mathf.Max(1f, CableTuning.Instance.HeatSyncStep);
+            byte shown = (byte)Mathf.Clamp(Mathf.RoundToInt(_heatModel.Heat / step) * Mathf.RoundToInt(step), 0, 100);
+            if (_heat.Value != shown) { _heat.Value = shown; }
+        }
+
+        /// <summary>Host: too many amps for too long. The snap path runs with another reason: the generator end of the rope drops, the plug stays in its socket (dead, no longer blocking it), the building goes dark, and the usual timers bring a fresh cable.</summary>
+        private void HostOnMelted()
+        {
+            int socketId = _model.SocketId;
+            if (!_model.Melt()) { return; }
+            _melted = true;
+            ulong holder = _item.HolderClientId;
+            if (_joints[1] != null) { Destroy(_joints[1]); _joints[1] = null; }
+            _item.ServerSetLocked(true);
+            ReleaseSocket();
+            _item.Body.isKinematic = true;
+            foreach (Collider c in GetComponents<Collider>()) { c.enabled = false; }
+            _snapIndex.Value = 1;
+            PublishState();
+            _heat.Value = 100;
+            NetMetrics.Count("cablesMelted");
+            NetMetrics.Count("cableMelted_outlet" + Outlet);
+            Debug.Log($"[Cable] outlet {Outlet} MELTED: {_loadAmps:F1} A on a {RatingAmps:F0} A cable (tier {Tier}), plug stays in the socket (holder {holder})");
+            Melted?.Invoke(Outlet, socketId);
+            MeltedRpc();
+        }
+
+        [Rpc(SendTo.Everyone)]
+        private void MeltedRpc()
+        {
+            Sound?.Invoke(CableSound.Pop, transform.position);
+            EnsureFx();
+            EmitFx(_sparks, transform.position, 40);
+            EmitFx(_smoke, transform.position, 25);
+        }
+
+        private static void EmitFx(ParticleSystem ps, Vector3 at, int count)
+        {
+            if (ps == null) { return; }
+            ps.transform.position = at;
+            ps.Emit(count);
+        }
+
+        /// <summary>The smoke and spark emitters, made the first time a cable gets that hot.</summary>
+        private void EnsureFx()
+        {
+            if (_smoke != null || _fxMaterial == null) { return; }
+            _smoke = MakeFx("HeatSmoke", new Color(0.35f, 0.35f, 0.36f, 0.8f), 1.2f, 0.9f, 0.18f, 0f, -0.05f, 25f);
+            _sparks = MakeFx("HeatSparks", new Color(1f, 0.75f, 0.2f, 1f), 0.5f, 2.5f, 0.04f, 0f, 0.8f, 55f);
+        }
+
+        private ParticleSystem MakeFx(string name, Color color, float life, float speed, float size, float rate, float gravity, float angle)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(_segmentRoot.transform, false);
+            go.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            ParticleSystem.MainModule main = ps.main;
+            main.playOnAwake = false;
+            main.loop = true;
+            main.startLifetime = life;
+            main.startSpeed = speed;
+            main.startSize = size;
+            main.startColor = color;
+            main.gravityModifier = gravity;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            ParticleSystem.EmissionModule emission = ps.emission;
+            emission.rateOverTime = rate;
+            ParticleSystem.ShapeModule shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = angle;
+            shape.radius = 0.03f;
+            ParticleSystem.ColorOverLifetimeModule col = ps.colorOverLifetime;
+            col.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(0.9f, 0f), new GradientAlphaKey(0f, 1f) });
+            col.color = grad;
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.renderMode = ParticleSystemRenderMode.Billboard;
+            r.sharedMaterial = _fxMaterial;
+            return ps;
         }
 
         private void PublishState()
@@ -691,8 +865,62 @@ namespace PowerCutCrew.Cables
                     if (d.sqrMagnitude > 1e-6f) { transform.rotation = Quaternion.LookRotation(d); }
                 }
             }
+            UpdateLook();
             RebuildTube();
         }
+
+        /// <summary>The cable look: thickness and colour of its tier, tinted orange when warm, glowing red when hot, smoking and sparking just before it melts. All from the synced tier and heat.</summary>
+        private void UpdateLook()
+        {
+            if (_tubeMaterial == null) { return; }
+            CableTuning t = CableTuning.Instance;
+            int tier = Mathf.Clamp(_tier.Value, 0, t.TierColors.Length - 1);
+            if (tier != _shownTier)
+            {
+                _shownTier = tier;
+                _tube = new CableTubeMesh(t.TubeSides, t.TubeRadius * t.TierRadius[Mathf.Clamp(tier, 0, t.TierRadius.Length - 1)], _tubeLongest);
+                if (_plugTierMaterials != null && tier < _plugTierMaterials.Length && _plugTierMaterials[tier] != null && _item.VisualRoot != null)
+                {
+                    foreach (Renderer r in _item.VisualRoot.GetComponentsInChildren<Renderer>()) { r.sharedMaterial = _plugTierMaterials[tier]; }
+                }
+                _shownHeat = -1f;
+            }
+            float heat = Heat;
+            if (Mathf.Approximately(heat, _shownHeat)) { return; }
+            _shownHeat = heat;
+            Color baseColor = t.TierColors[tier];
+            Color warm = new Color(1f, 0.45f, 0.1f);
+            Color hot = new Color(1f, 0.12f, 0.05f);
+            float w = Mathf.InverseLerp(t.WarmHeat, t.GlowHeat, heat);
+            float g = Mathf.InverseLerp(t.GlowHeat, t.MeltHeat, heat);
+            Color color = Color.Lerp(Color.Lerp(baseColor, warm, w), hot, g);
+            _tubeMaterial.SetColor("_BaseColor", color);
+            _tubeMaterial.color = color;
+            bool glowing = heat >= t.GlowHeat;
+            if (glowing) { _tubeMaterial.EnableKeyword("_EMISSION"); } else { _tubeMaterial.DisableKeyword("_EMISSION"); }
+            _tubeMaterial.SetColor("_EmissionColor", glowing ? hot * (1f + 2.5f * g) : Color.black);
+            if (heat >= t.SmokeHeat) { EnsureFx(); }
+        }
+
+        private void Update()
+        {
+            if (_smoke == null || _bodies == null) { return; }
+            bool smoking = Heat >= CableTuning.Instance.SmokeHeat && State != CableState.Snapped;
+            ParticleSystem.EmissionModule se = _smoke.emission, pe = _sparks.emission;
+            se.rateOverTime = smoking ? 14f : 0f;
+            pe.rateOverTime = smoking ? 18f : 0f;
+            if (smoking)
+            {
+                // from the middle of the rope: the part that is hot
+                Vector3 at = _bodies[_bodies.Length / 2].position + Vector3.up * 0.1f;
+                _smoke.transform.position = at;
+                _sparks.transform.position = at;
+                if (!_smoke.isPlaying) { _smoke.Play(); _sparks.Play(); }
+                if (Time.time > _nextCreak) { _nextCreak = Time.time + 2f; Sound?.Invoke(CableSound.Creak, at); }
+            }
+        }
+
+        private float _nextCreak;
 
         /// <summary>
         /// One continuous tube: a Catmull-Rom spline through the rope points, from exactly the generator outlet to exactly the back of the plug
@@ -771,6 +999,9 @@ namespace PowerCutCrew.Cables
             _tube.AddTube(_samples);
         }
     }
+
+    /// <summary>What a cable sounds like (no sounds in the project yet: <see cref="CableNet.Sound"/> is where audio plugs in).</summary>
+    public enum CableSound : byte { Creak, Pop }
 
     /// <summary>Forwards collisions of a rope segment to its cable (host diagnostics).</summary>
     public class CableContact : MonoBehaviour

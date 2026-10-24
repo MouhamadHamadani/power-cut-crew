@@ -24,5 +24,6 @@ MonoBehaviour:
   StartChanceCold: 0.35
   StartChancePerFailedPull: 0.25
   GuaranteedAtPull: 4
+  StartOutlets: 2
   StartFuel: 20
   SyncRateHz: 4

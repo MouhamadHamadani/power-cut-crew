@@ -51,7 +51,7 @@ namespace PowerCutCrew.Shift
             {
                 sb.Append($"shift={shift.State},{F(shift.TimeLeft)},{shift.Money}");
                 ShiftSummaryData s = shift.Summary;
-                sb.Append($";sum={s.BreakdownsFixed},{F(s.AvgFixSeconds)},{F(s.UptimePercent)}");
+                sb.Append($";sum={s.BreakdownsFixed},{F(s.AvgFixSeconds)},{F(s.UptimePercent)},{s.CablesMelted}");
             }
             sb.Append(";bld=");
             foreach (BuildingNet b in Sorted()) { sb.Append($"{b.Index}:{b.Window}:{(b.Powered ? 1 : 0)}:{F(b.Happiness)}:{(b.Angry ? 1 : 0)}:{Bubble(b)}|"); }
@@ -82,13 +82,14 @@ namespace PowerCutCrew.Shift
                 v.Field("shift.money", false, money <= shift.Money && shift.Money - money <= MoneyBehind, $"money {money} vs host {shift.Money}");
             }
             string[] sum = Part(report, "sum").Split(',');
-            if (shift != null && sum.Length == 3)
+            if (shift != null && sum.Length == 4)
             {
                 ShiftSummaryData h = shift.Summary;
                 bool changing = Changing("shift.state");   // the summary is written once, in the tick the shift ends
                 v.Field("sum.fixed", changing, sum[0] == h.BreakdownsFixed.ToString(CultureInfo.InvariantCulture), $"summary breakdowns fixed {sum[0]} vs host {h.BreakdownsFixed}");
                 v.Field("sum.avgFix", changing, sum[1] == F(h.AvgFixSeconds), $"summary average fix time {sum[1]} vs host {F(h.AvgFixSeconds)}");
                 v.Field("sum.uptime", changing, sum[2] == F(h.UptimePercent), $"summary uptime {sum[2]} vs host {F(h.UptimePercent)}");
+                v.Field("sum.melted", changing, sum[3] == h.CablesMelted.ToString(CultureInfo.InvariantCulture), $"summary cables melted {sum[3]} vs host {h.CablesMelted}");
             }
             List<BuildingNet> mine = Sorted();
             foreach (string entry in Part(report, "bld").Split('|'))

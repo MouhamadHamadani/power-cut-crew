@@ -1,3 +1,9 @@
 # PowerCutCrew.Cables
 
 Physics rope from generator to building: attach, detach, snap.
+
+## Rating, heat and melting (Prompt 08)
+
+- `CableHeatModel` (plain C#, unit tested): each cable carries the amps of the building it feeds; above its rating it heats by `base + (load / rating - 1) x perRatio` per second, at or below it (or unplugged / unpowered) it cools; at the melt heat it melts. `SecondsToMelt` prints the time-to-melt table. Numbers in `CableTuning` (heat, tier colours and thickness, warning stages 40 / 70 / 90).
+- `CableNet` keeps the tier and the heat as two bytes of NetworkVariable (heat in steps of 2) and draws the look from them: the tube is thin white, medium orange or thick black, tints orange when warm, glows red when hot, smokes and throws sparks near the melt. A melt runs the snap path (`CableModel.Melt`): the generator end of the rope drops, the plug stays pinned in its socket (collider off, socket free), the building goes dark and the usual timers bring a fresh cable.
+- A cable's rating belongs to its outlet (the upgrade), not to the cable object: a new cable on the reel has the outlet's tier. `CableReelTag` is the small "5A / 10A / 20A" tag by each outlet.

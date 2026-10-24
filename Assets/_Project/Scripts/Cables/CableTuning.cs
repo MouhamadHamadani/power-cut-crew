@@ -81,6 +81,50 @@ namespace PowerCutCrew.Cables
         [Header("Plug-in")]
         public float PlugReach = 1.5f;
 
+        [Header("Rating, heat and melting")]
+        [Tooltip("Ratings of the tiers when there is no shop (the upgrade tuning has the real ones): white, orange, black.")]
+        public float[] TierAmps = { 5f, 10f, 20f };
+        [Tooltip("Heat per second as soon as the load is above the cable's rating at all.")]
+        public float OverloadBaseHeat = 0.6f;
+        [Tooltip("Extra heat per second per 1.0 of (load / rating - 1). With the base: 1.1x melts in about 70 s, 1.5x in about 22 s, 2x in about 12 s.")]
+        public float HeatPerOverloadRatio = 7.8f;
+        [Tooltip("Cooling per second at or below the rating, unplugged or unpowered.")]
+        public float HeatCoolPerSecond = 4f;
+        public float MeltHeat = 100f;
+        [Tooltip("The tube tints orange from here ...")]
+        public float WarmHeat = 40f;
+        [Tooltip("... glows red (and creaks) from here ...")]
+        public float GlowHeat = 70f;
+        [Tooltip("... smokes and throws sparks from here.")]
+        public float SmokeHeat = 90f;
+        [Tooltip("The heat marker (screen-space icon) shows from this heat.")]
+        public float MarkerHeat = 70f;
+        [Tooltip("Cable heat goes out in steps of this many degrees.")]
+        public float HeatSyncStep = 2f;
+        [Tooltip("Colour of each tier: white, orange, black.")]
+        public Color32[] TierColors =
+        {
+            new Color32(0xEE, 0xEE, 0xE6, 0xFF),
+            new Color32(0xF0, 0x7A, 0x1E, 0xFF),
+            new Color32(0x05, 0x07, 0x0F, 0xFF),
+        };
+        [Tooltip("Thickness of each tier as a factor of the tube radius: thin, medium, thick.")]
+        public float[] TierRadius = { 0.7f, 1f, 1.45f };
+
+        public CableHeatSettings ToHeatSettings()
+        {
+            return new CableHeatSettings
+            {
+                OverloadBase = OverloadBaseHeat,
+                PerOverloadRatio = HeatPerOverloadRatio,
+                CoolPerSecond = HeatCoolPerSecond,
+                MeltHeat = MeltHeat,
+                WarmHeat = WarmHeat,
+                GlowHeat = GlowHeat,
+                SmokeHeat = SmokeHeat,
+            };
+        }
+
         public CableSettings ToSettings()
         {
             return new CableSettings

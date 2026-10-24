@@ -2,6 +2,7 @@ using System;
 using PowerCutCrew.Breakdowns;
 using PowerCutCrew.Buildings;
 using PowerCutCrew.Cables;
+using PowerCutCrew.Economy;
 using PowerCutCrew.Net;
 using Unity.Netcode;
 using UnityEngine;
@@ -20,6 +21,7 @@ namespace PowerCutCrew.Shift
         public byte Verdict;
         public int BreakdownsFixed;
         public float AvgFixSeconds;
+        public int CablesMelted;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -32,12 +34,13 @@ namespace PowerCutCrew.Shift
             serializer.SerializeValue(ref Verdict);
             serializer.SerializeValue(ref BreakdownsFixed);
             serializer.SerializeValue(ref AvgFixSeconds);
+            serializer.SerializeValue(ref CablesMelted);
         }
 
         public bool Equals(ShiftSummaryData o)
         {
             return UptimePercent.Equals(o.UptimePercent) && Money == o.Money && AngryBuildings == o.AngryBuildings && Overheats == o.Overheats
-                && Snaps == o.Snaps && FailedPulls == o.FailedPulls && Verdict == o.Verdict && BreakdownsFixed == o.BreakdownsFixed && AvgFixSeconds.Equals(o.AvgFixSeconds);
+                && Snaps == o.Snaps && FailedPulls == o.FailedPulls && Verdict == o.Verdict && BreakdownsFixed == o.BreakdownsFixed && AvgFixSeconds.Equals(o.AvgFixSeconds) && CablesMelted == o.CablesMelted;
         }
     }
 
@@ -62,7 +65,10 @@ namespace PowerCutCrew.Shift
 
         private ShiftModel _model;
         private BuildingDirector _director;
-        private float _moneyExact;
+        private float _moneyExact;   // what the buildings paid this shift
+        private int _baseMelts;
+        public readonly int[] MeltsByOutlet = new int[UpgradeId.CableSlots];
+        public readonly float[] PeakOverloadByOutlet = new float[UpgradeId.CableSlots];
         private int _baseOverheats, _baseSnaps, _baseFailedPulls;
         private float _nextTimeSync;
         private ShiftHud _hud;
@@ -71,7 +77,14 @@ namespace PowerCutCrew.Shift
         public ShiftState State => IsServer && _model != null ? _model.State : (ShiftState)_state.Value;
         public float TimeLeft => IsServer && _model != null ? _model.TimeLeft : _timeLeft.Value;
         public int Countdown => IsServer && _model != null ? _model.CountdownNumber : _countdown.Value;
+        /// <summary>The session wallet (host-owned, carried from shift to shift): what the buildings paid, minus what the upgrades cost.</summary>
         public int Money => _money.Value;
+
+        /// <summary>The upgrades of this session (on the same object).</summary>
+        public UpgradeNet Upgrades => GetComponent<UpgradeNet>();
+
+        /// <summary>The shop page is open for everybody (between shifts, the host opens it from the summary).</summary>
+        public bool ShopOpen => Upgrades != null && Upgrades.ShopOpen;
         public int ShiftNumber => _shiftNumber.Value;
         public ShiftSummaryData Summary => _summary.Value;
         public ShiftHud Hud => _hud;
@@ -88,7 +101,12 @@ namespace PowerCutCrew.Shift
                 _model = new ShiftModel(ShiftTuning.Instance.Duration, ShiftTuning.Instance.CountdownSeconds);
                 _timeLeft.Value = _model.TimeLeft;
             }
-            if (IsServer) { BreakdownNet.Started += OnBreakdownStarted; }
+            if (IsServer)
+            {
+                BreakdownNet.Started += OnBreakdownStarted;
+                CableNet.Melted += OnCableMelted;
+                if (Upgrades != null) { Upgrades.ShopAllowed = () => _model != null && _model.State == ShiftState.Summary; }
+            }
             if (_hudPrefab != null)
             {
                 _hud = Instantiate(_hudPrefab);
@@ -98,7 +116,7 @@ namespace PowerCutCrew.Shift
 
         public override void OnNetworkDespawn()
         {
-            if (IsServer) { BreakdownNet.Started -= OnBreakdownStarted; }
+            if (IsServer) { BreakdownNet.Started -= OnBreakdownStarted; CableNet.Melted -= OnCableMelted; }
             if (Instance == this) { Instance = null; }
             if (_hud != null) { Destroy(_hud.gameObject); }
         }
@@ -120,6 +138,7 @@ namespace PowerCutCrew.Shift
         public bool HostAnotherShift()
         {
             if (!IsServer || _model == null || _model.State != ShiftState.Summary) { return false; }
+            if (Upgrades != null) { Upgrades.HostSetShop(false); }
             ResetEverything();
             return true;
         }
@@ -135,8 +154,8 @@ namespace PowerCutCrew.Shift
             if (BreakdownNet.Instance != null) { BreakdownNet.Instance.HostReset(); }
             _model.Reset();
             _moneyExact = 0f;
-            _money.Value = 0;
             _summary.Value = default;
+            if (Upgrades != null) { Upgrades.HostSetShop(false); }   // the wallet and the levels stay: they last for the session
             _timeLeft.Value = _model.TimeLeft;
             NetMetrics.Count("shiftResets");
             int heldAfter = 0, bubblesAfter = 0;
@@ -150,17 +169,25 @@ namespace PowerCutCrew.Shift
         {
             if (!IsSpawned || !IsServer || _model == null) { return; }
             float dt = Time.fixedDeltaTime;
-            ShiftEvent e = _model.Tick(dt);
+            float modelDt = dt;
+            if (_forceEnd && _model.State == ShiftState.Running) { modelDt = _model.TimeLeft + 0.01f; _forceEnd = false; }
+            ShiftEvent e = _model.Tick(modelDt);
             if ((e & ShiftEvent.Started) != 0) { BeginShift(); }
             if (_model.State == ShiftState.Running && _director != null)
             {
-                _moneyExact += _director.Tick(dt);
-                int whole = Mathf.FloorToInt(_moneyExact);
-                if (whole != _money.Value) { _money.Value = whole; }
+                float paid = _director.Tick(dt);
+                _moneyExact += paid;
+                if (Upgrades != null && Upgrades.Wallet != null) { Upgrades.Wallet.Earn(paid); }
+                TrackOverload();
             }
             if ((e & ShiftEvent.Ended) != 0) { EndShift(); }
             PublishState(e != ShiftEvent.None);
         }
+
+        private bool _forceEnd;
+
+        /// <summary>Host, doc screenshots: the shift ends at the next step (the summary, the shop).</summary>
+        public void HostDevEndNow() => _forceEnd = true;
 
         private void BeginShift()
         {
@@ -169,7 +196,9 @@ namespace PowerCutCrew.Shift
             _bubbleRng = new System.Random(LaunchArgs.Seed * 71 + 5);
             if (BreakdownNet.Instance != null && BreakdownNet.Instance.IsServer) { BreakdownNet.Instance.HostBeginShift(); }
             _moneyExact = 0f;
-            _money.Value = 0;
+            _baseMelts = NetMetrics.GetCount("cablesMelted");
+            System.Array.Clear(MeltsByOutlet, 0, MeltsByOutlet.Length);
+            System.Array.Clear(PeakOverloadByOutlet, 0, PeakOverloadByOutlet.Length);
             _baseOverheats = NetMetrics.GetCount("overheats");
             _baseSnaps = NetMetrics.GetCount("snaps");
             _baseFailedPulls = NetMetrics.GetCount("pullsFail");
@@ -204,6 +233,7 @@ namespace PowerCutCrew.Shift
             BreakdownNet breakdowns = BreakdownNet.Instance != null && BreakdownNet.Instance.IsServer ? BreakdownNet.Instance : null;
             var summary = new ShiftSummaryData
             {
+                CablesMelted = NetMetrics.GetCount("cablesMelted") - _baseMelts,
                 BreakdownsFixed = breakdowns != null ? breakdowns.FixedCount : 0,
                 AvgFixSeconds = breakdowns != null ? Mathf.Round(breakdowns.AverageFixSeconds * 10f) / 10f : 0f,
                 UptimePercent = Mathf.Round(uptime * 10f) / 10f,
@@ -215,12 +245,11 @@ namespace PowerCutCrew.Shift
                 Verdict = (byte)ShiftModel.Verdict(uptime, t.LovedFrom, t.GoodFrom, t.MehFrom),
             };
             _summary.Value = summary;
-            _money.Value = summary.Money;
             NetMetrics.Sample("shiftUptimePct", summary.UptimePercent);
             NetMetrics.Sample("shiftMoney", summary.Money);
             NetMetrics.Sample("shiftAngry", summary.AngryBuildings);
             if (breakdowns != null) { breakdowns.HostEndShift(); }
-            Debug.Log($"[Shift] over: uptime {summary.UptimePercent:F1} %, money {summary.Money}, angry {summary.AngryBuildings}, overheats {summary.Overheats}, snaps {summary.Snaps}, failed pulls {summary.FailedPulls}, breakdowns fixed {summary.BreakdownsFixed} (average fix {summary.AvgFixSeconds:F1} s)");
+            Debug.Log($"[Shift] over: uptime {summary.UptimePercent:F1} %, money {summary.Money}, angry {summary.AngryBuildings}, overheats {summary.Overheats}, snaps {summary.Snaps}, failed pulls {summary.FailedPulls}, breakdowns fixed {summary.BreakdownsFixed} (average fix {summary.AvgFixSeconds:F1} s), cables melted {summary.CablesMelted}, wallet {(Upgrades != null && Upgrades.Wallet != null ? Upgrades.Wallet.Shown : 0)}");
             if (_director != null) { _director.End(); _director = null; }
         }
 
@@ -253,8 +282,31 @@ namespace PowerCutCrew.Shift
             speaker.HostShowBubble((BubbleTrigger)((int)BubbleTrigger.Sputter + (int)type), _bubbleRng);   // the triggers follow the breakdown types: sputter, belt, breaker
         }
 
+        /// <summary>Host: a cable melted: its building shouts, and the bots shopping afterwards know which cable it was.</summary>
+        private void OnCableMelted(int outlet, int socketId)
+        {
+            if (outlet >= 0 && outlet < MeltsByOutlet.Length) { MeltsByOutlet[outlet]++; }
+            foreach (BuildingNet b in BuildingNet.All)
+            {
+                if (b != null && b.IsServer && b.IsSpawned && b.Model != null && b.Index == socketId) { b.HostShowBubble(BubbleTrigger.Melt, _bubbleRng); break; }
+            }
+        }
+
+        /// <summary>Host: how far over its rating each cable got this shift (what a shopping bot looks at).</summary>
+        private void TrackOverload()
+        {
+            foreach (CableNet c in CableNet.All)
+            {
+                if (c == null || !c.IsServer || c.Outlet < 0 || c.Outlet >= PeakOverloadByOutlet.Length || c.RatingAmps <= 0f) { continue; }
+                PeakOverloadByOutlet[c.Outlet] = Mathf.Max(PeakOverloadByOutlet[c.Outlet], c.LoadAmps / c.RatingAmps);
+            }
+        }
+
+
         private void PublishState(bool force)
         {
+            UpgradeNet up = Upgrades;
+            if (up != null && up.Wallet != null && _money.Value != up.Wallet.Shown) { _money.Value = up.Wallet.Shown; }
             byte state = (byte)_model.State;
             if (_state.Value != state) { _state.Value = state; }
             if (_countdown.Value != _model.CountdownNumber) { _countdown.Value = _model.CountdownNumber; }

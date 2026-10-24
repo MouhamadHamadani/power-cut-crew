@@ -18,6 +18,7 @@ namespace PowerCutCrew.Cables
         private static readonly ChangeClock Clock = new ChangeClock();
         private static readonly RateTracker HeatRate = new RateTracker();
         private static readonly RateTracker FuelRate = new RateTracker();
+        private static readonly System.Collections.Generic.Dictionary<ulong, RateTracker> CableHeatRate = new System.Collections.Generic.Dictionary<ulong, RateTracker>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
@@ -43,7 +44,7 @@ namespace PowerCutCrew.Cables
                 if (can != null && item.Index >= 0) { sb.Append($"{item.Index}:{F(can.Amount)}|"); }
             }
             sb.Append(";cables=");
-            foreach (CableNet c in CableNet.All) { sb.Append($"{c.NetworkObjectId}:{c.State}:{c.SocketId}|"); }
+            foreach (CableNet c in CableNet.All) { sb.Append($"{c.NetworkObjectId}:{c.State}:{c.SocketId}:{c.Tier}:{c.Heat.ToString("F0", CultureInfo.InvariantCulture)}|"); }
             return sb.ToString();
         }
 
@@ -89,7 +90,7 @@ namespace PowerCutCrew.Cables
             foreach (string entry in Part(report, "cables").Split('|'))
             {
                 string[] kv = entry.Split(':');
-                if (kv.Length != 3) { continue; }
+                if (kv.Length != 5) { continue; }
                 ulong id = ulong.Parse(kv[0], CultureInfo.InvariantCulture);
                 CableNet host = null;
                 foreach (CableNet c in CableNet.All)
@@ -98,6 +99,12 @@ namespace PowerCutCrew.Cables
                 }
                 if (host == null) { continue; }   // despawned on the host while the report was on its way
                 v.Field($"cable{id}", Changing($"cable{id}"), kv[1] == host.State.ToString() && kv[2] == host.SocketId.ToString(), $"cable {id} {kv[1]}/{kv[2]} vs host {host.State}/{host.SocketId}");
+                v.Field($"cable{id}.tier", Changing($"cable{id}.tier"), kv[3] == host.Tier.ToString(), $"cable {id} tier {kv[3]} vs host {host.Tier}");
+                float heat = float.Parse(kv[4], CultureInfo.InvariantCulture);
+                NetTuning net = NetTuning.Instance;
+                float rate = CableHeatRate.TryGetValue(id, out RateTracker tracker) ? tracker.MaxAbsRate(Time.time) : 0f;
+                float heatTolerance = VerifyTolerance.For(net.VerifyHeatBase, rate, net.VerifySnapshotAgeSeconds);
+                v.Field($"cable{id}.heat", Changing($"cable{id}"), Mathf.Abs(heat - host.Heat) <= heatTolerance, $"cable {id} heat {heat:F0} vs host {host.Heat:F0} (tolerance {heatTolerance:F1})");
             }
         }
 
@@ -109,7 +116,13 @@ namespace PowerCutCrew.Cables
             HeatRate.Add(Time.time, gen.Heat);
             FuelRate.Add(Time.time, gen.Fuel);
             Clock.Observe("gen.state", gen.State.ToString(), Time.time);
-            foreach (CableNet c in CableNet.All) { Clock.Observe($"cable{c.NetworkObjectId}", $"{c.Outlet}:{c.State}:{c.SocketId}:{c.GetInstanceID()}", Time.time); }
+            foreach (CableNet c in CableNet.All)
+            {
+                Clock.Observe($"cable{c.NetworkObjectId}", $"{c.Outlet}:{c.State}:{c.SocketId}:{c.GetInstanceID()}", Time.time);
+                Clock.Observe($"cable{c.NetworkObjectId}.tier", c.Tier.ToString(), Time.time);
+                if (!CableHeatRate.TryGetValue(c.NetworkObjectId, out RateTracker tracker)) { CableHeatRate[c.NetworkObjectId] = tracker = new RateTracker(); }
+                tracker.Add(Time.time, c.Heat);
+            }
             foreach (NetworkPhysicsItem item in NetworkPhysicsItem.All)
             {
                 var can = item.GetComponent<FuelCan>();

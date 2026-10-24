@@ -1,5 +1,51 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &398714175699117867
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6665819456928933049}
+  - component: {fileID: 7118131932147662858}
+  m_Layer: 0
+  m_Name: CableHeatMarker3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6665819456928933049
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 398714175699117867}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5462217499648597204}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7118131932147662858
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 398714175699117867}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe5c4062a2cead14b9a4bfcadf853acc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PowerCutCrew.Buildings::PowerCutCrew.Buildings.BuildingMarker
+  _uiPrefab: {fileID: 2582925683310529842, guid: 6d90cafb6487fd4438dee988512bc166, type: 3}
+  _startHidden: 1
 --- !u!1 &2002855151759706724
 GameObject:
   m_ObjectHideFlags: 0
@@ -129,6 +175,52 @@ MonoBehaviour:
   _promptKey: shift.start
   _maxRange: 3
   _hold: 0
+--- !u!1 &2473911765886228191
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7842186492839537119}
+  - component: {fileID: 4756805339780108273}
+  m_Layer: 0
+  m_Name: CableHeatMarker0
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7842186492839537119
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2473911765886228191}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5462217499648597204}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4756805339780108273
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2473911765886228191}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe5c4062a2cead14b9a4bfcadf853acc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PowerCutCrew.Buildings::PowerCutCrew.Buildings.BuildingMarker
+  _uiPrefab: {fileID: 2582925683310529842, guid: 6d90cafb6487fd4438dee988512bc166, type: 3}
+  _startHidden: 1
 --- !u!1 &2569441331534425901
 GameObject:
   m_ObjectHideFlags: 0
@@ -219,6 +311,98 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &4291744090456969213
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2613997078999868096}
+  - component: {fileID: 2902660338246913761}
+  m_Layer: 0
+  m_Name: CableHeatMarker1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2613997078999868096
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4291744090456969213}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5462217499648597204}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2902660338246913761
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4291744090456969213}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe5c4062a2cead14b9a4bfcadf853acc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PowerCutCrew.Buildings::PowerCutCrew.Buildings.BuildingMarker
+  _uiPrefab: {fileID: 2582925683310529842, guid: 6d90cafb6487fd4438dee988512bc166, type: 3}
+  _startHidden: 1
+--- !u!1 &5640099091352987415
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6641166934966993606}
+  - component: {fileID: 8619964604052599903}
+  m_Layer: 0
+  m_Name: CableHeatMarker2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6641166934966993606
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5640099091352987415}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5462217499648597204}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8619964604052599903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5640099091352987415}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe5c4062a2cead14b9a4bfcadf853acc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PowerCutCrew.Buildings::PowerCutCrew.Buildings.BuildingMarker
+  _uiPrefab: {fileID: 2582925683310529842, guid: 6d90cafb6487fd4438dee988512bc166, type: 3}
+  _startHidden: 1
 --- !u!1 &6889954092150631607
 GameObject:
   m_ObjectHideFlags: 0
@@ -230,6 +414,8 @@ GameObject:
   - component: {fileID: 5462217499648597204}
   - component: {fileID: 1661327561840703583}
   - component: {fileID: 3310245149334077370}
+  - component: {fileID: 6415207898698905864}
+  - component: {fileID: 8357142548834979722}
   m_Layer: 0
   m_Name: ShiftManager
   m_TagString: Untagged
@@ -252,6 +438,10 @@ Transform:
   m_Children:
   - {fileID: 2512155170331375007}
   - {fileID: 7409082983479891705}
+  - {fileID: 7842186492839537119}
+  - {fileID: 2613997078999868096}
+  - {fileID: 6641166934966993606}
+  - {fileID: 6665819456928933049}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1661327561840703583
@@ -295,6 +485,36 @@ MonoBehaviour:
   m_EditorClassIdentifier: PowerCutCrew.Shift::PowerCutCrew.Shift.ShiftNet
   ShowTopMostFoldoutHeaderGroup: 1
   _hudPrefab: {fileID: 5945330666135029106, guid: 8a5573ab357d4ec44902dff3a969eea6, type: 3}
+--- !u!114 &6415207898698905864
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6889954092150631607}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc596781642aaed42ab8e9e73dd69b4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PowerCutCrew.Economy::PowerCutCrew.Economy.UpgradeNet
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &8357142548834979722
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6889954092150631607}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5dfbc51bed4682941acd97d5ad457752, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PowerCutCrew.Shift::PowerCutCrew.Shift.CableHeatMarkers
+  _markers:
+  - {fileID: 4756805339780108273}
+  - {fileID: 2902660338246913761}
+  - {fileID: 8619964604052599903}
+  - {fileID: 7118131932147662858}
 --- !u!1 &8014637593281717290
 GameObject:
   m_ObjectHideFlags: 0

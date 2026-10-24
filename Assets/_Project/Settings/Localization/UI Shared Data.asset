@@ -515,6 +515,138 @@ MonoBehaviour:
     m_Key: bld.line.breaker.1
     m_Metadata:
       m_Items: []
+  - m_Id: 4734328263733248
+    m_Key: shift.sum.shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396544
+    m_Key: shift.sum.melted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396545
+    m_Key: gen.outlets_format
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396546
+    m_Key: up.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396547
+    m_Key: up.wallet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396548
+    m_Key: up.host_only
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396549
+    m_Key: up.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396550
+    m_Key: up.name.outlets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396551
+    m_Key: up.name.rating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396552
+    m_Key: up.name.tank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396553
+    m_Key: up.name.fan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396554
+    m_Key: up.name.cable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396555
+    m_Key: up.effect.outlets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396556
+    m_Key: up.effect.rating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396557
+    m_Key: up.effect.tank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396558
+    m_Key: up.effect.fan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396559
+    m_Key: up.effect.cable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396560
+    m_Key: up.now.outlets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396561
+    m_Key: up.now.rating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396562
+    m_Key: up.now.tank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396563
+    m_Key: up.now.fan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396564
+    m_Key: up.now.cable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396565
+    m_Key: up.buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396566
+    m_Key: up.cant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396567
+    m_Key: up.maxed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396568
+    m_Key: up.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396569
+    m_Key: cab.marker.hot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396570
+    m_Key: cab.marker.hot.fix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396571
+    m_Key: help.legend.heat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396572
+    m_Key: tip.melt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396573
+    m_Key: tip.shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396574
+    m_Key: bld.line.melt.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396575
+    m_Key: bld.line.melt.1
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

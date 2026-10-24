@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using PowerCutCrew.Cables;
 using PowerCutCrew.Generator;
 using PowerCutCrew.Net;
 using UnityEngine;
@@ -80,6 +81,7 @@ namespace PowerCutCrew.Buildings
             {
                 BuildingNet b = _buildings[i];
                 if (gen != null) { gen.Grid.SetDraw(b.Index, b.Model.Amps); }
+                if (b.Model.Requesting && !_powered[i]) { AttributeDark(b, gen, dt); }
                 HandleEvents(b, _events[i]);
 
                 // a Requesting building that was in the dark and now has power again: somebody re-plugged it (a sputtering engine's dips are not a re-plug)
@@ -89,6 +91,34 @@ namespace PowerCutCrew.Buildings
                 b.HostPublish();
             }
             return money;
+        }
+
+        /// <summary>
+        /// Diagnostics for bot runs: why a building that wants power is in the dark right now. The seconds go into the metrics as sum_dark_&lt;cause&gt;: the generator is not running
+        /// (off, out of fuel, overheated), a breakdown (a dip of the sputtering engine, the tripped outlet), or cable handling (no plug taken to this building yet, a plug in somebody's
+        /// hand on its way, the cable snapped or melted and the reel is still empty).
+        /// </summary>
+        private static void AttributeDark(BuildingNet b, GeneratorNet gen, float dt)
+        {
+            string cause;
+            PowerSocket socket = b.Socket;
+            if (gen == null || gen.State != GeneratorState.Running) { cause = "generator_" + (gen != null ? gen.State.ToString() : "none"); }
+            else if (socket != null && socket.Occupied)
+            {
+                cause = gen.Grid.IsTripped(b.Index >= 0 && gen.Grid.OutletOf(b.Index) >= 0 ? gen.Grid.OutletOf(b.Index) : -1) ? "breaker" : (gen.InDip ? "sputter" : "other");
+            }
+            else
+            {
+                bool inHand = false, snapped = false;
+                foreach (CableNet c in CableNet.All)
+                {
+                    if (c == null || !c.IsServer) { continue; }
+                    if (c.State == CableState.Held) { inHand = true; }
+                    if (c.State == CableState.Snapped) { snapped = true; }
+                }
+                cause = inHand ? "cable_in_hand" : (snapped ? "cable_snapped_waiting_for_reel" : "no_plug_taken");
+            }
+            NetMetrics.Accumulate("dark_" + cause, dt);
         }
 
         private void HandleEvents(BuildingNet b, BuildingEvent e)

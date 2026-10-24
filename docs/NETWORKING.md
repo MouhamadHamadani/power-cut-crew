@@ -266,3 +266,22 @@ Effects on the host: the sputter's dip and the dead outlet go through `Generator
 Over all bot runs the expected 3 to 5 breakdowns per 10 minutes held up (3, 4); the unit-test simulation gives 4.9. Bugs the runs found and fixed: the spawned wrench's rigidbody started at the origin (inside the generator) and fell through the world, so the item is placed through its body (`BreakdownWorld.PlaceBody`); the bots walked into the generator instead of round it (`BreakdownBot.NextWaypoint`).
 
 Screenshots (`-shot breakdowns`): `breakdown_{sputter,hit,belt,belt_fit,breaker,breaker_reset}_{en,ar}.png`, plus the new `lobby_legend`, `controls_card` and `shift_summary` (seven legend icons, the two new summary lines, "١٥٫٤٪").
+
+## Prompt 08: upgrades, cable ratings and melting
+
+**New on the wire.** `UpgradeNet` (on the shift manager object): one NetworkVariable with a byte per upgrade (8 bytes) and one bool (shop open); both written only on change, a late joiner gets them with the spawn, and every machine keeps its own `UpgradeModel` filled from them, so outlets, rating, tank, fan and each cable's tier come out the same everywhere (`Core.UpgradeLevels.Current`). Purchases are requests (`UpgradeNet.BuyRpc`, any sender): the host buys, any other sender gets `RefusedRpc(NotTheHost)` back and nothing changes (`buyRefused_NotTheHost`). The wallet is the existing money NetworkVariable of `ShiftNet` (the host's `Wallet` mirrored as a whole number), so it needs no new message. `CableNet` gets two bytes: its **tier** (0 to 2) and its **heat** (0 to 100, in steps of 2, only when the stepped value changes), plus one reliable `MeltedRpc` for the pop and sparks. Warm tint, glow, smoke and the heat marker are drawn locally from the heat byte. `ShiftSummaryData` gains `CablesMelted`.
+
+### Verification results (development build, `-netsim bad`, headless bots)
+
+| Run | Result |
+|---|---|
+| Soak (`-breakdown breaker -breakdownat 30`, host + 3 bots, 600 s) | 0 errors, 0 exceptions. 15 trips, 15 resets, average fix **8.6 s**, 0 re-trips (every reset found the load at or under 10 A: no reset happened under overload; that path is covered by the PlayMode test). Uptime 35.8 %, money 385, 2 melts. Host upload 137.8 avg / 293.7 peak |
+| U1 (host + 3 bots, `-shifts 3`, bots shopping) | 0 errors, 0 exceptions on the host and all clients. Shift 1: wallet 0 to 156, 4 breakdowns (avg fix 7.4 s), 1 melt, uptime 18.2 %, bought cable 0 (orange). Shift 2: started with 6, earned 431, 3 breakdowns (8.0 s), 3 melts, uptime 37.0 %, bought cable 1 and the tank. Shift 3: started with 167, earned 154, 3 breakdowns (9.2 s), 0 melts, uptime 26.4 %, wallet 322 unspent (no shop after the last shift). Host upload **119.6 kbps average, 323.1 peak** against the Prompt 07 B1 control (154.6 / 303.8): -23 % on the average, +6 % on the peak, inside the 10 % allowed |
+| U2 (host + 2 bots, joiner about 300 s into shift 2, `-verify`) | 0 errors, 0 mismatches: 24 of 24 comparisons OK (the joiner's 8 reports compared 59 fields each, 1449 compared and 39 skipped in all), the report carried the nine level numbers, every cable's tier and heat |
+| U3 (`-shifts 2 -shiftseconds 120`, every upgrade maxed at the start, wallet 500) | 0 errors. Levels the same at the start of shift 2 and the wallet carried (591, 647 at the end); no cable melted (black 20 A everywhere); shift 2 started with 0 active breakdowns, 0 loose belts and the wrench on its hook |
+| U4 (`-newsession`: quit to the menu after a purchase, host again in the same process) | 0 errors. The new session starts with wallet 0 and every level 0 (outlets 2, rating 10 A, tank 100); `-money` and `-upgradelevels` only start the first session of a process |
+
+**Where the bots' dark time goes** (`sum_dark_*` in the metrics, seconds a building wanted power and had none, over the three shifts of U1): no plug taken to that building yet 1530 s, a plug in somebody's hand on its way 1268 s, snapped or melted cable waiting for the reel 322 s, generator overheated 240 s, generator off 38 s, breaker 6 s, sputter 4 s.
+So the loss is cable handling (about 80 %) and then overheating, not breakdowns (under 1 %). Nothing was tuned for it in this prompt.
+
+Screenshots (`-shot upgrades`): `upgrade_{shop,generator_panel,cable_tiers,cable_warm,cable_glowing,cable_smoking,heat_marker,cable_melt,summary}_{en,ar}.png`, `lobby_legend` and `controls_card` with the eight icons. The Prompt 07 breakdown shots were retaken: the generator panel now has its own sorting order, so smoke, sparks and steam no longer hide it.

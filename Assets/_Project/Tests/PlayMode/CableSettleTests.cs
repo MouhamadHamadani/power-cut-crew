@@ -65,7 +65,7 @@ namespace PowerCutCrew.Tests.PlayMode
             socketObject.GetComponent<PowerSocket>().ServerInit(0, 5f);
             GeneratorNet gen = generator.GetComponent<GeneratorNet>();
             CableNet hostCable = null;
-            for (int outlet = 0; outlet < gen.Outlets.Length; outlet++)
+            for (int outlet = 0; outlet < gen.OutletCount; outlet++)
             {
                 NetworkObject c = SpawnAt(_loop.Cable, gen.Outlets[outlet].position);
                 c.GetComponent<CableNet>().HostInit(outlet);

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a67503d4ed3be4f4b9172b4592d3def6, type: 3}
+  m_Name: UpgradeTuning
+  m_EditorClassIdentifier: PowerCutCrew.Economy::PowerCutCrew.Economy.UpgradeTuning
+  OutletCounts: 020000000300000004000000
+  OutletPrices: fa000000f4010000
+  RatingAmps:
+  - 10
+  - 15
+  - 25
+  RatingPrices: 2c010000bc020000
+  TankCapacities:
+  - 100
+  - 150
+  - 220
+  TankPrices: 78000000fa000000
+  CoolingPerFanLevel: 0.25
+  FanPrices: c800000090010000
+  CableAmps:
+  - 5
+  - 10
+  - 20
+  CablePrices: 9600000090010000
+  StartTier: 0
+  WalletSyncHz: 4

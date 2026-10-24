@@ -520,6 +520,139 @@ MonoBehaviour:
     m_Localized: Who turned off the lights?! Fix the breaker!
     m_Metadata:
       m_Items: []
+  - m_Id: 4734328263733248
+    m_Localized: Upgrade shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396544
+    m_Localized: 'Cables melted: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396545
+    m_Localized: Outlets {0} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396546
+    m_Localized: Upgrade shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396547
+    m_Localized: 'Wallet: {0} $'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396548
+    m_Localized: Host is shopping
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396549
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396550
+    m_Localized: Outlets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396551
+    m_Localized: Rating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396552
+    m_Localized: Fuel tank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396553
+    m_Localized: Cooling fan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396554
+    m_Localized: Cable {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396555
+    m_Localized: "{0} \u2192 {1} outlets"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396556
+    m_Localized: "{0} \u2192 {1} A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396557
+    m_Localized: "{0} \u2192 {1} fuel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396558
+    m_Localized: "Cooling {0} \u2192 {1} %"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396559
+    m_Localized: "{0} \u2192 {1} A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396560
+    m_Localized: '{0} outlets'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396561
+    m_Localized: '{0} A'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396562
+    m_Localized: '{0} fuel'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396563
+    m_Localized: Cooling {0} %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396564
+    m_Localized: '{0} A'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396565
+    m_Localized: Buy {0} $
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396566
+    m_Localized: Can't afford {0} $
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396567
+    m_Localized: Maxed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396568
+    m_Localized: Needs outlet {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396569
+    m_Localized: Cable overheating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396570
+    m_Localized: Swap for a thicker one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396571
+    m_Localized: 'Cable too hot: use a thicker cable or unplug one'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396572
+    m_Localized: 'a cable melts when it carries more amps than its rating: buy a
+      thicker one between shifts'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396573
+    m_Localized: only the host buys upgrades, with the money the street paid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396574
+    m_Localized: My AC just died, Abu Ali's wire is a toaster!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4734328364396575
+    m_Localized: Smells like burnt wire... and my fridge is crying.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

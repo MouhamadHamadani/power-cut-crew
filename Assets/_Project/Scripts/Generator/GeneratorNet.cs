@@ -1,3 +1,5 @@
+using System;
+using PowerCutCrew.Core;
 using PowerCutCrew.Net;
 using Unity.Netcode;
 using UnityEngine;
@@ -30,15 +32,32 @@ namespace PowerCutCrew.Generator
         /// <summary>Host: which cable feeds which socket.</summary>
         public PowerGrid Grid { get; } = new PowerGrid();
 
+        [SerializeField] private GameObject[] _outletCovers;
+
+        /// <summary>Host: an outlet was opened (an upgrade); a fresh cable belongs on it.</summary>
+        public event Action<int> OutletOpened;
+
+        /// <summary>All the outlets of the housing; only the first <see cref="OutletCount"/> are open.</summary>
         public Transform[] Outlets => _outlets;
+
+        /// <summary>How many outlets are open: the upgrade, or the start count when there is no shop.</summary>
+        public int OutletCount
+        {
+            get
+            {
+                IUpgradeLevels levels = UpgradeLevels.Current;
+                int open = levels != null ? levels.OutletCount : GeneratorTuning.Instance.StartOutlets;
+                return Mathf.Clamp(open, 1, _outlets.Length);
+            }
+        }
         public Transform CordPoint => _cordPoint;
 
         public GeneratorState State => IsServer && _model != null ? _model.State : (GeneratorState)_state.Value;
         public float Fuel => IsServer && _model != null ? _model.Fuel : _fuel.Value;
         public float Heat => IsServer && _model != null ? _model.Heat : _heat.Value;
         public float Load => IsServer && _model != null ? _model.LoadAmps : _load.Value;
-        public float Capacity => GeneratorTuning.Instance.Capacity;
-        public float RatedAmps => GeneratorTuning.Instance.RatedAmps;
+        public float Capacity => UpgradeLevels.Current != null ? UpgradeLevels.Current.TankCapacity : GeneratorTuning.Instance.Capacity;
+        public float RatedAmps => UpgradeLevels.Current != null ? UpgradeLevels.Current.RatedAmps : GeneratorTuning.Instance.RatedAmps;
         public bool IsRunning => State == GeneratorState.Running;
 
         /// <summary>Every machine: the heat bar pulses red (the breakdowns set it while the fan belt is gone).</summary>
@@ -73,6 +92,8 @@ namespace PowerCutCrew.Generator
             GeneratorTuning t = GeneratorTuning.Instance;
             _model = new GeneratorModel(t.ToSettings(), t.StartFuel);
             _rng = new System.Random(LaunchArgs.Seed * 7919 + 13);
+            _openOutlets = OutletCount;
+            ApplyUpgrades();
             Publish(true);
         }
 
@@ -83,6 +104,8 @@ namespace PowerCutCrew.Generator
             _model = new GeneratorModel(t.ToSettings(), t.StartFuel);
             Grid.DisconnectAll();
             Grid.ResetTrips();
+            _tuned = default;
+            ApplyUpgrades();
             Publish(true);
         }
 
@@ -127,6 +150,7 @@ namespace PowerCutCrew.Generator
         private void FixedUpdate()
         {
             if (!IsSpawned || !IsServer || _model == null) { return; }
+            ApplyUpgrades();
             GeneratorState before = _model.State;
             _model.Tick(Time.fixedDeltaTime, Grid.Load);
             if (_model.State != before)
@@ -166,8 +190,46 @@ namespace PowerCutCrew.Generator
             _shake = 0.35f;
         }
 
+        // ---------- upgrades ----------
+
+        private int _openOutlets;
+        private Vector3 _tuned;
+
+        /// <summary>Host: the tank, the rating and the fan of the model follow the upgrades; a newly opened outlet is announced.</summary>
+        private void ApplyUpgrades()
+        {
+            IUpgradeLevels levels = UpgradeLevels.Current;
+            if (levels != null)
+            {
+                var now = new Vector3(levels.TankCapacity, levels.RatedAmps, levels.CoolingFactor);
+                if (now != _tuned)
+                {
+                    _tuned = now;
+                    _model.Tune(now.x, now.y, now.z);
+                }
+            }
+            int open = OutletCount;
+            if (open > _openOutlets)
+            {
+                for (int i = _openOutlets; i < open; i++) { OutletOpened?.Invoke(i); }
+                _openOutlets = open;
+            }
+        }
+
+        /// <summary>Every machine: the covers sit on the outlets that are not open yet.</summary>
+        private void ShowOutlets()
+        {
+            int open = OutletCount;
+            for (int i = 0; i < _outlets.Length; i++)
+            {
+                if (_outlets[i] != null && _outlets[i].gameObject.activeSelf != (i < open)) { _outlets[i].gameObject.SetActive(i < open); }
+                if (_outletCovers != null && i < _outletCovers.Length && _outletCovers[i] != null && _outletCovers[i].activeSelf != (i >= open)) { _outletCovers[i].SetActive(i >= open); }
+            }
+        }
+
         private void Update()
         {
+            ShowOutlets();
             if (_shake > 0f)
             {
                 _shake -= Time.deltaTime;

@@ -18,7 +18,8 @@
         "PowerCutCrew.Cables",
         "PowerCutCrew.Buildings",
         "PowerCutCrew.Shift",
-        "PowerCutCrew.Breakdowns"
+        "PowerCutCrew.Breakdowns",
+        "PowerCutCrew.Economy"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

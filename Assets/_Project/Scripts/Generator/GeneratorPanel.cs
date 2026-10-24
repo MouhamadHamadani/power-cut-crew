@@ -10,6 +10,8 @@ namespace PowerCutCrew.Generator
     {
         [SerializeField] private LocalizedRtlText _stateLabel;
         [SerializeField] private LocalizedRtlText _loadLabel;
+        [Tooltip("Optional: \"Outlets 2 / 4\".")]
+        [SerializeField] private LocalizedRtlText _outletsLabel;
         [SerializeField] private RectTransform _fuelBar;
         [SerializeField] private RectTransform _heatBar;
         [SerializeField] private Image _heatImage;
@@ -17,6 +19,7 @@ namespace PowerCutCrew.Generator
         private string _stateKey;
         private float _shownLoad = -1f;
         private float _shownRated = -1f;
+        private int _shownOutlets = -1;
 
         private static string KeyFor(GeneratorState s)
         {
@@ -34,6 +37,13 @@ namespace PowerCutCrew.Generator
         {
             float full = ((RectTransform)bar.parent).rect.width;
             bar.sizeDelta = new Vector2(Mathf.Max(1f, full * Mathf.Clamp01(fill)), 0f);
+        }
+
+        private void Awake()
+        {
+            // drawn after the smoke, sparks and steam that rise past it: the readout is never hidden behind a puff of particles
+            var canvas = GetComponent<Canvas>();
+            if (canvas != null) { canvas.overrideSorting = true; canvas.sortingOrder = 30; }
         }
 
         private void Update()
@@ -54,6 +64,13 @@ namespace PowerCutCrew.Generator
             if (gen.HeatAlarm) { heatColor = Color.Lerp(heatColor, new Color(1f, 0.3f, 0.24f), 0.5f + 0.5f * Mathf.Sin(Time.time * 10f)); }
             _heatImage.color = heatColor;
 
+            if (_outletsLabel != null && gen.OutletCount != _shownOutlets)
+            {
+                _shownOutlets = gen.OutletCount;
+                int open = _shownOutlets, all = gen.Outlets.Length;
+                _outletsLabel.Format = text => string.Format(CultureInfo.InvariantCulture, text, open, all);
+                _outletsLabel.Refresh();
+            }
             float load = gen.Load;
             float rated = gen.RatedAmps;
             if (!Mathf.Approximately(load, _shownLoad) || !Mathf.Approximately(rated, _shownRated))
