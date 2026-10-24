@@ -38,13 +38,15 @@ namespace PowerCutCrew.Editor
             CreateStrings();
             CreateReadabilityStrings();
             CreateBreakdownStrings();
+            CreateUpgradeStrings();
             GenerateIcons();
+            GenerateUpgradeIcons();
             PatchStreams();
 
             GameObject hud = SavePrefab(BuildHud(), "ShiftHud");
             GameObject markerUi = SavePrefab(BuildMarkerUi(), "BuildingMarkerUI");
             GameObject building = SavePrefab(BuildBuilding(markerUi.GetComponent<BuildingMarkerUI>()), "Building");
-            GameObject manager = SavePrefab(BuildShiftManager(hud.GetComponent<ShiftHud>()), "ShiftManager");
+            GameObject manager = SavePrefab(BuildShiftManager(hud.GetComponent<ShiftHud>(), markerUi.GetComponent<BuildingMarkerUI>()), "ShiftManager");
 
             var catalog = LoadOrCreate<BuildingsCatalog>($"{Root}/Config/Resources/BuildingsCatalog.asset");
             catalog.Building = building.GetComponent<NetworkObject>();
@@ -54,6 +56,7 @@ namespace PowerCutCrew.Editor
             RemovePlaceholderWalls();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
+            PatchUpgradeAssets();
             RunBreakdowns();   // the generator's breakdown parts use the marker prefab and the strings built above
             Debug.Log("[Setup] buildings and shift built");
         }
@@ -276,12 +279,12 @@ namespace PowerCutCrew.Editor
             Place(card.rectTransform, 0f, 0f, 1000f, 980f);
             RTLTextMeshPro title = ContentSetup.MakeText("Title", card.rectTransform, "shift.sum.title", ContentSetup.BodyFontEn, ContentSetup.BodyFontAr, 76f, Lamp);
             Place((RectTransform)title.transform, 0f, 420f, 900f, 100f);
-            string[] keys = { "shift.sum.uptime", "shift.sum.money", "shift.sum.angry", "shift.sum.overheats", "shift.sum.snaps", "shift.sum.pulls", "shift.sum.fixed", "shift.sum.fixtime" };
+            string[] keys = { "shift.sum.uptime", "shift.sum.money", "shift.sum.angry", "shift.sum.overheats", "shift.sum.snaps", "shift.sum.pulls", "shift.sum.fixed", "shift.sum.fixtime", "shift.sum.melted" };
             var lines = new RTLTextMeshPro[keys.Length];
             for (int i = 0; i < keys.Length; i++)
             {
                 lines[i] = ContentSetup.MakeText($"Line{i}", card.rectTransform, keys[i], ContentSetup.BodyFontEn, ContentSetup.BodyFontAr, 48f, text);
-                Place((RectTransform)lines[i].transform, 0f, 310f - i * 64f, 900f, 60f);
+                Place((RectTransform)lines[i].transform, 0f, 335f - i * 58f, 900f, 56f);
             }
             RTLTextMeshPro verdict = ContentSetup.MakeText("Verdict", card.rectTransform, "shift.verdict.good", ContentSetup.BodyFontEn, ContentSetup.BodyFontAr, 54f, Lamp);
             verdict.textWrappingMode = TextWrappingModes.Normal;
@@ -290,10 +293,13 @@ namespace PowerCutCrew.Editor
             var hostButtons = new GameObject("HostButtons", typeof(RectTransform));
             hostButtons.transform.SetParent(card.rectTransform, false);
             Place((RectTransform)hostButtons.transform, 0f, -410f, 900f, 100f);
-            Button again = ContentSetup.MakeButton("AnotherShift", hostButtons.transform, "shift.sum.again", new Vector2(420f, 90f));
-            Place((RectTransform)again.transform, -230f, 0f, 420f, 90f);
-            Button menu = ContentSetup.MakeButton("BackToMenu", hostButtons.transform, "shift.sum.menu", new Vector2(420f, 90f));
-            Place((RectTransform)menu.transform, 230f, 0f, 420f, 90f);
+            Button shop = ContentSetup.MakeButton("UpgradeShop", hostButtons.transform, "shift.sum.shop", new Vector2(290f, 90f));
+            Place((RectTransform)shop.transform, -305f, 0f, 290f, 90f);
+            Button again = ContentSetup.MakeButton("AnotherShift", hostButtons.transform, "shift.sum.again", new Vector2(290f, 90f));
+            Place((RectTransform)again.transform, 0f, 0f, 290f, 90f);
+            Button menu = ContentSetup.MakeButton("BackToMenu", hostButtons.transform, "shift.sum.menu", new Vector2(290f, 90f));
+            Place((RectTransform)menu.transform, 305f, 0f, 290f, 90f);
+            ShopPanel shopPanel = BuildShopPanel(summary.transform);
             RTLTextMeshPro waiting = ContentSetup.MakeText("Waiting", card.rectTransform, "shift.sum.waiting", ContentSetup.BodyFontEn, ContentSetup.BodyFontAr, 50f, text);
             Place((RectTransform)waiting.transform, 0f, -410f, 900f, 90f);
 
@@ -312,6 +318,10 @@ namespace PowerCutCrew.Editor
             Set(hud, "_sumPulls", Loc(lines[5]));
             Set(hud, "_sumFixed", Loc(lines[6]));
             Set(hud, "_sumFixTime", Loc(lines[7]));
+            Set(hud, "_sumMelted", Loc(lines[8]));
+            Set(hud, "_summaryCard", card.gameObject);
+            Set(hud, "_shopButton", shop);
+            Set(hud, "_shopPanel", shopPanel);
             Set(hud, "_sumVerdict", Loc(verdict));
             Set(hud, "_hostButtons", hostButtons);
             Set(hud, "_waiting", waiting.gameObject);
@@ -323,7 +333,7 @@ namespace PowerCutCrew.Editor
 
         // ---------- the shift manager (with the clipboard) ----------
 
-        private static GameObject BuildShiftManager(ShiftHud hudPrefab)
+        private static GameObject BuildShiftManager(ShiftHud hudPrefab, BuildingMarkerUI markerUi)
         {
             var root = new GameObject("ShiftManager");
             Material board = Mat("ClipboardBoard", new Color(0.45f, 0.3f, 0.15f));
@@ -342,6 +352,7 @@ namespace PowerCutCrew.Editor
             root.AddComponent<NetworkObject>();
             var shift = root.AddComponent<ShiftNet>();
             Set(shift, "_hudPrefab", hudPrefab);
+            AddUpgradeParts(root, markerUi);
             if (stand == null) { Debug.Log("[Setup] clipboard stand missing"); }
             return root;
         }

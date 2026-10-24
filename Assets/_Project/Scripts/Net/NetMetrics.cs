@@ -29,6 +29,7 @@ namespace PowerCutCrew.Net
 
         private static long _sentBytes, _recvBytes, _sentMsgs, _recvMsgs;
         private static readonly Dictionary<string, int> _counters = new Dictionary<string, int>();
+        private static readonly Dictionary<string, double> _sums = new Dictionary<string, double>();
         private static readonly Dictionary<string, Stat> _stats = new Dictionary<string, Stat>();
         private static readonly object _lock = new object();
 
@@ -62,6 +63,17 @@ namespace PowerCutCrew.Net
         public static void Count(string key, int amount = 1)
         {
             lock (_lock) { _counters[key] = (_counters.TryGetValue(key, out int v) ? v : 0) + amount; }
+        }
+
+        /// <summary>Add an amount to a named total (seconds spent in some state); reported as sum_&lt;key&gt;.</summary>
+        public static void Accumulate(string key, double amount)
+        {
+            lock (_lock) { _sums[key] = (_sums.TryGetValue(key, out double v) ? v : 0.0) + amount; }
+        }
+
+        public static double GetSum(string key)
+        {
+            lock (_lock) { return _sums.TryGetValue(key, out double v) ? v : 0.0; }
         }
 
         /// <summary>Record a sample of a named value (reported as avg / max / count).</summary>
@@ -159,6 +171,7 @@ namespace PowerCutCrew.Net
                 sb.Append($"  \"avgKbpsUp\": {(_sentBytes * 8.0 / 1000.0 / elapsed).ToString("F2", ci)},\n  \"avgKbpsDown\": {(_recvBytes * 8.0 / 1000.0 / elapsed).ToString("F2", ci)},\n");
                 sb.Append($"  \"peakKbpsUp\": {_peakUp.ToString("F2", ci)},\n  \"peakKbpsDown\": {_peakDown.ToString("F2", ci)},\n");
                 foreach (KeyValuePair<string, int> kv in _counters) { sb.Append($"  \"count_{kv.Key}\": {kv.Value},\n"); }
+                foreach (KeyValuePair<string, double> kv in _sums) { sb.Append($"  \"sum_{kv.Key}\": {kv.Value.ToString("F1", ci)},\n"); }
                 foreach (KeyValuePair<string, Stat> kv in _stats)
                 {
                     sb.Append($"  \"{kv.Key}_avg\": {(kv.Value.Sum / Math.Max(1, kv.Value.Count)).ToString("F4", ci)},\n");

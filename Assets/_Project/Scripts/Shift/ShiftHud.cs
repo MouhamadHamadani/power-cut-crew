@@ -1,4 +1,5 @@
 using System.Globalization;
+using PowerCutCrew.Economy;
 using PowerCutCrew.Generator;
 using PowerCutCrew.Localization;
 using PowerCutCrew.Net;
@@ -34,6 +35,10 @@ namespace PowerCutCrew.Shift
         [SerializeField] private LocalizedRtlText _sumPulls;
         [SerializeField] private LocalizedRtlText _sumFixed;
         [SerializeField] private LocalizedRtlText _sumFixTime;
+        [SerializeField] private LocalizedRtlText _sumMelted;
+        [SerializeField] private GameObject _summaryCard;
+        [SerializeField] private Button _shopButton;
+        [SerializeField] private ShopPanel _shopPanel;
         [SerializeField] private LocalizedRtlText _sumVerdict;
         [SerializeField] private GameObject _hostButtons;
         [SerializeField] private GameObject _waiting;
@@ -52,6 +57,8 @@ namespace PowerCutCrew.Shift
         private UnityEngine.Rendering.AmbientMode _ambientModeDay;
 
         public bool SummaryVisible => _summaryRoot != null && _summaryRoot.activeSelf;
+        public bool ShopVisible => _shopPanel != null && _shopPanel.gameObject.activeSelf;
+        public ShopPanel Shop => _shopPanel;
         public string ShownTime => _timeShown;
         public string ShownMoney => _moneyShown;
 
@@ -59,6 +66,12 @@ namespace PowerCutCrew.Shift
         {
             _shift = shift;
             if (_againButton != null) { _againButton.onClick.AddListener(() => _shift.HostAnotherShift()); }
+            if (_shopButton != null)
+            {
+                _shopButton.onClick.AddListener(() => { if (_shift.Upgrades != null) { _shift.Upgrades.HostSetShop(true); } });
+                _shopButton.gameObject.SetActive(!UpgradeNet.Disabled);
+            }
+            if (_shopPanel != null) { _shopPanel.Bind(shift); _shopPanel.gameObject.SetActive(false); }
             if (_menuButton != null) { _menuButton.onClick.AddListener(() => { if (NetSession.Instance != null) { NetSession.Instance.LeaveToMenu(); } }); }
             if (Object.FindFirstObjectByType<EventSystem>() == null)
             {
@@ -92,7 +105,7 @@ namespace PowerCutCrew.Shift
             label.Refresh();
         }
 
-        private string _sumUptimeShown, _sumMoneyShown, _sumAngryShown, _sumOverheatsShown, _sumSnapsShown, _sumPullsShown, _sumFixedShown, _sumFixTimeShown, _verdictShown;
+        private string _sumUptimeShown, _sumMoneyShown, _sumAngryShown, _sumOverheatsShown, _sumSnapsShown, _sumPullsShown, _sumFixedShown, _sumFixTimeShown, _sumMeltedShown, _verdictShown;
 
         private void Update()
         {
@@ -148,7 +161,13 @@ namespace PowerCutCrew.Shift
             {
                 _countdown.gameObject.SetActive(false);
             }
-            if (state == ShiftState.Summary) { UpdateSummary(); }
+            if (state == ShiftState.Summary)
+            {
+                bool shop = _shift.ShopOpen && !UpgradeNet.Disabled;
+                if (_summaryCard != null && _summaryCard.activeSelf == shop) { _summaryCard.SetActive(!shop); }
+                if (_shopPanel != null && _shopPanel.gameObject.activeSelf != shop) { _shopPanel.gameObject.SetActive(shop); }
+                if (!shop) { UpdateSummary(); }
+            }
             UpdateMood(state);
         }
 
@@ -161,6 +180,7 @@ namespace PowerCutCrew.Shift
             SetValues(_sumOverheats, ref _sumOverheatsShown, s.Overheats.ToString(CultureInfo.InvariantCulture), s.Overheats);
             SetValues(_sumSnaps, ref _sumSnapsShown, s.Snaps.ToString(CultureInfo.InvariantCulture), s.Snaps);
             SetValues(_sumPulls, ref _sumPullsShown, s.FailedPulls.ToString(CultureInfo.InvariantCulture), s.FailedPulls);
+            SetValues(_sumMelted, ref _sumMeltedShown, s.CablesMelted.ToString(CultureInfo.InvariantCulture), s.CablesMelted);
             SetValues(_sumFixed, ref _sumFixedShown, s.BreakdownsFixed.ToString(CultureInfo.InvariantCulture), s.BreakdownsFixed);
             string fixTime = s.AvgFixSeconds.ToString("0.#", CultureInfo.InvariantCulture);
             SetValues(_sumFixTime, ref _sumFixTimeShown, fixTime, fixTime);

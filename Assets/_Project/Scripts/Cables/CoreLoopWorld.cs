@@ -47,7 +47,8 @@ namespace PowerCutCrew.Cables
                 so.GetComponent<PowerSocket>().ServerInit(i, a.SocketAmps[i]);
             }
             GeneratorNet gen = GeneratorNet.Instance;
-            for (int outlet = 0; outlet < gen.Outlets.Length; outlet++) { SpawnCable(outlet); }
+            for (int outlet = 0; outlet < gen.OutletCount; outlet++) { SpawnCable(outlet); }
+            gen.OutletOpened += OnOutletOpened;   // an upgrade opens another outlet: a fresh cable goes on its reel
             foreach (NetworkPhysicsItem item in NetworkPhysicsItem.All)
             {
                 var can = item.GetComponent<FuelCan>();
@@ -80,9 +81,14 @@ namespace PowerCutCrew.Cables
             }
             if (gen != null && gen.IsServer && _spawner != null)
             {
-                for (int outlet = 0; outlet < gen.Outlets.Length; outlet++) { SpawnCable(outlet); }
+                for (int outlet = 0; outlet < gen.OutletCount; outlet++) { SpawnCable(outlet); }
             }
             Debug.Log("[World] street reset to the scene defaults");
+        }
+
+        private static void OnOutletOpened(int outlet)
+        {
+            if (NetSession.Instance != null && NetSession.Instance.IsHost && CableNet.ForOutlet(outlet) == null) { SpawnCable(outlet); }
         }
 
         private static void OnRespawnRequested(int outlet)

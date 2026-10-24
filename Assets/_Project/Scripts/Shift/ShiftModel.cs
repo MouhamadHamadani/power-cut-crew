@@ -27,6 +27,7 @@ namespace PowerCutCrew.Shift
         public int FailedPulls;
         public int BreakdownsFixed;
         public float AvgFixSeconds;
+        public int CablesMelted;
     }
 
     /// <summary>

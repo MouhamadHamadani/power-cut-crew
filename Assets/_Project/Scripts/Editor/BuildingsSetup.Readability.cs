@@ -105,7 +105,7 @@ namespace PowerCutCrew.Editor
             float[] arrowPts = { 8f, 10f, 120f, 64f, 8f, 118f, 34f, 64f };
             _arrowSprite = MakeIcon("status_arrow", (x, y) => InPolygon(x, y, arrowPts));
             Sprite[] breakdownIcons = MakeBreakdownIcons();
-            _statusIcons = new[] { moon, bulb, bolt, angry, breakdownIcons[0], breakdownIcons[1], breakdownIcons[2] };   // the four moods, then wrench, belt, breaker
+            _statusIcons = new[] { moon, bulb, bolt, angry, breakdownIcons[0], breakdownIcons[1], breakdownIcons[2], MakeHeatIcon() };   // the four moods, then wrench, belt, breaker
         }
 
         // ---------- the marker on screen ----------
@@ -194,12 +194,12 @@ namespace PowerCutCrew.Editor
         private static readonly Color[] LegendColors =
         {
             BuildingMarker.QuietColor, BuildingMarker.PoweredColor, BuildingMarker.UnpoweredColor, BuildingMarker.AngryColor,
-            BuildingMarker.UnpoweredColor, BuildingMarker.UnpoweredColor, BuildingMarker.UnpoweredColor,   // the breakdowns flash like an unpowered building
+            BuildingMarker.UnpoweredColor, BuildingMarker.UnpoweredColor, BuildingMarker.UnpoweredColor, BuildingMarker.UnpoweredColor,   // the breakdowns and a hot cable flash like an unpowered building
         };
         private static readonly string[] LegendKeys =
         {
             "help.legend.quiet", "help.legend.powered", "help.legend.unpowered", "help.legend.angry",
-            "help.legend.sputter", "help.legend.belt", "help.legend.breaker",
+            "help.legend.sputter", "help.legend.belt", "help.legend.breaker", "help.legend.heat",
         };
         private static readonly string[] ActionKeys =
         {
@@ -238,13 +238,14 @@ namespace PowerCutCrew.Editor
         private static void AddHelp(GameObject hudRoot, RectTransform canvas)
         {
             var mirror = new List<RectTransform>();
+            mirror.AddRange(_shopMirror);   // the shop cards swap sides in Arabic too
 
             // legend under the lobby hint, clear of the big 3-2-1
             Image legendBg = Panel("LobbyLegend", canvas, new Color(0.05f, 0.07f, 0.16f, 0.82f));
             legendBg.rectTransform.anchorMin = legendBg.rectTransform.anchorMax = legendBg.rectTransform.pivot = new Vector2(0.5f, 1f);
-            legendBg.rectTransform.anchoredPosition = new Vector2(0f, -655f);
-            legendBg.rectTransform.sizeDelta = new Vector2(1180f, 7f * 52f + 24f);
-            RectTransform legendRows = BuildLegend("Rows", legendBg.transform, 52f, mirror);
+            legendBg.rectTransform.anchoredPosition = new Vector2(0f, -648f);
+            legendBg.rectTransform.sizeDelta = new Vector2(1180f, 8f * 48f + 20f);
+            RectTransform legendRows = BuildLegend("Rows", legendBg.transform, 48f, mirror);
             legendRows.anchoredPosition = Vector2.zero;
 
             // the corner hint
@@ -276,7 +277,7 @@ namespace PowerCutCrew.Editor
                 mirror.Add((RectTransform)binding.transform);
             }
             RectTransform cardLegend = BuildLegend("Legend", card.rectTransform, 44f, mirror);
-            cardLegend.anchoredPosition = new Vector2(0f, -175f);
+            cardLegend.anchoredPosition = new Vector2(0f, -198f);
             RTLTextMeshPro close = ContentSetup.MakeText("CloseHint", card.rectTransform, "help.card.close", ContentSetup.BodyFontEn, ContentSetup.BodyFontAr, 34f, Cream);
             close.alignment = TextAlignmentOptions.Left;
             Place((RectTransform)close.transform, -330f, -455f, 460f, 60f);

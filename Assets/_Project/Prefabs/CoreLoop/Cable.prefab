@@ -132,6 +132,7 @@ MonoBehaviour:
   _renderers:
   - {fileID: 9145342992459199419}
   _springHold: 1
+  _ignoredByWanderBots: 0
   _holdSpring: 600
   _holdDamper: 60
   _holdMaxForce: 3000
@@ -186,6 +187,11 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   _segmentMesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
   _segmentMaterial: {fileID: 2100000, guid: 3ac05523ba9967c4bb610fdd7230cf37, type: 2}
+  _plugTierMaterials:
+  - {fileID: 2100000, guid: ba53476a2e3ff844c994022ccbc835a8, type: 2}
+  - {fileID: 2100000, guid: cacb761896c959e49918b1cc0f751ff6, type: 2}
+  - {fileID: 2100000, guid: c94c87408d3326c4c848206cf1e07da6, type: 2}
+  _fxMaterial: {fileID: 2100000, guid: 681949c9a582bf4469cce2d89d77b9b7, type: 2}
 --- !u!1 &5799052694670151206
 GameObject:
   m_ObjectHideFlags: 0

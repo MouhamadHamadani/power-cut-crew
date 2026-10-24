@@ -58,11 +58,13 @@ namespace PowerCutCrew.Generator
     /// </summary>
     public class GeneratorModel
     {
-        private readonly GeneratorSettings _s;
+        private GeneratorSettings _s;
+        private readonly float _baseCoolRunning;
 
         public GeneratorModel(GeneratorSettings settings, float fuel = 0f)
         {
             _s = settings;
+            _baseCoolRunning = settings.CoolRunning;
             Fuel = Mathf.Clamp(fuel, 0f, settings.Capacity);
             State = GeneratorState.Off;
         }
@@ -86,6 +88,14 @@ namespace PowerCutCrew.Generator
 
         /// <summary>Running and not in a dip: the sockets it feeds have power.</summary>
         public bool OutputLive => State == GeneratorState.Running && !OutputDip;
+
+        /// <summary>Upgrades: a bigger tank, a higher rating, a better fan (a factor on the cooling the generator came with). Fuel and heat stay as they are.</summary>
+        public void Tune(float capacity, float ratedAmps, float coolingFactor)
+        {
+            _s.Capacity = capacity;
+            _s.RatedAmps = ratedAmps;
+            _s.CoolRunning = _baseCoolRunning * coolingFactor;
+        }
 
         public float Capacity => _s.Capacity;
         public float RatedAmps => _s.RatedAmps;

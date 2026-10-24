@@ -115,7 +115,7 @@ namespace PowerCutCrew.Tests.PlayMode
             _hostSocket = SpawnAt(_loop.Socket, new Vector3(5f, 1f, 8f));
             _hostSocket.GetComponent<PowerSocket>().ServerInit(0, 5f);
             GeneratorNet gen = _hostGenerator.GetComponent<GeneratorNet>();
-            for (int i = 0; i < gen.Outlets.Length; i++) { OnRespawn(i); }
+            for (int i = 0; i < gen.OutletCount; i++) { OnRespawn(i); }
 
             yield return WaitForConditionOrTimeOut(() => NetPlayer.ByClient.ContainsKey(A.LocalClientId) && NetPlayer.ByClient.ContainsKey(B.LocalClientId)
                 && Mirror(A, _hostGenerator) != null && Mirror(B, _hostGenerator) != null && Mirror(B, _hostSocket) != null);

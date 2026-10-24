@@ -35,6 +35,16 @@ namespace PowerCutCrew.Generator
             if (tripped) { _tripped.Add(outlet); } else { _tripped.Remove(outlet); }
         }
 
+        /// <summary>The outlet a socket is fed from, or -1 when no cable runs to it.</summary>
+        public int OutletOf(int socketId)
+        {
+            foreach (KeyValuePair<int, int> pair in _outletToSocket)
+            {
+                if (pair.Value == socketId) { return pair.Key; }
+            }
+            return -1;
+        }
+
         public bool IsTripped(int outlet) => _tripped.Contains(outlet);
 
         /// <summary>The lowest tripped outlet, or -1 when none is tripped.</summary>

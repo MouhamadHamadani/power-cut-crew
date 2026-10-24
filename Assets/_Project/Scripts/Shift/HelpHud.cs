@@ -3,6 +3,7 @@ using PowerCutCrew.Breakdowns;
 using PowerCutCrew.Buildings;
 using PowerCutCrew.Cables;
 using PowerCutCrew.Core;
+using PowerCutCrew.Economy;
 using PowerCutCrew.Generator;
 using PowerCutCrew.Localization;
 using PowerCutCrew.Net;
@@ -211,10 +212,15 @@ namespace PowerCutCrew.Shift
             GeneratorNet gen = GeneratorNet.Instance;
             var inputs = new TipInputs
             {
-                Active = state == ShiftState.Running && !_cardOpen,
+                Active = (state == ShiftState.Running || (state == ShiftState.Summary && _shift.ShopOpen)) && !_cardOpen,
+                ShopOpen = state == ShiftState.Summary && _shift.ShopOpen,
                 FuelFraction = gen != null && gen.Capacity > 0f ? gen.Fuel / gen.Capacity : 1f,
                 Heat = gen != null ? gen.Heat : 0f,
             };
+            foreach (CableNet cable in CableNet.All)
+            {
+                if (cable != null && cable.IsSpawned && (cable.Heat >= CableTuning.Instance.MarkerHeat || cable.HasMelted || cable.HeatStage >= CableHeatStage.Glowing)) { inputs.CableHot = true; break; }
+            }
             BreakdownNet breakdowns = BreakdownNet.Instance;
             if (breakdowns != null && breakdowns.IsSpawned)
             {

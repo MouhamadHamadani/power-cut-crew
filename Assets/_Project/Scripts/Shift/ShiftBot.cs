@@ -1,6 +1,7 @@
 using PowerCutCrew.Buildings;
 using PowerCutCrew.Cables;
 using PowerCutCrew.Core;
+using PowerCutCrew.Economy;
 using PowerCutCrew.Net;
 using UnityEngine;
 
@@ -21,6 +22,9 @@ namespace PowerCutCrew.Shift
         private ShiftState _lastState = (ShiftState)255;
         private float _summaryAt;
         private float _nextLog;
+        private readonly bool _botBuy = LaunchArgs.Get("-botbuy") != "off";
+        private bool _shopDone;
+        private float _nextBuy, _doneAt;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
@@ -89,15 +93,39 @@ namespace PowerCutCrew.Shift
             ShiftState state = shift.State;
             if (state != _lastState)
             {
-                if (state == ShiftState.Summary) { _summaryAt = Time.realtimeSinceStartup; _summariesSeen++; }
+                if (state == ShiftState.Summary) { _summaryAt = Time.realtimeSinceStartup; _summariesSeen++; _shopDone = false; }
                 _lastState = state;
                 _wait = 0f;
             }
 
-            if (_autostart && shift.IsServer && state == ShiftState.Summary && _summariesSeen < _shifts && Time.realtimeSinceStartup - _summaryAt > 6f)
+            if (_autostart && shift.IsServer && state == ShiftState.Summary && _summariesSeen < _shifts)
             {
-                shift.HostAnotherShift();   // the summary screen's "Another shift" button
-                return false;
+                float since = Time.realtimeSinceStartup - _summaryAt;
+                UpgradeNet up = shift.Upgrades;
+                if (_botBuy && up != null && up.Model != null && !UpgradeNet.Disabled && since > 3f)
+                {
+                    // the shop: open it, buy what the policy wants (one thing every 0.7 s), then on to the next shift
+                    if (!up.ShopOpen && !_shopDone) { up.HostSetShop(true); }
+                    if (!_shopDone && Time.realtimeSinceStartup >= _nextBuy)
+                    {
+                        _nextBuy = Time.realtimeSinceStartup + 0.7f;
+                        int pick = BotShopPolicy.Choose(up.Model, shift.Money, shift.MeltsByOutlet, shift.PeakOverloadByOutlet);
+                        if (pick < 0) { _shopDone = true; _doneAt = Time.realtimeSinceStartup; Debug.Log($"[ShiftBot] shopping done: wallet {shift.Money}, levels {up.Model.Describe()}"); }
+                        else
+                        {
+                            PurchaseResult r = up.HostTryBuy(pick);
+                            Debug.Log($"[ShiftBot] buys {UpgradeId.Name(pick)}: {r}, wallet {shift.Money}");
+                            if (r != PurchaseResult.Ok) { _shopDone = true; _doneAt = Time.realtimeSinceStartup; }
+                        }
+                    }
+                    if (_shopDone && Time.realtimeSinceStartup - _doneAt > 2.5f) { shift.HostAnotherShift(); }   // the shop page's "Another shift" button
+                    return false;
+                }
+                if (since > 6f)
+                {
+                    shift.HostAnotherShift();   // the summary screen's "Another shift" button
+                    return false;
+                }
             }
             if (!_autostart || state != ShiftState.Lobby) { return false; }
 

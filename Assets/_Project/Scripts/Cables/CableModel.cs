@@ -87,6 +87,16 @@ namespace PowerCutCrew.Cables
             return true;
         }
 
+        /// <summary>The cable melted (too many amps for too long): it is as broken as a snapped one (the same respawn timers). Only a plugged cable melts.</summary>
+        public bool Melt()
+        {
+            if (State != CableState.Plugged) { return false; }
+            State = CableState.Snapped;
+            _sinceSnap = 0f;
+            _overSeconds = 0f;
+            return true;
+        }
+
         /// <summary>Unplug into somebody's hands.</summary>
         public bool Unplug()
         {

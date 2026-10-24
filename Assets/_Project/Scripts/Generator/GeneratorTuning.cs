@@ -30,6 +30,10 @@ namespace PowerCutCrew.Generator
         public float StartChancePerFailedPull = 0.25f;
         public int GuaranteedAtPull = 4;
 
+        [Header("Outlets")]
+        [Tooltip("Outlets that are open without the shop (the upgrades open the others).")]
+        public int StartOutlets = 2;
+
         [Header("Start state")]
         public float StartFuel = 20f;
 

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace PowerCutCrew.Shift
 {
-    public enum Tip : byte { Plug = 0, Unpowered = 1, Fuel = 2, Overheat = 3, Sputter = 4, Belt = 5, Breaker = 6 }
+    public enum Tip : byte { Plug = 0, Unpowered = 1, Fuel = 2, Overheat = 3, Sputter = 4, Belt = 5, Breaker = 6, Melt = 7, Shop = 8 }
 
     public struct TipSettings
     {
@@ -27,6 +27,10 @@ namespace PowerCutCrew.Shift
         public bool SputterActive;
         public bool BeltActive;
         public bool BreakerActive;
+        /// <summary>A cable is hot (at the heat marker level) or has melted.</summary>
+        public bool CableHot;
+        /// <summary>The shop page is open.</summary>
+        public bool ShopOpen;
     }
 
     /// <summary>
@@ -37,7 +41,7 @@ namespace PowerCutCrew.Shift
     public class TipLogic
     {
         private readonly TipSettings _s;
-        private readonly bool[] _seen = new bool[7];
+        private readonly bool[] _seen = new bool[9];
         private readonly Queue<Tip> _waiting = new Queue<Tip>();
         private float _left;
         private float _gap;
@@ -61,6 +65,8 @@ namespace PowerCutCrew.Shift
                 case Tip.Sputter: return "tip.sputter";
                 case Tip.Belt: return "tip.belt";
                 case Tip.Breaker: return "tip.breaker";
+                case Tip.Melt: return "tip.melt";
+                case Tip.Shop: return "tip.shop";
                 default: return "tip.overheat";
             }
         }
@@ -81,6 +87,8 @@ namespace PowerCutCrew.Shift
             Notice(Tip.Sputter, i.SputterActive);
             Notice(Tip.Belt, i.BeltActive);
             Notice(Tip.Breaker, i.BreakerActive);
+            Notice(Tip.Melt, i.CableHot);
+            Notice(Tip.Shop, i.ShopOpen);
 
             if (Current.HasValue)
             {

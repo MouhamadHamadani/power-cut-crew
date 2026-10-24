@@ -95,7 +95,7 @@ Systems:
 | Shift timer + score | Lobby → Countdown → Running → Summary, uptime, money, Angry count | Built (Prompt 05) |
 | Readability | Screen-space building markers, status icons, legend, controls card, first-shift tips | Built (Prompt 06) |
 | Breakdowns | Typed failures with a physical fix (3 types) | Built (Prompt 07): sputtering engine, broken fan belt, tripped breaker |
-| Economy / upgrades | Host buys upgrades between shifts; per-cable ratings | Prompt 08 |
+| Economy / upgrades | Session wallet, upgrade shop between shifts, per-cable ratings, cable heat and melting | Built (Prompt 08) |
 | Events | Football final, wedding, heatwave, hospital, rival crew sabotage | Later |
 | Voice | Proximity voice chat | Later, optional |
 
@@ -108,7 +108,7 @@ Systems:
 - **Far away:** beyond 40 m a marker is compact (icon and amps, half the width) and a Quiet building is only a small dot. Overlapping markers are pushed up (never below their building) and a marker that was nudged far gets a thin leader line to its building.
 - **Icons instead of glyphs:** a moon (Quiet, grey), a lit bulb (Powered, lamp yellow), a flashing lightning bolt (Unpowered, spark red), an angry face (Angry, purple). Drawn by an editor script, no external assets.
 - **Help:** a legend of the four icons in the lobby and countdown; a controls card on `H` (gamepad Select) that lists the actions with their current bindings (read from the Input System) and the legend, with a button to hide the corner hint "H: controls";
-  first-shift tips, local to each player and each shown once per session: grab a free plug, a building in the dark, low fuel, a hot generator, and one per kind of breakdown. The legend and the card list seven icons: the four moods and the three breakdowns.
+  first-shift tips, local to each player and each shown once per session: grab a free plug, a building in the dark, low fuel, a hot generator, and one per kind of breakdown. The legend and the card list eight icons: the four moods, the three breakdowns and the hot cable. Two more tips (a cable melts, the shop).
 - **Arabic:** the UI is MSA (neighbor lines and building names stay in dialect). Numbers use Arabic-Indic digits everywhere. `RtlBinding.Compose` puts a key name next to a text so the Arabic text comes first (the key ends up on the left end of the line); the card, the legend and the corner hint mirror (rows and icons on the right, hint in the bottom right). Key names (E, Space, LMB) come from Unity's Input System and are not translated. RTLTMPro only shapes a string whose first letter is Arabic, so Arabic strings that carry a key name start with the Arabic words.
 
 ### Breakdowns (Prompt 07, MVP: 3 types)
@@ -131,12 +131,41 @@ Typed failures that hit the generator during a shift. Each has a visible, funny 
 
 ### Upgrades and cable ratings (Prompt 08)
 
-Bought by the host between shifts with shared money; they last for the game session only (a new session starts from zero).
+The host buys upgrades between shifts with the **session wallet**; they last for the game session only (a new session starts from zero money and zero levels; `-money` / `-upgradelevels` only start the first session of a process).
+Money is one wallet owned by the host: what the buildings pay goes in, purchases come out, it never goes negative and it carries over from shift to shift ("Another shift" no longer empties it). The summary still shows what the shift earned.
 
-- **Generator:** outlets (cables) 2 → 3 → 4; rating 10 → 15 → 25 A; bigger fuel tank; cooling fan.
-- **Each cable separately (Mouhamad's idea, Oct 17):** thin white 5 A → orange 10 A → thick black 20 A. Upgrading one cable at a time makes "which building gets the thick cable" a real choice.
-- **Overload:** a cable carrying more than its rating heats up, glows, smokes, and finally melts and snaps (see Locked decisions).
-- Starting tension: 25 A of demand (37.5 A in spikes) against a 10 A generator with 2 cables.
+| Upgrade | Levels | Effect | Price |
+|---|---|---|---|
+| Outlets | 2, 3, 4 | more cables can be plugged in at once: covered outlets open, a fresh cable goes on the reel (the breaker picks among the open outlets) | 250, 500 |
+| Rating | 10, 15, 25 A | the generator's rated amps | 300, 700 |
+| Fuel tank | 100, 150, 220 | tank capacity | 120, 250 |
+| Cooling fan | +0, +25 %, +50 % | cooling of a running generator | 200, 400 |
+| Cable (each cable on its own) | white 5 A, orange 10 A, black 20 A | that cable's rating, thickness and colour | 150, 400 |
+
+Whole tree: 4920. A cable needs its outlet open first. Cables start **white 5 A**: the three 5 A buildings run on white, the 10 A building needs orange (the obvious first purchase). A 1.5x demand spike on a white cable needs about 22 s to melt it, a spike lasts 20 s: it ends in a scare, not a melt.
+The shop is the page after the summary (host: "Upgrade shop" button; everybody sees it live, only the host's buttons work); keyboard and gamepad move between the cards.
+
+**Cables heat and melt.** Each cable carries the amps of the building it feeds. Above its rating it heats by `0.6 + (load / rating - 1) x 7.8` per second, at or below it cools by 4 (also while unplugged or unpowered). At 100 it **melts**: a pop and sparks, the rope drops from the generator, the plug stays in the socket (dead, out of the way), the building goes dark and the usual timers bring a fresh cable (3 s). It never refuses a new cable.
+
+| Load / rating | 1.05x | 1.1x | 1.25x | 1.5x | 2x | 3x |
+|---|---|---|---|---|---|---|
+| Seconds to melt | 101 | 72 | 39 | 22 | 12 | 6 |
+
+Stages from the synced heat: 40 warm (orange tint), 70 glowing red (a creak sound hook, a heat icon on the marker system, with an edge arrow when out of view), 90 smoke and sparks. Tiers look different: white thin, orange medium, black thick; the plug and a tag by the reel ("5A", "10A", "20A") show the rating; the generator panel shows rating and outlets ("10 / 15 A", "Outlets 3 / 4").
+
+**Economy by numbers** (`EconomySimulationTests`): a shift pays 570 (the bots' average) plus 6 % per upgrade bought (more buildings served, fewer dark minutes); the player buys the cheapest thing he can afford.
+
+| Shift | Income | Wallet before | Bought | Wallet after |
+|---|---|---|---|---|
+| 1 | 570 | 570 | tank 1, cable 0 and 1 to orange | 150 |
+| 2 | 673 | 822 | fan 1, outlets 1, cable 2 | 222 |
+| 3 | 775 | 997 | tank 2, rating 1, fan 2 | 47 |
+| 4 | 878 | 925 | cables 0 and 1 to black | 125 |
+| 5 | 946 | 1071 | cable 2 black, outlets 2, cable 3 | 21 |
+| 6 | 1049 | 1070 | cable 3 black | 670 |
+| 7 | 1083 | 1753 | rating 2 (the last) | 1053 |
+
+After the first shift the cheapest-first player has bought 3 things; a player who saves for the rating (300) and one cable (150) has bought 2. The whole tree is done in 7 shifts.
 
 Escalation ideas (the How to Fish lesson: keep getting more absurd): bigger and louder generators, whole districts, a heatwave where every AC turns on, a wedding that must not lose power during the zaffe, the whole street watching a football final, a rival generator crew cutting your cables, and a "mega-blackout" boss shift.
 
@@ -257,5 +286,5 @@ Figures are third-party estimates as of October 2026; sources are listed in the 
 - [ ] Camera: first-person only, or optional third-person for better clips
 - [ ] Solo mode: bots, or a scaled-down street for one player
 - [ ] Host "Save game" button for upgrades (later)
-- [ ] Upgrade prices vs. shift income (tune in Prompt 08)
+- [x] Upgrade prices vs. shift income: set by the economy simulation (full tree in 7 shifts at 570 + 6 % per upgrade); re-check with real playtests, the bots earn little today
 - [ ] Who are the 3–5 friends for weekly playtests

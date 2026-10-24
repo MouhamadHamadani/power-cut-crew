@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using PowerCutCrew.Breakdowns;
 using PowerCutCrew.Buildings;
@@ -341,9 +342,14 @@ namespace PowerCutCrew.Editor
                 if (hookPost == null || shelf == null) { Debug.Log("[Setup] hook missing"); }
 
                 // the outlets' lamps
-                Transform[] outlets = new[] { root.transform.Find("Outlet0"), root.transform.Find("Outlet1") };
-                var lamps = new Renderer[outlets.Length];
-                for (int i = 0; i < outlets.Length; i++)
+                var outlets = new List<Transform>();
+                for (int i = 0; i < 4; i++)
+                {
+                    Transform found = root.transform.Find($"Outlet{i}");
+                    if (found != null) { outlets.Add(found); }
+                }
+                var lamps = new Renderer[outlets.Count];
+                for (int i = 0; i < outlets.Count; i++)
                 {
                     GameObject lamp = Cube($"Lamp{i}", container, outlets[i].localPosition + new Vector3(0f, 0.2f, 0f), new Vector3(0.12f, 0.1f, 0.12f), Mat("OutletLamp", new Color(0.1f, 0.35f, 0.15f), true), false);
                     lamps[i] = lamp.GetComponent<Renderer>();
