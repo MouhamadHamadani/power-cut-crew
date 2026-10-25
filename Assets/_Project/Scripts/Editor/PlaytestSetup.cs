@@ -73,7 +73,7 @@ namespace PowerCutCrew.Editor
             "menu.solo", "pause.title", "pause.resume", "pause.leave", "pause.host_warning",
             "set.title", "set.master", "set.music", "set.sfx", "set.sens", "set.invert", "set.language", "set.fullscreen", "set.resolution", "set.vsync",
             "set.ptt", "set.on", "set.off", "set.lang.en", "set.lang.ar", "set.back", "set.minus", "set.plus", "set.controls",
-            "moment.toast",
+            "moment.toast", "net.error.no_session",
         };
 
         private static void CreateStrings()
@@ -104,6 +104,7 @@ namespace PowerCutCrew.Editor
             Add(ui, "set.plus", "+", "+");
             Add(ui, "set.controls", "WASD move, Shift sprint, Space jump, Ctrl crouch\nE or left click: use and grab\nQ: drop, right click: throw\nH: help, F8: that was funny, Esc: pause",
                 "الحركة: WASD ، الركض: Shift ، القفز: Space ، الانحناء: Ctrl\nاستخدام وإمساك: E أو نقرة يسار\nإفلات: Q ، رمي: نقرة يمين\nمساعدة: H ، لحظة مضحكة: F8 ، إيقاف مؤقت: Esc");
+            Add(ui, "net.error.no_session", "Could not start the game session. Please restart the game.", "تعذّر بدء جلسة اللعب. أعد تشغيل اللعبة.");
             Add(ui, "moment.toast", "Funny moment saved", "تم حفظ لحظة مضحكة");
         }
 

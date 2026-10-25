@@ -249,6 +249,7 @@ The loop:
 | 07 | Breakdowns (3 types) | Done (Oct 18-24): see `docs/prompts/prompt-07-breakdowns.md` |
 | 08 | Upgrades between shifts + per-cable ratings and melting | Done (Oct 24): see `docs/prompts/prompt-08-upgrades.md`; U1 host upload 119.6 avg / 323.1 peak kbps |
 | 09 | Playtest build: balance from income profiles, solo, pause / settings, F8 markers + recap, playtest zip | Done (Oct 25): EditMode 286 + PlayMode 28 green. Bot runs on `bad`: P2 host + 2 bots, 2 shifts of 240 s, one bot leaves at 300 s: run continues, verify OK, 0 errors, host upload 28.7 avg / 110.7 peak kbps (2 clients and 4-minute shifts, so not comparable with U1's 3 clients); P3 host quits with 2 clients: both back at the menu with "host left", 0 exceptions; P1 solo bot: see the solo decision |
+| 06c | Play Solo NullReferenceException fix: `NetSession` only existed after the Bootstrap scene; now created on demand from `Resources/NetworkSession`, readable error + Arabic string, validation of the Play panel | Done (Oct 25): EditMode 286 + PlayMode 30 green, host + 3 bots `bad` clean |
 
 ### Solo mode (Prompt 09)
 
