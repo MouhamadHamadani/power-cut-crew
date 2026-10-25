@@ -14,7 +14,7 @@ namespace PowerCutCrew.Tests.EditMode
             Assert.IsTrue(BuildTools.IsExcluded("Logs/net-metrics-host-1.json"));
             Assert.IsTrue(BuildTools.IsExcluded("Power Cut Crew_BurstDebugInformation_DoNotShip/x.pdb"));
             Assert.IsFalse(BuildTools.IsExcluded("PowerCutCrew.exe"));
-            Assert.IsFalse(BuildTools.IsExcluded("steam_appid.txt"), "development builds ship it");
+            Assert.IsTrue(BuildTools.IsExcluded("steam_appid.txt"), "never inside the zip");
             Assert.IsFalse(BuildTools.IsExcluded("PowerCutCrew_Data/globalgamemanagers"));
         }
 
@@ -36,7 +36,7 @@ namespace PowerCutCrew.Tests.EditMode
                 {
                     var names = new System.Collections.Generic.List<string>();
                     foreach (ZipArchiveEntry e in a.Entries) { names.Add(e.FullName); }
-                    CollectionAssert.AreEquivalent(new[] { "PowerCutCrew/PowerCutCrew.exe", "PowerCutCrew/steam_appid.txt", "PowerCutCrew/PowerCutCrew_Data/data.bin", "PowerCutCrew/README.txt" }, names);
+                    CollectionAssert.AreEquivalent(new[] { "PowerCutCrew/PowerCutCrew.exe", "PowerCutCrew/PowerCutCrew_Data/data.bin", "PowerCutCrew/README.txt" }, names);
                 }
             }
             finally
@@ -53,6 +53,7 @@ namespace PowerCutCrew.Tests.EditMode
             StringAssert.Contains("Play solo", BuildTools.PlaytestReadme);
             StringAssert.Contains("Host (Steam)", BuildTools.PlaytestReadme);
             StringAssert.Contains("Logs", BuildTools.PlaytestReadme);
+            StringAssert.Contains("steam_appid.txt", BuildTools.PlaytestReadme);
         }
     }
 }

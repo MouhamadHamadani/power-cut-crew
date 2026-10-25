@@ -9,7 +9,7 @@ $u = 'C:\Program Files\Unity\Hub\Editor\6000.3.26f1\Editor\Unity.exe'; $p = 'C:\
 Start-Process $u -Wait -ArgumentList '-batchmode','-nographics','-quit','-projectPath',$p,'-executeMethod','PowerCutCrew.Editor.BuildTools.PlaytestWindows','-logFile',"$p\Logs\playtest-build.log"
 ```
 
-(The Editor must be closed.) Result: `Builds/PowerCutCrew-playtest-<date>.zip`. It is a **development build** (so it ships `steam_appid.txt` with the test App ID 480, which lets Steam lobbies work without our own App ID), zipped without `Logs` and without the Burst debug folder, with a `README.txt` inside (controls, how to join, how to report).
+(The Editor must be closed.) Result: `Builds/PowerCutCrew-playtest-<date>.zip`. It is a **development build** (the folder in `Builds/Windows` has `steam_appid.txt`, but the zip never does: the README tells testers to create it with `480` for Steam play), zipped without `Logs` and without the Burst debug folder, with a `README.txt` inside (controls, how to join, how to report).
 Send the zip with any file share (Google Drive, Discord up to its limit, a private link). Friends unzip it completely, make sure Steam is running, and run `PowerCutCrew.exe`.
 A release build must never ship `steam_appid.txt`.
 

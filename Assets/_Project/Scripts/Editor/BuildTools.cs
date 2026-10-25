@@ -52,11 +52,11 @@ namespace PowerCutCrew.Editor
             return report.summary.result == BuildResult.Succeeded;
         }
 
-        /// <summary>True for the folders that never go to a tester: logs from our own runs and the Burst debug symbols.</summary>
+        /// <summary>True for what never goes to a tester: logs from our own runs, the Burst debug symbols and steam_appid.txt (it stays out of every zip; the README says how to add it).</summary>
         public static bool IsExcluded(string relativePath)
         {
             string p = relativePath.Replace('\\', '/');
-            return p.StartsWith("Logs/", StringComparison.OrdinalIgnoreCase) || p.IndexOf("_BurstDebugInformation_DoNotShip", StringComparison.OrdinalIgnoreCase) >= 0
+            return p == "steam_appid.txt" || p.StartsWith("Logs/", StringComparison.OrdinalIgnoreCase) || p.IndexOf("_BurstDebugInformation_DoNotShip", StringComparison.OrdinalIgnoreCase) >= 0
                    || p.StartsWith("Library/", StringComparison.OrdinalIgnoreCase);
         }
 
@@ -84,7 +84,8 @@ namespace PowerCutCrew.Editor
 A co-op game about running the neighborhood generator during a blackout. 1 to 4 players. Failure is supposed to be funny.
 
 BEFORE YOU START
-  - Steam must be running and you must be logged in. This build uses Steam's test app (480), so Steam may show you as playing 'Spacewar'. That is normal.
+  - Steam must be running and you must be logged in. For Steam play, create a text file named steam_appid.txt next to PowerCutCrew.exe that contains only: 480
+    (Steam's test app; Steam may then show you as playing 'Spacewar', which is normal). Without it only 'Play solo' and local play work.
   - Windows may ask about the firewall the first time. Allow it.
   - Unzip the whole folder first. Do not run the game from inside the zip.
 
