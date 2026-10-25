@@ -137,6 +137,7 @@ namespace PowerCutCrew.Breakdowns
         {
             if (!IsServer) { return; }
             _director.Reset();
+            _director.ChanceScale = SoloTuning.BreakdownScale;
             _model.ClearAll();
             _model.ResetStats();
             _lastSwing.Clear();

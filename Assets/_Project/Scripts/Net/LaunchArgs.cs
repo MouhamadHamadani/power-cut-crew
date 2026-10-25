@@ -27,6 +27,7 @@ namespace PowerCutCrew.Net
         public static bool Client => Has("-client");
         public static bool SteamHost => Has("-steamhost");
         public static bool SteamClient => Has("-steamclient");
+        public static bool Solo => Has("-solo");
         public static bool Bot => Has("-bot");
         public static bool Verify => Has("-verify");
         public static float Duration => GetFloat("-duration", 0f);

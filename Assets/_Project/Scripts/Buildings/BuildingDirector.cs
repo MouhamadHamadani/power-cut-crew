@@ -1,3 +1,4 @@
+using PowerCutCrew.Core;
 using System.Collections.Generic;
 using PowerCutCrew.Cables;
 using PowerCutCrew.Generator;
@@ -21,7 +22,7 @@ namespace PowerCutCrew.Buildings
 
         public BuildingDirector(int seed)
         {
-            _group = new BuildingGroup(BuildingTuning.Instance.MaxRequesting);
+            _group = new BuildingGroup(SoloTuning.RequestingFor(BuildingTuning.Instance.MaxRequesting));
             _rng = new System.Random(seed);
             var found = new List<BuildingNet>();
             foreach (BuildingNet b in BuildingNet.All)

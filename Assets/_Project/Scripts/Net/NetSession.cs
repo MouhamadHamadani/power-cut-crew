@@ -78,6 +78,7 @@ namespace PowerCutCrew.Net
             RegisterPrefabs?.Invoke(_nm);
             LocalHolding.Provider = () => NetworkPhysicsItem.HeldByLocal();
             gameObject.AddComponent<HoldRegistry>();
+            SoloMode.PlayerCount = () => _nm.IsListening ? _nm.ConnectedClientsIds.Count : 1;
             _nm.ConnectionApprovalCallback = OnApproval;
             _nm.OnServerStarted += OnServerStarted;
             _nm.OnServerStopped += OnServerStopped;
@@ -97,9 +98,10 @@ namespace PowerCutCrew.Net
 
         // ---------- public API ----------
 
-        public void StartHost(ConnectionMode mode)
+        public void StartHost(ConnectionMode mode, bool solo = false)
         {
             if (IsRunning) { return; }
+            SoloMode.Requested = solo;
             Mode = mode;
             if (mode == ConnectionMode.Steam)
             {
@@ -145,6 +147,7 @@ namespace PowerCutCrew.Net
             _slots.Clear();
             NetworkPhysicsItem.ResetStatics();
             NetVerifyLog.Reset();
+            SoloMode.Reset();
         }
 
         // ---------- start ----------
@@ -358,7 +361,8 @@ namespace PowerCutCrew.Net
         /// <summary>Start from launch arguments (bot runs, Steam invites).</summary>
         public bool TryAutoStart()
         {
-            if (LaunchArgs.Host) { StartHost(ConnectionMode.Local); return true; }
+            if (LaunchArgs.Solo && !LaunchArgs.Client) { StartHost(ConnectionMode.Local, true); return true; }
+            if (LaunchArgs.Host) { StartHost(ConnectionMode.Local, LaunchArgs.Solo); return true; }
             if (LaunchArgs.Client) { StartClient(ConnectionMode.Local, LaunchArgs.Get("-client", "127.0.0.1")); return true; }
             if (LaunchArgs.SteamHost) { StartHost(ConnectionMode.Steam); return true; }
             if (LaunchArgs.SteamClient) { StartClient(ConnectionMode.Steam, LaunchArgs.Get("-steamclient", "0")); return true; }

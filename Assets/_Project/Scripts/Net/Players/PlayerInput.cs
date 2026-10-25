@@ -30,15 +30,24 @@ namespace PowerCutCrew.Net
         public static bool UiCapture
         {
             get => _uiCapture;
-            set
-            {
-                _uiCapture = value;
-                Cursor.lockState = value ? CursorLockMode.None : CursorLockMode.Locked;
-                Cursor.visible = value;
-            }
+            set { _uiCapture = value; ApplyCursor(); }
         }
 
-        private static bool _uiCapture;
+        /// <summary>The pause menu is open: same as a captured UI, and it stays that way whatever the shift screens do meanwhile.</summary>
+        public static bool PauseOpen
+        {
+            get => _pauseOpen;
+            set { _pauseOpen = value; ApplyCursor(); }
+        }
+
+        private static bool _uiCapture, _pauseOpen;
+
+        private static void ApplyCursor()
+        {
+            bool free = _uiCapture || _pauseOpen;
+            Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
+            Cursor.visible = free;
+        }
 
         public HumanInput()
         {
@@ -48,14 +57,14 @@ namespace PowerCutCrew.Net
 
         public PlayerFrame Read(PlayerController player, float deltaTime)
         {
-            if (_uiCapture) { return default; }
+            if (_uiCapture || _pauseOpen) { return default; }
             var p = _controls.Player;
-            Vector2 look = p.Look.ReadValue<Vector2>() * PlayerTuning.Instance.LookSensitivity * 10f;
+            Vector2 look = p.Look.ReadValue<Vector2>() * PlayerTuning.Instance.LookSensitivity * 10f * GameSettings.SensitivityScale;
             return new PlayerFrame
             {
                 Move = p.Move.ReadValue<Vector2>(),
                 YawDelta = look.x,
-                PitchDelta = -look.y,
+                PitchDelta = GameSettings.InvertY ? look.y : -look.y,
                 Jump = p.Jump.IsPressed(),
                 Sprint = p.Sprint.IsPressed(),
                 Crouch = p.Crouch.IsPressed(),
