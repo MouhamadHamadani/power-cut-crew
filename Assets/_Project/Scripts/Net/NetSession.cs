@@ -102,6 +102,7 @@ namespace PowerCutCrew.Net
         {
             if (IsRunning) { return; }
             SoloMode.Requested = solo;
+            if (solo) { Debug.Log("[Net] solo session: the solo preset applies while one player is connected"); }
             Mode = mode;
             if (mode == ConnectionMode.Steam)
             {

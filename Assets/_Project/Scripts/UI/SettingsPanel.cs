@@ -48,7 +48,15 @@ namespace PowerCutCrew.UI
             _back.onClick.AddListener(Close);
         }
 
-        private void OnEnable() => Refresh();
+        private void OnEnable()
+        {
+            LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+            Refresh();
+        }
+
+        private void OnDisable() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+
+        private void OnLocaleChanged(UnityEngine.Localization.Locale locale) => Refresh();
 
         public void Close()
         {

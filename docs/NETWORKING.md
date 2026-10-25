@@ -76,19 +76,26 @@ Rules of thumb: requests go client â†’ host, state goes host â†’ clien
 
 ## Two-PC Steam join test (needs a friend, or two PCs with two Steam accounts)
 
-Build once: `Unity.exe -batchmode -nographics -quit -projectPath C:\Dev\power-cut-crew -executeMethod PowerCutCrew.Editor.BuildTools.WindowsDevelopment`
-(output `Builds/Windows`, `steam_appid.txt` is copied next to the exe). Copy the whole `Builds/Windows` folder to the second PC.
+The one-page checklist for the test (shop, F8, pause, solo, leaving) is in `docs/PLAYTEST.md` section 6; this section is the networking detail behind it.
+
+Build once: `Unity.exe -batchmode -nographics -quit -projectPath C:\Dev\power-cut-crew -executeMethod PowerCutCrew.Editor.BuildTools.PlaytestWindows`
+(a development build in `Builds/Windows` with `steam_appid.txt` next to the exe, zipped to `Builds/PowerCutCrew-playtest-<date>.zip` without Logs; `BuildTools.WindowsDevelopment` makes only the folder).
+Copy the unzipped folder to the second PC. `steam_appid.txt` is for development builds only; a release build must not ship it.
 Both PCs: Steam running and logged in, **different Steam accounts** (the same account cannot run App 480 twice). The first launch may show a Windows firewall prompt.
 
-1. **Host (PC A):** run `PowerCutCrew.exe`, Play, **Host (Steam)**. You load into the street. Read the lobby id from `Logs\steam-lobby.txt` next to the exe
+1. **Host (PC A):** run `PowerCutCrew.exe`, Play, **Host (Steam)** (not **Play solo**: solo is a local host without Steam). You load into the street. Read the lobby id from `Logs\steam-lobby.txt` next to the exe
    (or press F1 for the debug overlay).
 2. **Join by id (PC B):** run `PowerCutCrew.exe -steamclient <lobbyId>`. Expect to load into the street and see player A's capsule, name label
    (Steam persona name) and the cans. Both of you should be able to pick up a can ([E] or left mouse), carry it, drop it (Q), throw it (right mouse).
 3. **Join by invite (PC B):** PC A in Steam: Friends, right-click the friend, Invite to Game (or the friend picks "Join Game" on PC A's name in the
    friends list). Accept on PC B. If the game is not running Steam starts it with `+connect_lobby <id>`; if it is running the join request is handled live.
-4. **Checks:** F1 shows RTT and kbps; a held can must stay glued to the hand on the holder's screen. Quit the host: the client returns to the main menu with
-   "The host left the game." A 5th player or a different build version should see "The game is full." / "Your game version is different from the host's."
-5. Send back: both `Logs\Player.log` files and the `Logs\net-metrics-*.json` written on exit.
+4. **Checks:** F1 shows RTT and kbps; a held can must stay glued to the hand on the holder's screen. Start a shift from the clipboard, plug cables, let a breakdown happen,
+   then at the summary the host opens **Upgrade shop** and buys something: the client sees the new level and wallet live. Esc opens the pause menu on one PC while the other keeps playing.
+   Host: Esc, **Leave session** (the menu warns that this ends the session): the client returns to the main menu with "The host left the game." (the same happens when the host process
+   is killed or the connection times out, after about 5 s). A client that leaves or is killed only removes that player; whatever it held is dropped in place.
+   A 5th player or a different build version should see "The game is full." / "Your game version is different from the host's."
+   When a second player joins a **solo** session the solo preset switches off for the next shift (the normal street); `-solo` only starts the session.
+5. Send back: both `Logs\Player.log` files, the `Logs\net-metrics-*.json` written on exit, the `Logs\moments-*.txt` (F8 markers) and the host's `Logs\session-*.json`.
 
 ## Local test without Steam
 
@@ -285,3 +292,7 @@ Screenshots (`-shot breakdowns`): `breakdown_{sputter,hit,belt,belt_fit,breaker,
 So the loss is cable handling (about 80 %) and then overheating, not breakdowns (under 1 %). Nothing was tuned for it in this prompt.
 
 Screenshots (`-shot upgrades`): `upgrade_{shop,generator_panel,cable_tiers,cable_warm,cable_glowing,cable_smoking,heat_marker,cable_melt,summary}_{en,ar}.png`, `lobby_legend` and `controls_card` with the eight icons. The Prompt 07 breakdown shots were retaken: the generator panel now has its own sorting order, so smoke, sparks and steam no longer hide it.
+
+## Verification results (Prompt 09)
+
+Development build, `-netsim bad`. P2: host + 2 bot clients, 2 shifts of 240 s, `-verify`, one client leaves at 300 s: the host and the other client keep playing, verify OK (11 items, 3 streams, 55-60 fields), 0 errors; host upload 28.7 avg / 110.7 peak kbps (2 clients, short shifts; the 08 U1 figures were 119.6 / 323.1 with 3 clients and 600 s shifts, so this run is not a like-for-like comparison and a 3-client rerun was not possible: the machine ran out of memory). P3: host quits with 2 clients connected: both log "host left", load `MainMenu`, no exceptions. F8 markers from the clients arrive in the host's `moments-*.txt` as "(sent to host)".

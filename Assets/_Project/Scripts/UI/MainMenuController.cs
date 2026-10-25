@@ -6,7 +6,8 @@ namespace PowerCutCrew.UI
     /// <summary>Main menu hooks: EN/AR toggle, settings page and quit.</summary>
     public class MainMenuController : MonoBehaviour
     {
-        [SerializeField] private SettingsPanel _settings;
+        [SerializeField] private SettingsPanel _settingsPrefab;
+        private SettingsPanel _settings;
 
         public void ToggleLanguage()
         {
@@ -16,6 +17,7 @@ namespace PowerCutCrew.UI
 
         public void OpenSettings()
         {
+            if (_settings == null && _settingsPrefab != null) { _settings = Instantiate(_settingsPrefab); }   // a canvas of its own
             if (_settings != null) { _settings.gameObject.SetActive(true); }
         }
 

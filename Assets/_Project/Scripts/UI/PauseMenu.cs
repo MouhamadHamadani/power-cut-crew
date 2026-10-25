@@ -17,7 +17,8 @@ namespace PowerCutCrew.UI
         [SerializeField] private Button _settings;
         [SerializeField] private Button _leave;
         [SerializeField] private GameObject _hostWarning;
-        [SerializeField] private SettingsPanel _settingsPanel;
+        [SerializeField] private SettingsPanel _settingsPrefab;
+        private SettingsPanel _settingsPanel;
 
         public static PauseMenu Instance { get; private set; }
 
@@ -37,6 +38,7 @@ namespace PowerCutCrew.UI
         {
             Instance = this;
             _root.SetActive(false);
+            _settingsPanel = Instantiate(_settingsPrefab);   // a canvas of its own: nested canvases do not draw
             _settingsPanel.gameObject.SetActive(false);
             _resume.onClick.AddListener(Close);
             _settings.onClick.AddListener(OpenSettings);
@@ -47,6 +49,7 @@ namespace PowerCutCrew.UI
         private void OnDestroy()
         {
             if (Instance == this) { Instance = null; HumanInput.PauseOpen = false; }
+            if (_settingsPanel != null) { Destroy(_settingsPanel.gameObject); }
         }
 
         private void Update()

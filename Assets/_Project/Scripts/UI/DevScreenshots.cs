@@ -20,6 +20,7 @@ namespace PowerCutCrew.UI
             if (kind == "coreloop" || kind == "shift" || kind == "breakdowns" || kind == "upgrades" || kind == "playtest") { yield break; }   // CoreLoopShots (Cables), ShiftShots and BreakdownShots (Shift) do those
             Directory.CreateDirectory(dir);
             yield return LocalizationSettings.InitializationOperation;
+            SetLocale("en");   // a language saved by an earlier run must not decide the English shot
             if (kind == "playpanel")
             {
                 NetPlayPanel panel = null;

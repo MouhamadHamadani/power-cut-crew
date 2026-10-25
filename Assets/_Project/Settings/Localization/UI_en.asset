@@ -746,13 +746,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4951565725659158
-    m_Localized: 'WASD move, Shift sprint, Ctrl crouch, Space jump
+    m_Localized: 'WASD move, Shift sprint, Space jump, Ctrl crouch
 
       E or left
-      click: use and grab, Q: drop, right click: throw
+      click: use and grab
 
-      H: help, F8: that was
-      funny, Esc: pause'
+      Q: drop, right click: throw
+
+      H: help, F8:
+      that was funny, Esc: pause'
     m_Metadata:
       m_Items: []
   - m_Id: 4951565725659159

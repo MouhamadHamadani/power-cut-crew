@@ -102,8 +102,8 @@ namespace PowerCutCrew.Editor
             Add(ui, "set.back", "Back", "رجوع");
             Add(ui, "set.minus", "-", "-");
             Add(ui, "set.plus", "+", "+");
-            Add(ui, "set.controls", "WASD move, Shift sprint, Ctrl crouch, Space jump\nE or left click: use and grab, Q: drop, right click: throw\nH: help, F8: that was funny, Esc: pause",
-                "WASD للحركة، Shift للركض، Ctrl للانحناء، Space للقفز\nE أو نقرة يسار: استخدام وإمساك، Q: إفلات، نقرة يمين: رمي\nH: مساعدة، F8: كانت مضحكة، Esc: إيقاف مؤقت");
+            Add(ui, "set.controls", "WASD move, Shift sprint, Space jump, Ctrl crouch\nE or left click: use and grab\nQ: drop, right click: throw\nH: help, F8: that was funny, Esc: pause",
+                "الحركة: WASD ، الركض: Shift ، القفز: Space ، الانحناء: Ctrl\nاستخدام وإمساك: E أو نقرة يسار\nإفلات: Q ، رمي: نقرة يمين\nمساعدة: H ، لحظة مضحكة: F8 ، إيقاف مؤقت: Esc");
             Add(ui, "moment.toast", "Funny moment saved", "تم حفظ لحظة مضحكة");
         }
 
@@ -163,7 +163,7 @@ namespace PowerCutCrew.Editor
             Canvas canvas = MakeCanvas("SettingsPanel", 110);
             var panelComponent = canvas.gameObject.AddComponent<SettingsPanel>();
             GameObject backdrop = MakeBackdrop("Backdrop", canvas.transform);
-            RectTransform panel = MakePanel("Panel", backdrop.transform, new Vector2(1250, 980), 6f);
+            RectTransform panel = MakePanel("Panel", backdrop.transform, new Vector2(1250, 1070), 6f);
 
             MakeLine("Title", panel, "set.title", 56, 76, Lamp);
             string[] keys = { "set.master", "set.music", "set.sfx", "set.sens", "set.invert", "set.language", "set.fullscreen", "set.resolution", "set.vsync" };
@@ -172,10 +172,11 @@ namespace PowerCutCrew.Editor
             rows.arraySize = keys.Length;
             for (int i = 0; i < keys.Length; i++) { BuildRow(panel, keys[i], rows.GetArrayElementAtIndex(i)); }
 
-            RTLTextMeshPro ptt = MakeLine("PushToTalk", panel, "set.ptt", 34, 50, new Color(Cream.r, Cream.g, Cream.b, 0.4f));
+            RTLTextMeshPro ptt = MakeLine("PushToTalk", panel, "set.ptt", 34, 56, new Color(Cream.r, Cream.g, Cream.b, 0.4f));
             ptt.name = "PushToTalkDisabled";
-            RTLTextMeshPro controls = MakeLine("Controls", panel, "set.controls", 32, 120, Cream);
+            RTLTextMeshPro controls = MakeLine("Controls", panel, "set.controls", 28, 190, Cream);
             controls.name = "ControlsCard";
+            controls.lineSpacing = -35f;   // the Arabic font has tall lines; four of them must fit above the button
 
             Button back = ContentSetup.MakeButton("BackButton", panel, "set.back", new Vector2(400, 80));
             back.GetComponent<LayoutElement>().preferredWidth = -1;
@@ -193,7 +194,7 @@ namespace PowerCutCrew.Editor
             hlg.childControlWidth = hlg.childControlHeight = true;
             hlg.childForceExpandWidth = false;
             hlg.childForceExpandHeight = false;
-            rt.gameObject.AddComponent<LayoutElement>().preferredHeight = 62;
+            rt.gameObject.AddComponent<LayoutElement>().preferredHeight = 58;
 
             RTLTextMeshPro label = ContentSetup.MakeText("Label", rt, labelKey, ContentSetup.BodyFontEn, ContentSetup.BodyFontAr, 36, Cream);
             label.gameObject.AddComponent<LayoutElement>().preferredWidth = 560;
@@ -218,6 +219,15 @@ namespace PowerCutCrew.Editor
             row.FindPropertyRelative("Word").objectReferenceValue = word.GetComponent<LocalizedRtlText>();
         }
 
+        /// <summary>The settings page is a canvas of its own inside another canvas: stretch it over the parent and let it draw on top.</summary>
+        private static void FillParent(GameObject settings)
+        {
+            ContentSetup.Stretch((RectTransform)settings.transform);
+            var canvas = settings.GetComponent<Canvas>();
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = 110;
+        }
+
         // ---------- pause menu ----------
 
         private static void BuildPauseMenu(GameObject settingsPrefab)
@@ -232,8 +242,6 @@ namespace PowerCutCrew.Editor
             Button leave = ContentSetup.MakeButton("LeaveButton", panel, "pause.leave", new Vector2(600, 100));
             RTLTextMeshPro warning = MakeLine("HostWarning", panel, "pause.host_warning", 30, 90, Lamp);
 
-            var settingsInstance = (GameObject)PrefabUtility.InstantiatePrefab(settingsPrefab, canvas.transform);
-            settingsInstance.GetComponent<Canvas>().sortingOrder = 110;
 
             var so = new SerializedObject(menu);
             so.FindProperty("_root").objectReferenceValue = root;
@@ -241,7 +249,7 @@ namespace PowerCutCrew.Editor
             so.FindProperty("_settings").objectReferenceValue = settings;
             so.FindProperty("_leave").objectReferenceValue = leave;
             so.FindProperty("_hostWarning").objectReferenceValue = warning.gameObject;
-            so.FindProperty("_settingsPanel").objectReferenceValue = settingsInstance.GetComponent<SettingsPanel>();
+            so.FindProperty("_settingsPrefab").objectReferenceValue = settingsPrefab.GetComponent<SettingsPanel>();
             so.ApplyModifiedPropertiesWithoutUndo();
             SavePrefab(canvas.gameObject, $"{Root}/Prefabs/UI/Resources/PauseMenu.prefab");
         }
@@ -266,27 +274,27 @@ namespace PowerCutCrew.Editor
         private static void PatchMainMenu(GameObject settingsPrefab)
         {
             var scene = EditorSceneManager.OpenScene($"{Root}/Scenes/MainMenu.unity", OpenSceneMode.Single);
-            Canvas canvas = Object.FindFirstObjectByType<Canvas>();
-            Transform buttons = canvas.transform.Find("Buttons");
-            if (buttons.Find("SoloButton") != null) { EditorSceneManager.SaveScene(scene); return; }
-
-            Button solo = ContentSetup.MakeButton("SoloButton", buttons, "menu.solo", new Vector2(600, 110));
-            solo.transform.SetSiblingIndex(0);
-            var stack = (RectTransform)buttons;
-            stack.sizeDelta = new Vector2(600, 560);
-            stack.anchoredPosition = new Vector2(0f, -100f);
-
-            var controller = canvas.GetComponent<MainMenuController>();
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(settingsPrefab, canvas.transform);
-            instance.SetActive(false);
+            var controller = Object.FindFirstObjectByType<MainMenuController>();
+            Canvas canvas = controller.GetComponent<Canvas>();
+            Transform old = canvas.transform.Find("SettingsPanel");   // an earlier version nested the page in the menu canvas
+            if (old != null) { Object.DestroyImmediate(old.gameObject); }
             var so = new SerializedObject(controller);
-            so.FindProperty("_settings").objectReferenceValue = instance.GetComponent<SettingsPanel>();
+            so.FindProperty("_settingsPrefab").objectReferenceValue = settingsPrefab.GetComponent<SettingsPanel>();
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            Button settingsButton = buttons.Find("SettingsButton").GetComponent<Button>();
-            UnityEventTools.AddPersistentListener(settingsButton.onClick, controller.OpenSettings);
-            var net = Object.FindFirstObjectByType<NetPlayPanel>(FindObjectsInactive.Include);
-            UnityEventTools.AddPersistentListener(solo.onClick, net.PlaySolo);
+            Transform buttons = canvas.transform.Find("Buttons");
+            if (buttons.Find("SoloButton") == null)
+            {
+                Button solo = ContentSetup.MakeButton("SoloButton", buttons, "menu.solo", new Vector2(600, 110));
+                solo.transform.SetSiblingIndex(0);
+                var stack = (RectTransform)buttons;
+                stack.sizeDelta = new Vector2(600, 560);
+                stack.anchoredPosition = new Vector2(0f, -100f);
+                Button settingsButton = buttons.Find("SettingsButton").GetComponent<Button>();
+                UnityEventTools.AddPersistentListener(settingsButton.onClick, controller.OpenSettings);
+                var net = Object.FindFirstObjectByType<NetPlayPanel>(FindObjectsInactive.Include);
+                UnityEventTools.AddPersistentListener(solo.onClick, net.PlaySolo);
+            }
             EditorSceneManager.SaveScene(scene);
         }
     }

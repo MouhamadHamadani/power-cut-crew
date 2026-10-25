@@ -31,6 +31,7 @@ namespace PowerCutCrew.Tests.PlayMode
         private NetworkObject _hostSocket;
         private NetworkObject _hostManager;
         private CableTuning _fastHeat;
+        private Economy.UpgradeTuning _baseline;
 
         protected override int NumberOfClients => 2;
 
@@ -70,6 +71,11 @@ namespace PowerCutCrew.Tests.PlayMode
             _fastHeat.PopOutStretch = 10f;
             _fastHeat.SnapStretch = 10f;
             SetTuning(_fastHeat);
+            // these tests are about the mechanics, not the shipped balance: white cables and the base price table
+            _baseline = Object.Instantiate(UpgradeTuning.Instance);
+            _baseline.StartTier = 0;
+            _baseline.PriceScale = 1f;
+            SetTuning(_baseline);
         }
 
         protected override void OnNewClientCreated(NetworkManager networkManager)
@@ -82,6 +88,8 @@ namespace PowerCutCrew.Tests.PlayMode
         {
             CableNet.RespawnRequested -= OnRespawn;
             SetTuning<CableTuning>(null);
+            SetTuning<UpgradeTuning>(null);
+            if (_baseline != null) { Object.Destroy(_baseline); }
             if (_fastHeat != null) { Object.Destroy(_fastHeat); }
             if (m_ServerNetworkManager != null && m_ServerNetworkManager.IsListening)
             {

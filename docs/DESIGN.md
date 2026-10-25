@@ -142,7 +142,11 @@ Money is one wallet owned by the host: what the buildings pay goes in, purchases
 | Cooling fan | +0, +25 %, +50 % | cooling of a running generator | 200, 400 |
 | Cable (each cable on its own) | white 5 A, orange 10 A, black 20 A | that cable's rating, thickness and colour | 150, 400 |
 
-Whole tree: 4920. A cable needs its outlet open first. Cables start **white 5 A**: the three 5 A buildings run on white, the 10 A building needs orange (the obvious first purchase). A 1.5x demand spike on a white cable needs about 22 s to melt it, a spike lasts 20 s: it ends in a scare, not a melt.
+**Prompt 09 final numbers (supersede the prices in the table above).** Every price is multiplied by `PriceScale` 1.2 (rounded to 5) and cables **start orange 10 A** (`StartTier` 1), so each cable has one step left, to black. Prices: outlets 300 / 600, rating 360 / 840, tank 145 / 300, fan 240 / 480, each cable to black 480; whole tree 5185.
+Why orange: the 08 bot logs say about 80 % of dark time is cable handling, and a white 5 A cable was the first thing to melt for people who are still learning the plugs; the 10 A building now runs from the first shift and the melt is something you meet when you push a spike, not at once. Why 1.2: the income-profile simulation (`EconomySimulationTests`, income per shift x (1 + 6 % per upgrade), cheapest-first buyer) gives the whole tree in **16 shifts at BotMeasured (247 per shift, the mean of the 08 U1 shifts), 8 at Average (60 % uptime, 540) and 6 at Good (85 %, 765)**; one number (`PriceScale`) sets it. The bots are far below a person, so 8 at Average is the target; re-check with the first real session logs (`session-*.json`).
+The summary on every shift has the shop button (host) and the shop page says "buy now, applies next shift"; there is no dead wallet after the last shift only if the host shops before leaving.
+
+Original (Prompt 08) text: whole tree 4920. A cable needs its outlet open first. Cables started **white 5 A**: the three 5 A buildings run on white, the 10 A building needs orange. A 1.5x demand spike on a white cable needs about 22 s to melt it, a spike lasts 20 s: it ends in a scare, not a melt.
 The shop is the page after the summary (host: "Upgrade shop" button; everybody sees it live, only the host's buttons work); keyboard and gamepad move between the cards.
 
 **Cables heat and melt.** Each cable carries the amps of the building it feeds. Above its rating it heats by `0.6 + (load / rating - 1) x 7.8` per second, at or below it cools by 4 (also while unplugged or unpowered). At 100 it **melts**: a pop and sparks, the rope drops from the generator, the plug stays in the socket (dead, out of the way), the building goes dark and the usual timers bring a fresh cable (3 s). It never refuses a new cable.
@@ -242,8 +246,18 @@ The loop:
 | 04 | Core loop: generator, fuel, physics cables, sockets | Done |
 | 05 | Buildings, shift, neighbors, HUD, summary; plug pop-out fix | Done (Oct 17): 128 EditMode + 13 PlayMode tests green, host + 3 bots on `bad` clean |
 | 06 | Readability: screen-space building markers, status icons, legend, controls card, first-shift tips | Done (Oct 18): see `docs/prompts/prompt-06-readability.md` |
-| 07 | Breakdowns (3 types) | Planned |
-| 08 | Upgrades between shifts + per-cable ratings and melting | Planned |
+| 07 | Breakdowns (3 types) | Done (Oct 18-24): see `docs/prompts/prompt-07-breakdowns.md` |
+| 08 | Upgrades between shifts + per-cable ratings and melting | Done (Oct 24): see `docs/prompts/prompt-08-upgrades.md`; U1 host upload 119.6 avg / 323.1 peak kbps |
+| 09 | Playtest build: balance from income profiles, solo, pause / settings, F8 markers + recap, playtest zip | Done (Oct 25): EditMode 286 + PlayMode 28 green. Bot runs on `bad`: P2 host + 2 bots, 2 shifts of 240 s, one bot leaves at 300 s: run continues, verify OK, 0 errors, host upload 28.7 avg / 110.7 peak kbps (2 clients and 4-minute shifts, so not comparable with U1's 3 clients); P3 host quits with 2 clients: both back at the menu with "host left", 0 exceptions; P1 solo bot: see the solo decision |
+
+### Solo mode (Prompt 09)
+
+Decision: the cheap option. **Play solo** starts a local host (no Steam) with `SoloMode.Requested`; `SoloTuning` (only while exactly one player is connected, read at the start of each shift) allows 2 simultaneous requests instead of 3, halves every breakdown chance and makes an overloaded cable take 1.5x longer to melt. No bot crewmates. When a friend joins, the next shift is the normal street.
+Scripted check (one bot, `-host -solo`, 3 full shifts of 600 s): **uptime 25.3 / 16.9 / 3.8 %, 3-4 Angry buildings each**, so the "50 % uptime and no Angry on shift 1" bar is **not met by the bot**. The bot is the limit, not the preset: a lone bot does about as badly as the four-bot runs of 08 (18-37 %); dark time was generator off or overheated (about 1070 s over three shifts), no plug taken (1390 s) and the cable in hand (106 s). A stricter preset (one request at a time) gave 17 % in a one-shift run, so it was not kept. Solo winnability must be confirmed by a human; this is the first thing to ask in the playtest.
+
+### Cable handling by numbers (Prompt 09)
+
+Walk 4 m/s, sprint 6.5, carrying a plug does not slow you down; interact range 3.5 m; the rope is 12 m (allowed 15 m) and the sockets are 4.1-11.2 m from the outlets; a held item cannot be taken from another player, so a plug cannot be handed over (drop it and let the other player grab it). Applied (pure numbers): plug-in reach 1.5 to 2.0 m and a fresh cable on the reel after 2 s instead of 3 s. Proposed, not applied: a longer rope (12 to 14 m) so the far sockets are not at the limit (needs the settle tests re-run), letting a second player take a plug out of a hand, and showing the way to the nearest wanted socket.
 
 ## Roadmap and validation gates
 
@@ -284,7 +298,9 @@ Figures are third-party estimates as of October 2026; sources are listed in the 
 - [ ] Logo v1 feedback: test the icon at Steam's smallest capsule size; refine before capsule art
 - [ ] Steam payout and tax setup from Lebanon
 - [ ] Camera: first-person only, or optional third-person for better clips
-- [ ] Solo mode: bots, or a scaled-down street for one player
+- [x] Solo mode: scaled-down street for one player (Prompt 09); the bot does not reach 50 % uptime, so a human must confirm it is winnable on shift 1
+- [ ] Hand-over of a plug between two players, and a longer rope (proposed in the Prompt 09 cable notes)
+- [ ] Real shift income of humans (`session-*.json`) vs the Average profile (60 % uptime) that sets the prices
 - [ ] Host "Save game" button for upgrades (later)
 - [x] Upgrade prices vs. shift income: set by the economy simulation (full tree in 7 shifts at 570 + 6 % per upgrade); re-check with real playtests, the bots earn little today
 - [ ] Who are the 3–5 friends for weekly playtests
