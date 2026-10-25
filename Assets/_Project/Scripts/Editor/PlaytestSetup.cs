@@ -102,8 +102,8 @@ namespace PowerCutCrew.Editor
             Add(ui, "set.back", "Back", "رجوع");
             Add(ui, "set.minus", "-", "-");
             Add(ui, "set.plus", "+", "+");
-            Add(ui, "set.controls", "WASD move, Shift sprint, Space jump\nE or click: use and grab, Q: drop, right click: throw\nF8: that was funny, Esc: pause",
-                "WASD للحركة، Shift للركض، Space للقفز\nE أو نقرة: استخدام وإمساك، Q: إفلات، نقرة يمين: رمي\nF8: كانت مضحكة، Esc: إيقاف مؤقت");
+            Add(ui, "set.controls", "WASD move, Shift sprint, Ctrl crouch, Space jump\nE or left click: use and grab, Q: drop, right click: throw\nH: help, F8: that was funny, Esc: pause",
+                "WASD للحركة، Shift للركض، Ctrl للانحناء، Space للقفز\nE أو نقرة يسار: استخدام وإمساك، Q: إفلات، نقرة يمين: رمي\nH: مساعدة، F8: كانت مضحكة، Esc: إيقاف مؤقت");
             Add(ui, "moment.toast", "Funny moment saved", "تم حفظ لحظة مضحكة");
         }
 
