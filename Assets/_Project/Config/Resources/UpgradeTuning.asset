@@ -31,5 +31,6 @@ MonoBehaviour:
   - 10
   - 20
   CablePrices: 9600000090010000
-  StartTier: 0
+  StartTier: 1
+  PriceScale: 1.2
   WalletSyncHz: 4

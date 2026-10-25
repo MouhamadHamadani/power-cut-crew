@@ -50,7 +50,19 @@ namespace PowerCutCrew.Economy
                 case UpgradeId.Rating: return _s.RatingPrices;
                 case UpgradeId.Tank: return _s.TankPrices;
                 case UpgradeId.Fan: return _s.FanPrices;
-                default: return UpgradeId.IsCable(id) ? _s.CablePrices : null;
+                default: return UpgradeId.IsCable(id) ? CableSteps : null;
+            }
+        }
+
+        /// <summary>The cable price steps still ahead of the start tier (a cable that starts orange has one step left, to black).</summary>
+        private int[] CableSteps
+        {
+            get
+            {
+                int skip = Math.Max(0, Math.Min(_s.CablePrices.Length, _s.StartTier));
+                var steps = new int[_s.CablePrices.Length - skip];
+                Array.Copy(_s.CablePrices, skip, steps, 0, steps.Length);
+                return steps;
             }
         }
 
