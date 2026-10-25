@@ -300,26 +300,26 @@ namespace PowerCutCrew.Net
                 Debug.Log($"[Net] client {clientId} disconnected");
                 return;
             }
-            if (_nm.IsServer || clientId != _nm.LocalClientId || _selfShutdown) { return; }
+            if (_nm.IsServer || clientId != _nm.LocalClientId) { return; }
 
             // we are a client and lost (or never got) our connection
             string reason = _nm.DisconnectReason;
-            if (!string.IsNullOrEmpty(reason) && reason.StartsWith("net.error."))
+            switch (DisconnectRules.ForClient(_selfShutdown, _wasConnected, reason))
             {
-                Debug.Log($"[Net] rejected by host: {reason}");
-                Shutdown();
-                Raise(reason);
-            }
-            else if (_wasConnected)
-            {
-                Debug.Log("[Net] host left -> returning to the main menu");
-                NetMetrics.Count("hostLeft");
-                ReturnToMenu("net.error.host_left");
-            }
-            else
-            {
-                // never connected: either the host rejected us (the reason message can land just after the disconnect event) or it is unreachable
-                StartCoroutine(ReportFailedConnect());
+                case DisconnectOutcome.Rejected:
+                    Debug.Log($"[Net] rejected by host: {reason}");
+                    Shutdown();
+                    Raise(reason);
+                    break;
+                case DisconnectOutcome.HostLeft:
+                    Debug.Log("[Net] host left -> returning to the main menu");
+                    NetMetrics.Count("hostLeft");
+                    ReturnToMenu(DisconnectRules.ReasonHostLeft);
+                    break;
+                case DisconnectOutcome.ConnectFailed:
+                    // never connected: either the host rejected us (the reason message can land just after the disconnect event) or it is unreachable
+                    StartCoroutine(ReportFailedConnect());
+                    break;
             }
         }
 
