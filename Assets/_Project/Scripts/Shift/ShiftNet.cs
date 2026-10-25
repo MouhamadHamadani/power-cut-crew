@@ -253,6 +253,13 @@ namespace PowerCutCrew.Shift
             if (_director != null) { _director.End(); _director = null; }
         }
 
+        /// <summary>A client pressed F8: the host writes the marker into its own log too, so the timelines can be merged.</summary>
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        public void MomentRpc(Unity.Collections.FixedString64Bytes player)
+        {
+            if (MomentRecorder.Instance != null) { MomentRecorder.Instance.HostLogRemote(player.ToString()); }
+        }
+
         private System.Random _bubbleRng = new System.Random(5);
 
         /// <summary>Host: a breakdown started, so a neighbour shouts about it a moment later (one of the buildings that want power, or any).</summary>

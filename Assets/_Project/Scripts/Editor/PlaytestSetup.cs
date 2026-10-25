@@ -33,6 +33,7 @@ namespace PowerCutCrew.Editor
             AssetDatabase.Refresh();
             GameObject settings = SavePrefab(BuildSettingsPanel(), $"{Root}/Prefabs/UI/SettingsPanel.prefab");
             BuildPauseMenu(settings);
+            BuildToast();
             PatchMainMenu(settings);
             AssetDatabase.SaveAssets();
             Debug.Log("[Setup] playtest menus built");
@@ -243,6 +244,21 @@ namespace PowerCutCrew.Editor
             so.FindProperty("_settingsPanel").objectReferenceValue = settingsInstance.GetComponent<SettingsPanel>();
             so.ApplyModifiedPropertiesWithoutUndo();
             SavePrefab(canvas.gameObject, $"{Root}/Prefabs/UI/Resources/PauseMenu.prefab");
+        }
+
+        // ---------- F8 toast ----------
+
+        private static void BuildToast()
+        {
+            Canvas canvas = MakeCanvas("MomentToast", 95);
+            RectTransform box = ContentSetup.UiObject("Box", canvas.transform);
+            box.anchorMin = box.anchorMax = box.pivot = new Vector2(0.5f, 1f);
+            box.anchoredPosition = new Vector2(0f, -150f);
+            box.sizeDelta = new Vector2(760f, 100f);
+            box.gameObject.AddComponent<Image>().color = new Color32(0x14, 0x1C, 0x3E, 0xE6);
+            RTLTextMeshPro text = ContentSetup.MakeText("Text", box, "moment.toast", ContentSetup.BodyFontEn, ContentSetup.BodyFontAr, 46, Lamp);
+            ContentSetup.Stretch((RectTransform)text.transform);
+            SavePrefab(canvas.gameObject, $"{Root}/Prefabs/UI/Resources/MomentToast.prefab");
         }
 
         // ---------- main menu ----------

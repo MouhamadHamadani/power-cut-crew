@@ -35,6 +35,9 @@ namespace PowerCutCrew.Net
         private Vector3 _labelBaseScale;
 
         public int Slot => _slot.Value;
+
+        /// <summary>The name for the logs: the chosen name, or "Player n" by colour slot.</summary>
+        public string LogName => _name.Value.Length > 0 ? _name.Value.ToString() : "Player " + (Mathf.Max(0, _slot.Value) + 1);
         public int PlayerId => (int)OwnerClientId;
 
         /// <summary>Host hold point: items are attached here.</summary>
