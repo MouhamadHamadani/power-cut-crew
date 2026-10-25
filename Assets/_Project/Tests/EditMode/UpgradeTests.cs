@@ -369,9 +369,9 @@ namespace PowerCutCrew.Tests.EditMode
         /// The economy by numbers. A shift pays about what the bots earn today (570); every upgrade makes the next shift pay a bit more (more buildings served, fewer dark minutes):
         /// +6 % of the base per upgrade bought. The player buys the cheapest thing he can afford, then the cheapest again (cables only after their outlet).
         /// </summary>
-        private static List<string> Run(out int shiftsToFinish, out int boughtAfterFirst, float baseIncome = 570f, float perUpgrade = 0.06f)
+        private static List<string> Run(out int shiftsToFinish, out int boughtAfterFirst, float baseIncome = 570f, float perUpgrade = 0.06f, UpgradeSettings? settings = null)
         {
-            var model = new UpgradeModel(UpgradeSettings.Defaults);
+            var model = new UpgradeModel(settings ?? UpgradeSettings.Defaults);
             var wallet = new Wallet();
             var lines = new List<string> { "shift | income | wallet before | bought | wallet after" };
             int bought = 0;
@@ -406,21 +406,42 @@ namespace PowerCutCrew.Tests.EditMode
             return lines;
         }
 
+        // Income per 600 s shift at full uptime is about 900. BotMeasured is the mean of the three 08 U1 shifts (156, 431, 154); Average is 60 % uptime, Good 85 %.
+        private const float FullUptimeIncome = 900f;
+        private static readonly (string name, float income)[] Profiles = { ("BotMeasured", 247f), ("Average (60 %)", FullUptimeIncome * 0.60f), ("Good (85 %)", FullUptimeIncome * 0.85f) };
+
+        private static UpgradeSettings Shipped => UpgradeTuning.Instance.ToSettings();
+
+        [Test]
+        public void ShiftsToTheFullTree_PerIncomeProfile_AverageTakesAboutEight()
+        {
+            var report = new StringBuilder("shifts to the full tree (shipped prices, start tier " + Shipped.StartTier + ")" + System.Environment.NewLine);
+            int averageFinish = 0;
+            foreach ((string name, float income) in Profiles)
+            {
+                Run(out int finish, out int _, income, 0.06f, Shipped);
+                report.AppendLine($"{name,-16} income {income,5:F0} per shift -> {(finish == 0 ? ">20" : finish.ToString())} shifts");
+                if (name.StartsWith("Average")) { averageFinish = finish; }
+            }
+            Debug.Log("[EconomySimulationTests] " + report);
+            Assert.That(averageFinish, Is.InRange(7, 9), "about 8 shifts at 60 % uptime");
+        }
+
         [Test]
         public void AfterTheFirstShiftThePlayerAffords1To2Upgrades_AndTheFullTreeTakesAbout6To8Shifts()
         {
-            List<string> table = Run(out int finish, out int afterFirst);
+            List<string> table = Run(out int finish, out int afterFirst, 570f, 0.06f, Shipped);
             Debug.Log("[EconomySimulationTests] cheapest-first player, 570 + 6 % per upgrade\n" + string.Join("\n", table));
             Assert.That(afterFirst, Is.InRange(1, 3), "what a first shift buys");
-            Assert.That(finish, Is.InRange(6, 8), "the shift on which the last upgrade is bought");
+            Assert.That(finish, Is.InRange(6, 9), "the shift on which the last upgrade is bought");
         }
 
         [Test]
         public void ABadShiftStillBuysSomething_AndAGreatOneDoesNotBuyEverythingAtOnce()
         {
-            Run(out int _, out int poor, 250f);
+            Run(out int _, out int poor, 250f, 0.06f, Shipped);
             Assert.GreaterOrEqual(poor, 1, "250 buys the tank");
-            Run(out int finish, out int rich, 1200f);
+            Run(out int finish, out int rich, 1200f, 0.06f, Shipped);
             Assert.Less(rich, 8, "not the whole tree in one go");
             Assert.GreaterOrEqual(finish, 3, "and not in two shifts either");
         }

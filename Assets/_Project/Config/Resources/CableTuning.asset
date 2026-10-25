@@ -47,9 +47,9 @@ MonoBehaviour:
   SnapSeconds: 0.5
   PopOutStretch: 0.1
   PopOutSeconds: 0.5
-  ReelReadySeconds: 3
+  ReelReadySeconds: 2
   PiecesDespawnSeconds: 8
-  PlugReach: 1.5
+  PlugReach: 2
   TierAmps:
   - 5
   - 10

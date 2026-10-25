@@ -478,7 +478,7 @@ namespace PowerCutCrew.Cables
             float load = 0f;
             if (_model.State == CableState.Plugged && gen != null && gen.Feeds(_model.SocketId)) { load = gen.Grid.DrawOnOutlet(Outlet); }
             _loadAmps = load;
-            if (_heatModel.Tick(Time.fixedDeltaTime, load, RatingOf(Outlet, tier)) && _model.State == CableState.Plugged) { HostOnMelted(); }
+            if (_heatModel.Tick(Time.fixedDeltaTime, load, RatingOf(Outlet, tier), SoloTuning.MeltTimeScale) && _model.State == CableState.Plugged) { HostOnMelted(); }
             float step = Mathf.Max(1f, CableTuning.Instance.HeatSyncStep);
             byte shown = (byte)Mathf.Clamp(Mathf.RoundToInt(_heatModel.Heat / step) * Mathf.RoundToInt(step), 0, 100);
             if (_heat.Value != shown) { _heat.Value = shown; }

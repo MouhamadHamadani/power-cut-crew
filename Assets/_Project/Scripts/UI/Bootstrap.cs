@@ -1,4 +1,5 @@
 using System.Collections;
+using PowerCutCrew.Core;
 using PowerCutCrew.Net;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
@@ -18,6 +19,10 @@ namespace PowerCutCrew.UI
         private IEnumerator Start()
         {
             yield return LocalizationSettings.InitializationOperation;
+            GameSettings.Apply();
+            string saved = GameSettings.Language;
+            if (!string.IsNullOrEmpty(saved)) { LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale(saved) ?? LocalizationSettings.SelectedLocale; }
+            LocalizationSettings.SelectedLocaleChanged += locale => GameSettings.Language = locale.Identifier.Code;
             if (LaunchArgs.Has("-shotdir")) { gameObject.AddComponent<DevScreenshots>(); DontDestroyOnLoad(gameObject); }
             if (NetSession.Instance == null && _sessionPrefab != null) { Instantiate(_sessionPrefab); }
             if (NetSession.Instance != null && NetSession.Instance.TryAutoStart()) { yield break; }

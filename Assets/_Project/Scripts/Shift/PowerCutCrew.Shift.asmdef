@@ -17,6 +17,7 @@
         "PowerCutCrew.Fuel",
         "PowerCutCrew.Breakdowns",
         "PowerCutCrew.Economy",
+        "PowerCutCrew.UI",
         "Unity.ugui",
         "Unity.InputSystem"
     ],

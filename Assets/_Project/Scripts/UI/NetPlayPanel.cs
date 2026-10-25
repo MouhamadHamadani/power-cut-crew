@@ -51,6 +51,12 @@ namespace PowerCutCrew.UI
             NetSession.Instance.StartHost(ConnectionMode.Local);
         }
 
+        public void PlaySolo()
+        {
+            _message.SetKey("net.connecting");
+            NetSession.Instance.StartHost(ConnectionMode.Local, true);
+        }
+
         public void HostSteam()
         {
             _message.SetKey("net.connecting");

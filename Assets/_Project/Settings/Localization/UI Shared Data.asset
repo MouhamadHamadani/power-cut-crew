@@ -647,6 +647,106 @@ MonoBehaviour:
     m_Key: bld.line.melt.1
     m_Metadata:
       m_Items: []
+  - m_Id: 4951565599830016
+    m_Key: menu.solo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659136
+    m_Key: pause.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659137
+    m_Key: pause.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659138
+    m_Key: pause.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659139
+    m_Key: pause.host_warning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659140
+    m_Key: set.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659141
+    m_Key: set.master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659142
+    m_Key: set.music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659143
+    m_Key: set.sfx
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659144
+    m_Key: set.sens
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659145
+    m_Key: set.invert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659146
+    m_Key: set.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659147
+    m_Key: set.fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659148
+    m_Key: set.resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659149
+    m_Key: set.vsync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659150
+    m_Key: set.ptt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659151
+    m_Key: set.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659152
+    m_Key: set.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659153
+    m_Key: set.lang.en
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659154
+    m_Key: set.lang.ar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659155
+    m_Key: set.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659156
+    m_Key: set.minus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659157
+    m_Key: set.plus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659158
+    m_Key: set.controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659159
+    m_Key: moment.toast
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

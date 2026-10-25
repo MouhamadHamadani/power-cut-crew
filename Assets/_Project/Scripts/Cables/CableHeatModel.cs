@@ -70,11 +70,13 @@ namespace PowerCutCrew.Cables
         public CableHeatStage Stage => StageOf(_s, Heat);
 
         /// <summary>Advance by dt with this load on a cable of this rating. True in the step the cable melts.</summary>
-        public bool Tick(float dt, float loadAmps, float ratingAmps)
+        public bool Tick(float dt, float loadAmps, float ratingAmps, float meltTimeScale = 1f)
         {
             if (Melted) { return false; }
             float ratio = ratingAmps > 0f ? loadAmps / ratingAmps : 0f;
-            Heat = Mathf.Clamp(Heat + Rate(_s, ratio) * dt, 0f, _s.MeltHeat);
+            float rate = Rate(_s, ratio);
+            if (rate > 0f && meltTimeScale > 1f) { rate /= meltTimeScale; }   // solo: overloading is slower
+            Heat = Mathf.Clamp(Heat + rate * dt, 0f, _s.MeltHeat);
             if (Heat >= _s.MeltHeat) { Melted = true; return true; }
             return false;
         }

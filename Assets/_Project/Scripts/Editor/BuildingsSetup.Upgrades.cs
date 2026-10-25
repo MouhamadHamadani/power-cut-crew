@@ -108,7 +108,7 @@ namespace PowerCutCrew.Editor
             Add(ui, "shift.sum.shop", "Upgrade shop", "متجر التطويرات");
             Add(ui, "shift.sum.melted", "Cables melted: {0}", "كابلات ذابت: {0}");
             Add(ui, "gen.outlets_format", "Outlets {0} / {1}", "المخارج {0} / {1}");
-            Add(ui, "up.title", "Upgrade shop", "متجر التطويرات");
+            Add(ui, "up.title", "Upgrade shop: buy now, applies next shift", "متجر التطويرات: اشترِ الآن، تُطبَّق في الوردية القادمة");
             Add(ui, "up.wallet", "Wallet: {0} $", "المحفظة: {0} $");
             Add(ui, "up.host_only", "Host is shopping", "المضيف يتسوّق");
             Add(ui, "up.back", "Back", "رجوع");

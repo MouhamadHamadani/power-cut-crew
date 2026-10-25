@@ -37,24 +37,35 @@ namespace PowerCutCrew.Economy
         [Tooltip("The tier every cable starts on (0 = white 5 A).")]
         public int StartTier = 0;
 
+        [Header("Balance")]
+        [Tooltip("Every price in the tree is multiplied by this (rounded to 5). The one number that sets how many shifts the whole tree takes.")]
+        public float PriceScale = 1f;
+
         [Header("Network")]
         [Tooltip("The shop is shown to everybody; this is how often (Hz) the host's wallet is published while money comes in.")]
         public float WalletSyncHz = 4f;
+
+        private int[] Scaled(int[] prices)
+        {
+            var r = new int[prices.Length];
+            for (int i = 0; i < r.Length; i++) { r[i] = Mathf.RoundToInt(prices[i] * PriceScale / 5f) * 5; }
+            return r;
+        }
 
         public UpgradeSettings ToSettings()
         {
             return new UpgradeSettings
             {
                 OutletCounts = (int[])OutletCounts.Clone(),
-                OutletPrices = (int[])OutletPrices.Clone(),
+                OutletPrices = Scaled(OutletPrices),
                 RatingAmps = (float[])RatingAmps.Clone(),
-                RatingPrices = (int[])RatingPrices.Clone(),
+                RatingPrices = Scaled(RatingPrices),
                 TankCapacities = (float[])TankCapacities.Clone(),
-                TankPrices = (int[])TankPrices.Clone(),
+                TankPrices = Scaled(TankPrices),
                 CoolingPerFanLevel = CoolingPerFanLevel,
-                FanPrices = (int[])FanPrices.Clone(),
+                FanPrices = Scaled(FanPrices),
                 CableAmps = (float[])CableAmps.Clone(),
-                CablePrices = (int[])CablePrices.Clone(),
+                CablePrices = Scaled(CablePrices),
                 StartTier = StartTier,
             };
         }

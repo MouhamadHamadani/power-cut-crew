@@ -42,6 +42,9 @@ namespace PowerCutCrew.Breakdowns
 
         public int Started { get; private set; }
 
+        /// <summary>Multiplier on every chance (solo play lowers it). Set by the host at the start of a shift.</summary>
+        public float ChanceScale { get; set; } = 1f;
+
         /// <summary>A new shift: the grace period starts over and the dice start from the seed again.</summary>
         public void Reset()
         {
@@ -93,7 +96,7 @@ namespace PowerCutCrew.Breakdowns
                 var type = (BreakdownType)t;
                 if (BreakdownTypes.Has(i.ActiveMask, type)) { continue; }
                 double roll = t == 0 ? r0 : t == 1 ? r1 : r2;
-                if (roll < Chance(_s, type, i))
+                if (roll < Chance(_s, type, i) * ChanceScale)
                 {
                     _lastStart = _shiftSeconds;
                     Started++;

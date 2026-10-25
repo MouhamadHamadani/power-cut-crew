@@ -533,7 +533,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4734328364396546
-    m_Localized: Upgrade shop
+    m_Localized: 'Upgrade shop: buy now, applies next shift'
     m_Metadata:
       m_Items: []
   - m_Id: 4734328364396547
@@ -651,6 +651,114 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4734328364396575
     m_Localized: Smells like burnt wire... and my fridge is crying.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565599830016
+    m_Localized: Play solo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659136
+    m_Localized: Paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659137
+    m_Localized: Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659138
+    m_Localized: Leave session
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659139
+    m_Localized: 'You are the host: leaving ends the session for everyone.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659140
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659141
+    m_Localized: Master volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659142
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659143
+    m_Localized: Sound effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659144
+    m_Localized: Mouse sensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659145
+    m_Localized: Invert Y
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659146
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659147
+    m_Localized: Fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659148
+    m_Localized: Resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659149
+    m_Localized: VSync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659150
+    m_Localized: 'Push-to-talk key: V (coming soon)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659151
+    m_Localized: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659152
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659153
+    m_Localized: English
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659154
+    m_Localized: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659155
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659156
+    m_Localized: '-'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659157
+    m_Localized: +
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659158
+    m_Localized: 'WASD move, Shift sprint, Space jump, Ctrl crouch
+
+      E or left
+      click: use and grab
+
+      Q: drop, right click: throw
+
+      H: help, F8:
+      that was funny, Esc: pause'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4951565725659159
+    m_Localized: Funny moment saved
     m_Metadata:
       m_Items: []
   references:

@@ -78,6 +78,7 @@ namespace PowerCutCrew.Net
             RegisterPrefabs?.Invoke(_nm);
             LocalHolding.Provider = () => NetworkPhysicsItem.HeldByLocal();
             gameObject.AddComponent<HoldRegistry>();
+            SoloMode.PlayerCount = () => _nm.IsListening ? _nm.ConnectedClientsIds.Count : 1;
             _nm.ConnectionApprovalCallback = OnApproval;
             _nm.OnServerStarted += OnServerStarted;
             _nm.OnServerStopped += OnServerStopped;
@@ -97,9 +98,11 @@ namespace PowerCutCrew.Net
 
         // ---------- public API ----------
 
-        public void StartHost(ConnectionMode mode)
+        public void StartHost(ConnectionMode mode, bool solo = false)
         {
             if (IsRunning) { return; }
+            SoloMode.Requested = solo;
+            if (solo) { Debug.Log("[Net] solo session: the solo preset applies while one player is connected"); }
             Mode = mode;
             if (mode == ConnectionMode.Steam)
             {
@@ -145,6 +148,7 @@ namespace PowerCutCrew.Net
             _slots.Clear();
             NetworkPhysicsItem.ResetStatics();
             NetVerifyLog.Reset();
+            SoloMode.Reset();
         }
 
         // ---------- start ----------
@@ -297,26 +301,26 @@ namespace PowerCutCrew.Net
                 Debug.Log($"[Net] client {clientId} disconnected");
                 return;
             }
-            if (_nm.IsServer || clientId != _nm.LocalClientId || _selfShutdown) { return; }
+            if (_nm.IsServer || clientId != _nm.LocalClientId) { return; }
 
             // we are a client and lost (or never got) our connection
             string reason = _nm.DisconnectReason;
-            if (!string.IsNullOrEmpty(reason) && reason.StartsWith("net.error."))
+            switch (DisconnectRules.ForClient(_selfShutdown, _wasConnected, reason))
             {
-                Debug.Log($"[Net] rejected by host: {reason}");
-                Shutdown();
-                Raise(reason);
-            }
-            else if (_wasConnected)
-            {
-                Debug.Log("[Net] host left -> returning to the main menu");
-                NetMetrics.Count("hostLeft");
-                ReturnToMenu("net.error.host_left");
-            }
-            else
-            {
-                // never connected: either the host rejected us (the reason message can land just after the disconnect event) or it is unreachable
-                StartCoroutine(ReportFailedConnect());
+                case DisconnectOutcome.Rejected:
+                    Debug.Log($"[Net] rejected by host: {reason}");
+                    Shutdown();
+                    Raise(reason);
+                    break;
+                case DisconnectOutcome.HostLeft:
+                    Debug.Log("[Net] host left -> returning to the main menu");
+                    NetMetrics.Count("hostLeft");
+                    ReturnToMenu(DisconnectRules.ReasonHostLeft);
+                    break;
+                case DisconnectOutcome.ConnectFailed:
+                    // never connected: either the host rejected us (the reason message can land just after the disconnect event) or it is unreachable
+                    StartCoroutine(ReportFailedConnect());
+                    break;
             }
         }
 
@@ -358,7 +362,8 @@ namespace PowerCutCrew.Net
         /// <summary>Start from launch arguments (bot runs, Steam invites).</summary>
         public bool TryAutoStart()
         {
-            if (LaunchArgs.Host) { StartHost(ConnectionMode.Local); return true; }
+            if (LaunchArgs.Solo && !LaunchArgs.Client) { StartHost(ConnectionMode.Local, true); return true; }
+            if (LaunchArgs.Host) { StartHost(ConnectionMode.Local, LaunchArgs.Solo); return true; }
             if (LaunchArgs.Client) { StartClient(ConnectionMode.Local, LaunchArgs.Get("-client", "127.0.0.1")); return true; }
             if (LaunchArgs.SteamHost) { StartHost(ConnectionMode.Steam); return true; }
             if (LaunchArgs.SteamClient) { StartClient(ConnectionMode.Steam, LaunchArgs.Get("-steamclient", "0")); return true; }

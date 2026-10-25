@@ -74,12 +74,12 @@ namespace PowerCutCrew.Cables
 
         [Header("Snap and respawn")]
         [Tooltip("Seconds after a snap until a fresh cable is on the reel.")]
-        public float ReelReadySeconds = 3f;
+        public float ReelReadySeconds = 2f;
         [Tooltip("Seconds after a snap until the broken pieces despawn.")]
         public float PiecesDespawnSeconds = 8f;
 
         [Header("Plug-in")]
-        public float PlugReach = 1.5f;
+        public float PlugReach = 2f;
 
         [Header("Rating, heat and melting")]
         [Tooltip("Ratings of the tiers when there is no shop (the upgrade tuning has the real ones): white, orange, black.")]

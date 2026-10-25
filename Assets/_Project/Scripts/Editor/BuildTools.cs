@@ -1,14 +1,32 @@
 using System;
+using System.IO;
+using System.IO.Compression;
 using UnityEditor;
 using UnityEditor.AddressableAssets.Settings;
 using UnityEditor.Build.Reporting;
 
 namespace PowerCutCrew.Editor
 {
-    /// <summary>Batchmode build entry points. Usage: -executeMethod PowerCutCrew.Editor.BuildTools.WindowsDevelopment</summary>
+    /// <summary>Batchmode build entry points. Usage: -executeMethod PowerCutCrew.Editor.BuildTools.WindowsDevelopment (or PlaytestWindows)</summary>
     public static class BuildTools
     {
+        private const string OutputDir = "Builds/Windows";
+
         public static void WindowsDevelopment()
+        {
+            if (!BuildWindows()) { EditorApplication.Exit(1); }
+        }
+
+        /// <summary>A development build (as WindowsDevelopment) zipped for friends: Builds/PowerCutCrew-playtest-&lt;date&gt;.zip, without Logs and the Burst debug folder, with a README.txt.</summary>
+        public static void PlaytestWindows()
+        {
+            if (!BuildWindows()) { EditorApplication.Exit(1); return; }
+            string zip = $"Builds/PowerCutCrew-playtest-{DateTime.Now:yyyy-MM-dd}.zip";
+            ZipBuild(OutputDir, zip, PlaytestReadme);
+            Console.WriteLine($"[Build] playtest zip: {zip} ({new FileInfo(zip).Length / (1024 * 1024)} MB)");
+        }
+
+        private static bool BuildWindows()
         {
             // steam_appid.txt (test App ID 480) is copied next to the exe for DEVELOPMENT builds only.
             // RELEASE BUILDS MUST NOT SHIP IT: with a real App ID Steam must start the game itself, and a stray file would pin the game to Spacewar.
@@ -21,20 +39,77 @@ namespace PowerCutCrew.Editor
                     "Assets/_Project/Scenes/MainMenu.unity",
                     "Assets/_Project/Scenes/Street_Greybox.unity",
                 },
-                locationPathName = "Builds/Windows/PowerCutCrew.exe",
+                locationPathName = OutputDir + "/PowerCutCrew.exe",
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.Development,
             };
             BuildReport report = BuildPipeline.BuildPlayer(options);
-            if ((options.options & BuildOptions.Development) != 0 && System.IO.File.Exists("steam_appid.txt"))
+            if ((options.options & BuildOptions.Development) != 0 && File.Exists("steam_appid.txt"))
             {
-                System.IO.File.Copy("steam_appid.txt", "Builds/Windows/steam_appid.txt", true);
+                File.Copy("steam_appid.txt", OutputDir + "/steam_appid.txt", true);
             }
             Console.WriteLine($"[Build] {report.summary.result}, {report.summary.totalErrors} errors, {report.summary.totalWarnings} warnings");
-            if (report.summary.result != BuildResult.Succeeded)
+            return report.summary.result == BuildResult.Succeeded;
+        }
+
+        /// <summary>True for the folders that never go to a tester: logs from our own runs and the Burst debug symbols.</summary>
+        public static bool IsExcluded(string relativePath)
+        {
+            string p = relativePath.Replace('\\', '/');
+            return p.StartsWith("Logs/", StringComparison.OrdinalIgnoreCase) || p.IndexOf("_BurstDebugInformation_DoNotShip", StringComparison.OrdinalIgnoreCase) >= 0
+                   || p.StartsWith("Library/", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static void ZipBuild(string sourceDir, string zipPath, string readme)
+        {
+            if (File.Exists(zipPath)) { File.Delete(zipPath); }
+            string root = Path.GetFullPath(sourceDir);
+            using (ZipArchive zip = ZipFile.Open(zipPath, ZipArchiveMode.Create))
             {
-                EditorApplication.Exit(1);
+                foreach (string file in Directory.GetFiles(root, "*", SearchOption.AllDirectories))
+                {
+                    string relative = file.Substring(root.Length).TrimStart('\\', '/').Replace('\\', '/');
+                    if (IsExcluded(relative)) { continue; }
+                    zip.CreateEntryFromFile(file, "PowerCutCrew/" + relative, System.IO.Compression.CompressionLevel.Optimal);
+                }
+                ZipArchiveEntry entry = zip.CreateEntry("PowerCutCrew/README.txt");
+                using (var writer = new StreamWriter(entry.Open())) { writer.Write(readme); }
             }
         }
+
+        public const string PlaytestReadme =
+@"POWER CUT CREW (playtest build)
+================================
+
+A co-op game about running the neighborhood generator during a blackout. 1 to 4 players. Failure is supposed to be funny.
+
+BEFORE YOU START
+  - Steam must be running and you must be logged in. This build uses Steam's test app (480), so Steam may show you as playing 'Spacewar'. That is normal.
+  - Windows may ask about the firewall the first time. Allow it.
+  - Unzip the whole folder first. Do not run the game from inside the zip.
+
+PLAY
+  1. Run PowerCutCrew.exe.
+  2. Alone: press 'Play solo'.
+  3. With friends: one person presses Play, then 'Host (Steam)'.
+     The others join from Steam: right-click the host in the Steam friends list, 'Join Game'
+     (or the host uses 'Invite to Game' and you accept).
+  4. In the street, walk to the clipboard and start the shift. Keep the lights on for as long as you can.
+
+CONTROLS
+  WASD move        Shift sprint     Ctrl crouch     Space jump
+  E or left click  use / grab / plug in             Q  drop        Right click  throw
+  H                help card        Esc  pause and settings         F8   'THAT WAS FUNNY' marker
+
+THE F8 BUTTON
+  Press F8 whenever something funny happens. It writes a note (time, shift time, your name, what just happened) into the Logs folder.
+
+WHEN YOU ARE DONE
+  Please send the whole 'Logs' folder (next to PowerCutCrew.exe) and answer the five questions you were sent.
+  Where was the game confusing? What was the funniest moment? What was the most annoying moment?
+  Was there a moment you wanted to quit? Would you play another round?
+
+Thank you for playing!
+";
     }
 }

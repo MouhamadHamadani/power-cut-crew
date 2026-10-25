@@ -8,7 +8,7 @@ using UnityEngine.Localization.Settings;
 namespace PowerCutCrew.UI
 {
     /// <summary>
-    /// Development tool for the docs: -shotdir &lt;dir&gt; -shot playpanel|prompt takes English and Arabic screenshots.
+    /// Development tool for the docs: -shotdir &lt;dir&gt; -shot playpanel|prompt|menu|menusettings takes English and Arabic screenshots.
     /// playpanel: opens the Play panel on the main menu. prompt: waits for the interaction prompt (use with -host -bot -nograb).
     /// </summary>
     public class DevScreenshots : MonoBehaviour
@@ -17,15 +17,23 @@ namespace PowerCutCrew.UI
         {
             string dir = LaunchArgs.Get("-shotdir");
             string kind = LaunchArgs.Get("-shot", "playpanel");
-            if (kind == "coreloop" || kind == "shift" || kind == "breakdowns" || kind == "upgrades") { yield break; }   // CoreLoopShots (Cables), ShiftShots and BreakdownShots (Shift) do those
+            if (kind == "coreloop" || kind == "shift" || kind == "breakdowns" || kind == "upgrades" || kind == "playtest") { yield break; }   // CoreLoopShots (Cables), ShiftShots and BreakdownShots (Shift) do those
             Directory.CreateDirectory(dir);
             yield return LocalizationSettings.InitializationOperation;
+            SetLocale("en");   // a language saved by an earlier run must not decide the English shot
             if (kind == "playpanel")
             {
                 NetPlayPanel panel = null;
                 while (panel == null) { panel = FindFirstObjectByType<NetPlayPanel>(FindObjectsInactive.Include); yield return null; }
                 yield return new WaitForSeconds(0.5f);
                 panel.Open();
+            }
+            else if (kind == "menu" || kind == "menusettings")
+            {
+                MainMenuController menu = null;
+                while (menu == null) { menu = FindFirstObjectByType<MainMenuController>(); yield return null; }
+                yield return new WaitForSeconds(0.5f);
+                if (kind == "menusettings") { menu.OpenSettings(); }
             }
             else
             {

@@ -8,6 +8,7 @@
         "Unity.TextMeshPro",
         "RTLTMPro",
         "Unity.InputSystem",
+        "Unity.ugui",
         "Unity.ResourceManager",
         "PowerCutCrew.Net"
     ],

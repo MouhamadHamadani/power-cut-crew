@@ -33,4 +33,19 @@ namespace PowerCutCrew.Net
             return new ConnectionDecision(true, string.Empty);
         }
     }
+
+    public enum DisconnectOutcome { Ignore, Rejected, HostLeft, ConnectFailed }
+
+    /// <summary>What a client does when its connection ends (plain C#, unit tested): the host quitting, the connection timing out and the host rejecting the join all land here.</summary>
+    public static class DisconnectRules
+    {
+        public const string ReasonHostLeft = "net.error.host_left";
+
+        public static DisconnectOutcome ForClient(bool leftOnPurpose, bool wasConnected, string reason)
+        {
+            if (leftOnPurpose) { return DisconnectOutcome.Ignore; }
+            if (!string.IsNullOrEmpty(reason) && reason.StartsWith("net.error.")) { return DisconnectOutcome.Rejected; }
+            return wasConnected ? DisconnectOutcome.HostLeft : DisconnectOutcome.ConnectFailed;
+        }
+    }
 }
