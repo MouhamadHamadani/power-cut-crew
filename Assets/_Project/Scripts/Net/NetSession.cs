@@ -60,6 +60,23 @@ namespace PowerCutCrew.Net
         /// <summary>A localized error to show (UI string key).</summary>
         public event Action<string> ErrorRaised;
 
+        /// <summary>
+        /// The session, created from <c>Resources/NetworkSession</c> when the game was not started through the Bootstrap scene (for example a Play-mode run that starts in MainMenu).
+        /// Null, with an error in the log, when the prefab is missing.
+        /// </summary>
+        public static NetSession EnsureExists()
+        {
+            if (Instance != null) { return Instance; }
+            NetSession prefab = Resources.Load<NetSession>("NetworkSession");
+            if (prefab == null)
+            {
+                Debug.LogError("[Net] Resources/NetworkSession.prefab is missing: no network session can be created");
+                return null;
+            }
+            Instantiate(prefab);   // its Awake sets Instance
+            return Instance;
+        }
+
         private void Awake()
         {
             if (Instance != null && Instance != this)

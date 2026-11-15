@@ -761,6 +761,10 @@ MonoBehaviour:
     m_Localized: Funny moment saved
     m_Metadata:
       m_Items: []
+  - m_Id: 5072450545577984
+    m_Localized: Could not start the game session. Please restart the game.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
