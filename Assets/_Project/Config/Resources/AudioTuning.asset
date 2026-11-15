@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cad9854c4654cbd40ad881893db80e35, type: 3}
+  m_Name: AudioTuning
+  m_EditorClassIdentifier: PowerCutCrew.Audio::PowerCutCrew.Audio.AudioTuning
+  MusicTrim: 0.45
+  SfxTrim: 1
+  AmbienceTrim: 0.55
+  VoiceTrim: 0.9
+  MaxVoices: 24
+  DefaultMinInterval: 0.06
+  LoopFadeSeconds: 0.35
+  MinDistance: 2
+  MaxDistance: 35
+  DuckDb: -6
+  DuckFadeSeconds: 0.25
+  GeneratorPitchIdle: 0.9
+  GeneratorPitchRated: 1.12
+  GeneratorVolumeIdle: 0.65
+  GeneratorVolumeRated: 1
+  RattleFromHeat: 60
+  OverheatWarnHeat: 85
+  SputterDip: 0.45
+  StreetBedVolume: 0.8
+  BlackoutBedVolume: 1
+  CalmMusicVolume: 0.6
+  TenseMusicVolume: 0.85
+  TenseFromDarkShare: 0.5
+  MusicFadeSeconds: 2.5
+  StrideMeters: 0.85
+  StridePerSpeed: 0.06
+  MinStepSpeed: 0.8
+  LandAfterAirSeconds: 0.25
+  SummaryJingleDelay: 1.3

@@ -35,10 +35,14 @@ namespace PowerCutCrew.Core
             set { PlayerPrefs.SetString(Prefix + "lang", value ?? ""); PlayerPrefs.Save(); }
         }
 
+        /// <summary>Raised after every <see cref="Apply"/>: the audio mixer reads the music and effects volumes here.</summary>
+        public static event System.Action Applied;
+
         /// <summary>Push the saved values into Unity. Does nothing to the screen in batch mode (bot runs).</summary>
         public static void Apply()
         {
             AudioListener.volume = MasterVolume / (float)MaxVolume;
+            Applied?.Invoke();
             if (Application.isBatchMode) { return; }
             QualitySettings.vSyncCount = VSync ? 1 : 0;
             FullScreenMode mode = Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;

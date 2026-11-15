@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0105e616ce3356f4685fb8dec797fa47, type: 3}
+  m_Name: WrenchDrop
+  m_EditorClassIdentifier: PowerCutCrew.Audio::PowerCutCrew.Audio.SoundCue
+  Clips:
+  - {fileID: 8300000, guid: 1359cbac1b2b0b24897373ed45dbc3f6, type: 3}
+  - {fileID: 8300000, guid: 7ed11ee2d8e7a8340a3ffedef9e2aa26, type: 3}
+  - {fileID: 8300000, guid: 79df0258234809540bdbd4e5a85f4f42, type: 3}
+  Bus: 2
+  Spatial: 1
+  Loop: 0
+  DucksMusic: 0
+  Volume: 0.9
+  VolumeJitter: 0.08
+  PitchJitter: 0.08
+  MinInterval: -1
+  Source: Kenney Impact Sounds (CC0)
+  Placeholder: 0

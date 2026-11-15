@@ -37,6 +37,9 @@ namespace PowerCutCrew.Net
         public static readonly InteractionArbiter Arbiter = new InteractionArbiter();
 
         public static readonly List<NetworkPhysicsItem> All = new List<NetworkPhysicsItem>();
+
+        /// <summary>Every machine: an item was picked up (true) or let go (false).</summary>
+        public static event System.Action<NetworkPhysicsItem, bool> HeldChanged;
         private static readonly Dictionary<ulong, NetworkPhysicsItem> _byObjectId = new Dictionary<ulong, NetworkPhysicsItem>();
 
         [SerializeField] private string _kind = "can";
@@ -150,6 +153,11 @@ namespace PowerCutCrew.Net
             _rb.isKinematic = !IsServer;
             _rb.interpolation = IsServer ? RigidbodyInterpolation.Interpolate : RigidbodyInterpolation.None;
             _lastNetPos = transform.position;
+            _holder.OnValueChanged += (previous, current) =>
+            {
+                // the host's copy speaks for the process when two network managers share it (tests)
+                if ((previous == NoHolder) != (current == NoHolder) && (IsServer || !NetworkManager.IsServer)) { HeldChanged?.Invoke(this, current != NoHolder); }
+            };
             if (!IsServer)
             {
                 _holder.OnValueChanged += OnHolderChanged;

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0105e616ce3356f4685fb8dec797fa47, type: 3}
+  m_Name: FootstepMetal
+  m_EditorClassIdentifier: PowerCutCrew.Audio::PowerCutCrew.Audio.SoundCue
+  Clips:
+  - {fileID: 8300000, guid: 450cb0d0524e42d4bba548f9266a8b8a, type: 3}
+  - {fileID: 8300000, guid: 7b3eb4798db76654087e9468a655029c, type: 3}
+  - {fileID: 8300000, guid: d66272afd9531324f9ff156d4db2a967, type: 3}
+  Bus: 2
+  Spatial: 1
+  Loop: 0
+  DucksMusic: 0
+  Volume: 0.35
+  VolumeJitter: 0.08
+  PitchJitter: 0.08
+  MinInterval: -1
+  Source: Kenney Impact Sounds (CC0)
+  Placeholder: 0

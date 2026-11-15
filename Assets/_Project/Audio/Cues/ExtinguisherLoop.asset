@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0105e616ce3356f4685fb8dec797fa47, type: 3}
+  m_Name: ExtinguisherLoop
+  m_EditorClassIdentifier: PowerCutCrew.Audio::PowerCutCrew.Audio.SoundCue
+  Clips:
+  - {fileID: 8300000, guid: 34ec00bf420a01a4ea68e6cd8560cd77, type: 3}
+  Bus: 2
+  Spatial: 1
+  Loop: 1
+  DucksMusic: 0
+  Volume: 0.6
+  VolumeJitter: 0
+  PitchJitter: 0
+  MinInterval: -1
+  Source: tools/audio-synth/synth.py (ours)
+  Placeholder: 1

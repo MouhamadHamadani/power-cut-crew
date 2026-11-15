@@ -1,0 +1,27 @@
+{
+    "name": "PowerCutCrew.Audio",
+    "rootNamespace": "PowerCutCrew.Audio",
+    "references": [
+        "PowerCutCrew.Core",
+        "PowerCutCrew.Net",
+        "PowerCutCrew.Generator",
+        "PowerCutCrew.Cables",
+        "PowerCutCrew.Fuel",
+        "PowerCutCrew.Buildings",
+        "PowerCutCrew.Breakdowns",
+        "PowerCutCrew.Shift",
+        "PowerCutCrew.Economy",
+        "Unity.Netcode.Runtime",
+        "Unity.InputSystem",
+        "Unity.ugui"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

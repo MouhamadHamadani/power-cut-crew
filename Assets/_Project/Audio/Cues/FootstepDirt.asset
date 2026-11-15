@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0105e616ce3356f4685fb8dec797fa47, type: 3}
+  m_Name: FootstepDirt
+  m_EditorClassIdentifier: PowerCutCrew.Audio::PowerCutCrew.Audio.SoundCue
+  Clips:
+  - {fileID: 8300000, guid: 463530cbd144af744b07d08a4550d2d6, type: 3}
+  - {fileID: 8300000, guid: 502bc08291bf6b64ba98a998662abf3b, type: 3}
+  - {fileID: 8300000, guid: 27c8d9f4372b62249830330ae57d01ee, type: 3}
+  - {fileID: 8300000, guid: 3ba9b71fa4a5c7241a4d1348004fe85e, type: 3}
+  - {fileID: 8300000, guid: c90349d08e03a2446a8805b90da9d36c, type: 3}
+  Bus: 2
+  Spatial: 1
+  Loop: 0
+  DucksMusic: 0
+  Volume: 0.5
+  VolumeJitter: 0.08
+  PitchJitter: 0.08
+  MinInterval: -1
+  Source: Kenney Impact Sounds (CC0)
+  Placeholder: 0

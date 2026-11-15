@@ -54,6 +54,15 @@ namespace PowerCutCrew.Shift
         /// <summary>The shift of this process (the host's when two network managers live in one process, as in tests).</summary>
         public static ShiftNet Instance { get; private set; }
 
+        /// <summary>Every machine: the shift went from one state to another.</summary>
+        public static event Action<ShiftState, ShiftState> StateChanged;
+
+        /// <summary>Every machine: the countdown shows a new number (3, 2, 1).</summary>
+        public static event Action<int> CountdownTick;
+
+        /// <summary>Every machine: the wallet grew by this much (a building paid).</summary>
+        public static event Action<int> MoneyEarned;
+
         [SerializeField] private ShiftHud _hudPrefab;
 
         private readonly NetworkVariable<byte> _state = new NetworkVariable<byte>((byte)ShiftState.Lobby);
@@ -96,6 +105,9 @@ namespace PowerCutCrew.Shift
         public override void OnNetworkSpawn()
         {
             if (IsServer || Instance == null || !Instance.IsServer) { Instance = this; }
+            _state.OnValueChanged += (previous, now) => { if (Instance == this) { StateChanged?.Invoke((ShiftState)previous, (ShiftState)now); } };
+            _countdown.OnValueChanged += (previous, now) => { if (Instance == this && now > 0) { CountdownTick?.Invoke(now); } };
+            _money.OnValueChanged += (previous, now) => { if (Instance == this && now > previous) { MoneyEarned?.Invoke(now - previous); } };
             if (IsServer)
             {
                 _model = new ShiftModel(ShiftTuning.Instance.Duration, ShiftTuning.Instance.CountdownSeconds);

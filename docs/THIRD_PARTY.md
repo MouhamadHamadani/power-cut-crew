@@ -57,3 +57,11 @@ Prompt 04 (core loop: generator, fuel, cables) added **no packages**. The cable 
 
 Prompt 06 (readability) added **no packages and no downloaded assets**. The five status icons (moon, bulb, lightning bolt, angry face, arrow) are plain shapes drawn by `BuildingsSetup.GenerateIcons`
 (`Assets/_Project/Art/Icons/status_*.png`, white on transparent, tinted in the UI); they are ours and need no attribution. No emoji font is used. Key names in the controls card come from Unity's Input System.
+
+## Prompt 10 (Beta 0.1): downloaded assets
+
+Mirrors the third-party rows of `docs/ASSET_STATUS.md` (a test compares the two). No packages were added.
+
+| Name | License | Source | Used for |
+|---|---|---|---|
+| Kenney Impact Sounds 1.0 | CC0 1.0 | https://kenney.nl/assets/impact-sounds | 52 clips in `Assets/_Project/Audio/SFX/Kenney` (license text next to them) |

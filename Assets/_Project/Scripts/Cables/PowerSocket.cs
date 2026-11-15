@@ -16,6 +16,9 @@ namespace PowerCutCrew.Cables
 
         public static IReadOnlyList<PowerSocket> All => _all;
 
+        /// <summary>Every machine: a socket got power or lost it.</summary>
+        public static event System.Action<PowerSocket, bool> PoweredChanged;
+
         [SerializeField] private Light _lamp;
         [SerializeField] private Renderer _lampRenderer;
         [SerializeField] private Transform _plugPoint;
@@ -73,7 +76,11 @@ namespace PowerCutCrew.Cables
                 _anchorBody = anchor.AddComponent<Rigidbody>();
                 _anchorBody.isKinematic = true;
             }
-            _powered.OnValueChanged += (p, n) => ApplyLamp();
+            _powered.OnValueChanged += (p, n) =>
+            {
+                ApplyLamp();
+                if (ById(Id) == this) { PoweredChanged?.Invoke(this, n); }
+            };
             ApplyLamp();
         }
 

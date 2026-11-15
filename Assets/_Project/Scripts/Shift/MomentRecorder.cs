@@ -34,6 +34,9 @@ namespace PowerCutCrew.Shift
         private GameObject _toast;
         private float _toastUntil;
 
+        /// <summary>This machine: the player pressed F8 (a blip plays).</summary>
+        public static event Action MarkedMoment;
+
         public SessionRecap Recap => _recap;
         public int Marked { get; private set; }
 
@@ -154,6 +157,7 @@ namespace PowerCutCrew.Shift
             Marked++;
             NetMetrics.Count("moments");
             ShowToast();
+            MarkedMoment?.Invoke();
             if (!shift.IsServer) { shift.MomentRpc(player); }
         }
 

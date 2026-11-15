@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0105e616ce3356f4685fb8dec797fa47, type: 3}
+  m_Name: WrenchHit
+  m_EditorClassIdentifier: PowerCutCrew.Audio::PowerCutCrew.Audio.SoundCue
+  Clips:
+  - {fileID: 8300000, guid: e327da90028512d419e8b5da868ca3ce, type: 3}
+  - {fileID: 8300000, guid: 63d9d544843eaa249b882deb100e0ef4, type: 3}
+  - {fileID: 8300000, guid: ddb619e27dadfc14eb88eecb12df4e9f, type: 3}
+  - {fileID: 8300000, guid: 11070182c167d2f4da720df21b6c1217, type: 3}
+  - {fileID: 8300000, guid: 4f228d5feeacc484fb25c3dc03a89eb3, type: 3}
+  Bus: 2
+  Spatial: 1
+  Loop: 0
+  DucksMusic: 0
+  Volume: 1
+  VolumeJitter: 0.08
+  PitchJitter: 0.08
+  MinInterval: -1
+  Source: Kenney Impact Sounds (CC0)
+  Placeholder: 0

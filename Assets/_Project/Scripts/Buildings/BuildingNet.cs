@@ -23,6 +23,26 @@ namespace PowerCutCrew.Buildings
         public static readonly List<BuildingNet> All = new List<BuildingNet>();
         public const int LinesPerTrigger = 4;
 
+        /// <summary>Every machine: a building turned Angry.</summary>
+        public static event System.Action<BuildingNet> BecameAngry;
+
+        /// <summary>Every machine: a neighbor says a line.</summary>
+        public static event System.Action<BuildingNet, BubbleTrigger> BubbleShown;
+
+        /// <summary>Every machine: a request window ended and the building was not Angry (it paid).</summary>
+        public static event System.Action<BuildingNet> RequestPaid;
+
+        /// <summary>The copy that counts in this process (the host's when two network managers live in one process, as in tests).</summary>
+        private bool Primary
+        {
+            get
+            {
+                if (IsServer) { return true; }
+                foreach (BuildingNet b in All) { if (b != this && b.Index == Index && b.IsServer) { return false; } }
+                return true;
+            }
+        }
+
         [SerializeField] private BuildingMarker _marker;
         [SerializeField] private BuildingBubble _bubble;
         [SerializeField] private Renderer[] _windows;
@@ -121,6 +141,12 @@ namespace PowerCutCrew.Buildings
             _litKnown = false;
             ApplyLayout();
             _index.OnValueChanged += (previous, now) => ApplyLayout();
+            _angry.OnValueChanged += (previous, now) => { if (now && Primary) { BecameAngry?.Invoke(this); } };
+            _bubbleId.OnValueChanged += (previous, now) => { if (now != 0 && Primary) { BubbleShown?.Invoke(this, (BubbleTrigger)_bubbleTrigger.Value); } };
+            _window.OnValueChanged += (previous, now) =>
+            {
+                if ((DemandWindow)previous == DemandWindow.Requesting && (DemandWindow)now == DemandWindow.Quiet && !Angry && Primary) { RequestPaid?.Invoke(this); }
+            };
         }
 
         /// <summary>A mixed skyline: the body is as tall as its tuning entry says, only the window rows that fit are there, the marker and bubble sit above the roof.</summary>

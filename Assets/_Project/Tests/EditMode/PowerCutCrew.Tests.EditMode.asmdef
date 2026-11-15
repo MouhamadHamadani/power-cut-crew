@@ -20,7 +20,8 @@
         "PowerCutCrew.Breakdowns",
         "PowerCutCrew.Economy",
         "RTLTMPro",
-        "PowerCutCrew.Editor"
+        "PowerCutCrew.Editor",
+        "PowerCutCrew.Audio"
     ],
     "includePlatforms": [
         "Editor"

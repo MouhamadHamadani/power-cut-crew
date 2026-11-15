@@ -12,11 +12,17 @@ Columns: **Files** are patterns relative to `Assets/_Project/` (`*` matches anyt
 
 | Name | Source | License | Date | Files | Status | Replaced by |
 |---|---|---|---|---|---|---|
+| Kenney Impact Sounds 1.0 (52 of its 130 clips: wrench hits and clangs, tin / metal / soft clunks, footsteps, landing) | https://kenney.nl/assets/impact-sounds | CC0 1.0 | 2026-11-15 | `Audio/SFX/Kenney/*` | final | - |
 
 ## Our own assets (scripts in `tools/`)
 
 | Name | Made by | Files | Status | Replaced by |
 |---|---|---|---|---|
+| Synthesised sound effects (generator start / loop / rattle / sputter / stop / overheat beep, fuel pour, belt squeal, breaker click / buzz / bang, sparks, cable sizzle / snap / creak / pop, plug in / out / pop-out, power on / lost, ka-ching, upgrade, countdown, stingers, jingles, UI blips, fire, extinguisher, splash) | `tools/audio-synth/synth.py` | `Audio/SFX/Synth/*` | placeholder | the Beirut generator recordings (`MISSING_ASSETS.md` 3.1) and Kenney Interface Sounds / Sci-Fi Sounds / Music Jingles / RPG Audio |
+| Street and blackout ambience beds | `tools/audio-synth/synth.py` | `Audio/Ambience/*` | placeholder | `street_night_bed.wav` recorded in Beirut |
+| Calm and tense music loops | `tools/audio-synth/synth.py` | `Audio/Music/*` | placeholder | a real CC0 or commissioned track |
+| Neighbor mumbles (4 moods x 3) | `tools/audio-synth/synth.py` | `Audio/Voice/Placeholder/*` | placeholder | the recorded Lebanese voice lines (`MISSING_ASSETS.md` 3.2) |
+| Sound cues and the audio mixer | `Editor/AudioSetup` | `Audio/Cues/*`, `Audio/Mixer/*` | final | - |
 
 ## Intake log (2026-11-15)
 
