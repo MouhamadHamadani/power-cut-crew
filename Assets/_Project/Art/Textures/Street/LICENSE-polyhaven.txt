@@ -1,0 +1,9 @@
+Poly Haven assets (https://polyhaven.com) are released under CC0 1.0 Universal (public domain dedication).
+License page: https://polyhaven.com/license  (retrieved 2026-11-15: "CC0 means absolute freedom.")
+Legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+Assets fetched through the public API (https://api.polyhaven.com), 1k versions:
+  kloppenheim_02_puresky (HDRI)   https://polyhaven.com/a/kloppenheim_02_puresky   Greg Zaal, Jarod Guest
+  asphalt_02 (texture)            https://polyhaven.com/a/asphalt_02               Rob Tuytel
+  concrete_floor_worn_001 (tex)   https://polyhaven.com/a/concrete_floor_worn_001  Dimitrios Savva, Rico Cilliers
+  corrugated_iron (texture)       https://polyhaven.com/a/corrugated_iron          Jenelle van Heerden, Dimitrios Savva
+Attribution is not required; the authors are credited in the game's credits screen anyway.

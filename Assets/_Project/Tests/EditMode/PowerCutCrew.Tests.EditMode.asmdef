@@ -21,7 +21,9 @@
         "PowerCutCrew.Economy",
         "RTLTMPro",
         "PowerCutCrew.Editor",
-        "PowerCutCrew.Audio"
+        "PowerCutCrew.Audio",
+        "PowerCutCrew.Street",
+        "Unity.RenderPipelines.Core.Runtime"
     ],
     "includePlatforms": [
         "Editor"

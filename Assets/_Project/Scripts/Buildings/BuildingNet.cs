@@ -231,9 +231,28 @@ namespace PowerCutCrew.Buildings
 
         // ---------- everybody: what it looks like ----------
 
+        private bool _socketArtShown;
+        private BuildingDress _dress;
+
+        /// <summary>The dressed street has its own building here: the grey box and its windows make room (the collider stays).</summary>
+        private void UseDress()
+        {
+            if (_dress != null || Index < 0) { return; }
+            _dress = BuildingDress.For(Index);
+            if (_dress == null) { return; }
+            if (_body != null && _body.TryGetComponent(out Renderer body)) { body.enabled = false; }
+            foreach (Renderer r in _windows) { if (r != null) { r.enabled = false; } }
+        }
+
         private void Update()
         {
             if (!IsSpawned) { return; }
+            UseDress();
+            if (!_socketArtShown && Index >= 0)
+            {
+                PowerSocket socket = Socket;
+                if (socket != null) { socket.ShowAmps(SubscriptionAmps); _socketArtShown = true; }
+            }
             bool powered = Powered;
             if (!_litKnown || powered != _lit)
             {

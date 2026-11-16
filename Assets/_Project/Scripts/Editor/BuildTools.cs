@@ -14,13 +14,20 @@ namespace PowerCutCrew.Editor
 
         public static void WindowsDevelopment()
         {
-            if (!BuildWindows()) { EditorApplication.Exit(1); }
+            if (!BuildWindows()) { Fail(); }
+        }
+
+        /// <summary>A failed build ends a batch run with exit code 1; in an open Editor it only logs (it must never close somebody's Editor).</summary>
+        private static void Fail()
+        {
+            UnityEngine.Debug.LogError("[Build] FAILED");
+            if (UnityEngine.Application.isBatchMode) { EditorApplication.Exit(1); }
         }
 
         /// <summary>A development build (as WindowsDevelopment) zipped for friends: Builds/PowerCutCrew-playtest-&lt;date&gt;.zip, without Logs and the Burst debug folder, with a README.txt.</summary>
         public static void PlaytestWindows()
         {
-            if (!BuildWindows()) { EditorApplication.Exit(1); return; }
+            if (!BuildWindows()) { Fail(); return; }
             string zip = $"Builds/PowerCutCrew-playtest-{DateTime.Now:yyyy-MM-dd}.zip";
             ZipBuild(OutputDir, zip, PlaytestReadme);
             Console.WriteLine($"[Build] playtest zip: {zip} ({new FileInfo(zip).Length / (1024 * 1024)} MB)");
@@ -37,6 +44,7 @@ namespace PowerCutCrew.Editor
                 {
                     "Assets/_Project/Scenes/Bootstrap.unity",
                     "Assets/_Project/Scenes/MainMenu.unity",
+                    "Assets/_Project/Scenes/Street_01.unity",
                     "Assets/_Project/Scenes/Street_Greybox.unity",
                 },
                 locationPathName = OutputDir + "/PowerCutCrew.exe",
@@ -49,6 +57,7 @@ namespace PowerCutCrew.Editor
                 File.Copy("steam_appid.txt", OutputDir + "/steam_appid.txt", true);
             }
             Console.WriteLine($"[Build] {report.summary.result}, {report.summary.totalErrors} errors, {report.summary.totalWarnings} warnings");
+            UnityEngine.Debug.Log($"[Build] {report.summary.result}, {report.summary.totalErrors} errors, {report.summary.totalWarnings} warnings, {report.summary.totalSize / (1024 * 1024)} MB");
             return report.summary.result == BuildResult.Succeeded;
         }
 

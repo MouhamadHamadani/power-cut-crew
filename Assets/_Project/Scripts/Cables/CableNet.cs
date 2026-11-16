@@ -901,7 +901,16 @@ namespace PowerCutCrew.Cables
             {
                 _shownTier = tier;
                 _tube = new CableTubeMesh(t.TubeSides, t.TubeRadius * t.TierRadius[Mathf.Clamp(tier, 0, t.TierRadius.Length - 1)], _tubeLongest);
-                if (_plugTierMaterials != null && tier < _plugTierMaterials.Length && _plugTierMaterials[tier] != null && _item.VisualRoot != null)
+                if (_item.VisualRoot != null && _item.VisualRoot.Find("PlugTier0") != null)
+                {
+                    // the plug models: one child per tier (white thin, orange, thick black); a copy in the hand is made from the visual, so it shows the same one
+                    for (int i = 0; i < t.TierColors.Length; i++)
+                    {
+                        Transform art = _item.VisualRoot.Find("PlugTier" + i);
+                        if (art != null && art.gameObject.activeSelf != (i == tier)) { art.gameObject.SetActive(i == tier); }
+                    }
+                }
+                else if (_plugTierMaterials != null && tier < _plugTierMaterials.Length && _plugTierMaterials[tier] != null && _item.VisualRoot != null)
                 {
                     foreach (Renderer r in _item.VisualRoot.GetComponentsInChildren<Renderer>()) { r.sharedMaterial = _plugTierMaterials[tier]; }
                 }
@@ -919,8 +928,10 @@ namespace PowerCutCrew.Cables
             _tubeMaterial.SetColor("_BaseColor", color);
             _tubeMaterial.color = color;
             bool glowing = heat >= t.GlowHeat;
-            if (glowing) { _tubeMaterial.EnableKeyword("_EMISSION"); } else { _tubeMaterial.DisableKeyword("_EMISSION"); }
-            _tubeMaterial.SetColor("_EmissionColor", glowing ? hot * (1f + 2.5f * g) : Color.black);
+            // a cold cable still glows a little: playable cables must stand out from the street's dead overhead wires
+            Color idle = Color.Lerp(baseColor, new Color(1f, 0.79f, 0.24f), 0.5f) * t.IdleGlow;
+            if (glowing || t.IdleGlow > 0f) { _tubeMaterial.EnableKeyword("_EMISSION"); } else { _tubeMaterial.DisableKeyword("_EMISSION"); }
+            _tubeMaterial.SetColor("_EmissionColor", glowing ? hot * (1f + 2.5f * g) : idle);
             if (heat >= t.SmokeHeat) { EnsureFx(); }
         }
 

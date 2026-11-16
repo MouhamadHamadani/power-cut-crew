@@ -114,12 +114,23 @@ namespace PowerCutCrew.Fuel
             if (copy != null) { ApplyBar(copy.transform, fill); }
         }
 
-        /// <summary>The bar is a child named FuelBar of the visual: scaled in height and tinted from grey (empty) to orange (full).</summary>
+        /// <summary>The bar is a child named FuelBar of the visual (grey box), or one per sight strip under "Gauges" (the jerrycan model): scaled in height and tinted from grey (empty) to orange (full).</summary>
         private static void ApplyBar(Transform visualRoot, float fill)
         {
             if (visualRoot == null) { return; }
-            Transform bar = visualRoot.Find("FuelBar");
-            if (bar == null) { return; }
+            Transform single = visualRoot.Find("FuelBar");
+            if (single != null) { ApplyOne(single, fill); return; }
+            Transform gauges = visualRoot.Find("Gauges");
+            if (gauges == null) { return; }
+            foreach (Transform gauge in gauges)
+            {
+                Transform bar = gauge.Find("FuelBar");
+                if (bar != null) { ApplyOne(bar, fill); }
+            }
+        }
+
+        private static void ApplyOne(Transform bar, float fill)
+        {
             Vector3 s = bar.localScale;
             bar.localScale = new Vector3(s.x, Mathf.Max(0.001f, 0.9f * fill), s.z);
             bar.localPosition = new Vector3(bar.localPosition.x, -0.45f + 0.45f * fill, bar.localPosition.z);

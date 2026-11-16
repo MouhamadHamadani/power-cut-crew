@@ -34,6 +34,8 @@ namespace PowerCutCrew.Breakdowns
         [SerializeField] private Transform _beltBar;
         [SerializeField] private Transform _resetBar;
         [SerializeField] private Material _oldBeltMaterial;
+        [Tooltip("The fan belt of the generator model: gone while the belt is broken.")]
+        [SerializeField] private GameObject _beltArt;
 
         [Header("Look")]
         [SerializeField] private float _shakeDegrees = 2.5f;
@@ -155,6 +157,7 @@ namespace PowerCutCrew.Breakdowns
             // the engine coughs: black smoke and a shake that comes in puffs
             Emit(_blackSmoke, sputter);
             Emit(_greySmoke, belt);
+            if (_beltArt != null && _beltArt.activeSelf == belt) { _beltArt.SetActive(!belt); }
             float shake = 0f;
             if (sputter)
             {

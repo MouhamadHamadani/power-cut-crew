@@ -22,6 +22,22 @@ namespace PowerCutCrew.Cables
         [SerializeField] private Light _lamp;
         [SerializeField] private Renderer _lampRenderer;
         [SerializeField] private Transform _plugPoint;
+        [Tooltip("The socket models by amps: 5 A white, 10 A orange, 20 A black. The building behind the socket picks one.")]
+        [SerializeField] private GameObject[] _tierArt;
+
+        /// <summary>Every machine: show the socket model that fits this many amps (the smallest tier that carries them).</summary>
+        public void ShowAmps(float amps)
+        {
+            if (_tierArt == null || _tierArt.Length == 0) { return; }
+            float[] tiers = CableTuning.Instance.TierAmps;
+            int tier = tiers.Length - 1;
+            for (int i = tiers.Length - 1; i >= 0; i--) { if (amps <= tiers[i] + 0.01f) { tier = i; } }
+            tier = Mathf.Clamp(tier, 0, _tierArt.Length - 1);
+            for (int i = 0; i < _tierArt.Length; i++)
+            {
+                if (_tierArt[i] != null && _tierArt[i].activeSelf != (i == tier)) { _tierArt[i].SetActive(i == tier); }
+            }
+        }
 
         private readonly NetworkVariable<int> _id = new NetworkVariable<int>(-1);
         private readonly NetworkVariable<bool> _powered = new NetworkVariable<bool>(false);

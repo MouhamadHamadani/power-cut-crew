@@ -27,7 +27,11 @@ namespace PowerCutCrew.Net
         public float DisconnectTimeoutSeconds = 5f;
         public float ConnectTimeoutSeconds = 12f;
         public uint TickRate = 30;
-        public string GameScene = "Street_Greybox";
+        [Tooltip("The street the host loads. -scene <name> overrides it (the grey-box street stays in the build as Street_Greybox).")]
+        public string GameScene = "Street_01";
+
+        /// <summary>The street of this run: the -scene argument, or the tuning's scene.</summary>
+        public string ActiveGameScene => string.IsNullOrEmpty(LaunchArgs.Scene) ? GameScene : LaunchArgs.Scene;
         public string MenuScene = "MainMenu";
 
         [Header("-verify")]

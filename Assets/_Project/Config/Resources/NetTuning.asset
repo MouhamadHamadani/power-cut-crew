@@ -17,7 +17,7 @@ MonoBehaviour:
   DisconnectTimeoutSeconds: 5
   ConnectTimeoutSeconds: 12
   TickRate: 30
-  GameScene: Street_Greybox
+  GameScene: Street_01
   MenuScene: MainMenu
   VerifyHeatBase: 4
   VerifyFuelBase: 1.5

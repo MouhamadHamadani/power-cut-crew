@@ -751,6 +751,46 @@ MonoBehaviour:
     m_Key: net.error.no_session
     m_Metadata:
       m_Items: []
+  - m_Id: 13115763798454272
+    m_Key: street.sign.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477696
+    m_Key: street.sign.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477697
+    m_Key: street.sign.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477698
+    m_Key: street.sign.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477699
+    m_Key: street.sign.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477700
+    m_Key: street.sign.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477701
+    m_Key: street.sign.6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477702
+    m_Key: street.sign.7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477703
+    m_Key: street.sign.8
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477704
+    m_Key: street.sign.9
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

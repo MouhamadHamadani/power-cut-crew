@@ -108,6 +108,8 @@ namespace PowerCutCrew.Cables
             new Color32(0xF0, 0x7A, 0x1E, 0xFF),
             new Color32(0x05, 0x07, 0x0F, 0xFF),
         };
+        [Tooltip("A playable cable glows this much in its own colour (mixed with lamp yellow), so it is never mistaken for the dead cables overhead. 0 = no glow.")]
+        [Range(0f, 1f)] public float IdleGlow = 0.22f;
         [Tooltip("Thickness of each tier as a factor of the tube radius: thin, medium, thick.")]
         public float[] TierRadius = { 0.7f, 1f, 1.45f };
 

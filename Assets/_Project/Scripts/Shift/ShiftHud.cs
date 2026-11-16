@@ -213,6 +213,7 @@ namespace PowerCutCrew.Shift
         /// <summary>While the power cut runs the street goes dark.</summary>
         private void UpdateMood(ShiftState state)
         {
+            if (PowerCutCrew.Core.StreetState.LightingManaged) { return; }   // the dressed street lights itself (StreetMood)
             ShiftTuning t = ShiftTuning.Instance;
             float target = state == ShiftState.Running ? 1f : 0f;
             _mood = Mathf.MoveTowards(_mood, target, Time.deltaTime / Mathf.Max(0.1f, t.MoodSeconds));

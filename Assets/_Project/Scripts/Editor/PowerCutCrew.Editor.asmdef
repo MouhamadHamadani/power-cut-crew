@@ -33,7 +33,8 @@
         "PowerCutCrew.Shift",
         "PowerCutCrew.Breakdowns",
         "PowerCutCrew.Economy",
-        "PowerCutCrew.Audio"
+        "PowerCutCrew.Audio",
+        "PowerCutCrew.Street"
     ],
     "includePlatforms": [
         "Editor"

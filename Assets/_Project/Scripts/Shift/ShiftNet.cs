@@ -2,6 +2,7 @@ using System;
 using PowerCutCrew.Breakdowns;
 using PowerCutCrew.Buildings;
 using PowerCutCrew.Cables;
+using PowerCutCrew.Core;
 using PowerCutCrew.Economy;
 using PowerCutCrew.Net;
 using Unity.Netcode;
@@ -105,7 +106,13 @@ namespace PowerCutCrew.Shift
         public override void OnNetworkSpawn()
         {
             if (IsServer || Instance == null || !Instance.IsServer) { Instance = this; }
-            _state.OnValueChanged += (previous, now) => { if (Instance == this) { StateChanged?.Invoke((ShiftState)previous, (ShiftState)now); } };
+            _state.OnValueChanged += (previous, now) =>
+            {
+                if (Instance != this) { return; }
+                StreetState.PowerCut = (ShiftState)now == ShiftState.Running;
+                StateChanged?.Invoke((ShiftState)previous, (ShiftState)now);
+            };
+            if (Instance == this) { StreetState.PowerCut = (ShiftState)_state.Value == ShiftState.Running; }
             _countdown.OnValueChanged += (previous, now) => { if (Instance == this && now > 0) { CountdownTick?.Invoke(now); } };
             _money.OnValueChanged += (previous, now) => { if (Instance == this && now > previous) { MoneyEarned?.Invoke(now - previous); } };
             if (IsServer)
@@ -129,7 +136,7 @@ namespace PowerCutCrew.Shift
         public override void OnNetworkDespawn()
         {
             if (IsServer) { BreakdownNet.Started -= OnBreakdownStarted; CableNet.Melted -= OnCableMelted; }
-            if (Instance == this) { Instance = null; }
+            if (Instance == this) { Instance = null; StreetState.PowerCut = false; }
             if (_hud != null) { Destroy(_hud.gameObject); }
         }
 

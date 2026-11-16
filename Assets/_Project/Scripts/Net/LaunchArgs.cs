@@ -35,5 +35,8 @@ namespace PowerCutCrew.Net
         public static int Seed => GetInt("-seed", 1);
         public static string Role => Get("-role", Host || SteamHost ? "host" : "client");
         public static bool AutoStart => Host || Client || SteamHost || SteamClient;
+
+        /// <summary>-scene &lt;name&gt;: the host loads this street instead of the one in NetTuning (for example Street_Greybox).</summary>
+        public static string Scene => Get("-scene");
     }
 }

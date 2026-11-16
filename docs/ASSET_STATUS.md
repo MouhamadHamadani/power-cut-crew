@@ -13,6 +13,10 @@ Columns: **Files** are patterns relative to `Assets/_Project/` (`*` matches anyt
 | Name | Source | License | Date | Files | Status | Replaced by |
 |---|---|---|---|---|---|---|
 | Kenney Impact Sounds 1.0 (52 of its 130 clips: wrench hits and clangs, tin / metal / soft clunks, footsteps, landing) | https://kenney.nl/assets/impact-sounds | CC0 1.0 | 2026-11-15 | `Audio/SFX/Kenney/*` | final | - |
+| Poly Haven "Asphalt 02" by Rob Tuytel (diffuse + normal, 1k): the road | https://polyhaven.com/a/asphalt_02 | CC0 1.0 | 2026-11-15 | `Art/Textures/Street/asphalt_02_*` | final | - |
+| Poly Haven "Concrete Floor Worn 001" by Dimitrios Savva and Rico Cilliers (diffuse + normal, 1k): the pavements | https://polyhaven.com/a/concrete_floor_worn_001 | CC0 1.0 | 2026-11-15 | `Art/Textures/Street/concrete_floor_worn_001_*` | final | - |
+| Poly Haven "Corrugated Iron" by Jenelle van Heerden and Dimitrios Savva (diffuse + normal, 1k): the corner fences | https://polyhaven.com/a/corrugated_iron | CC0 1.0 | 2026-11-15 | `Art/Textures/Street/corrugated_iron_*` | final | - |
+| Poly Haven "Kloppenheim 02 (Pure Sky)" HDRI by Greg Zaal and Jarod Guest (1k): the night sky; license note kept next to the files | https://polyhaven.com/a/kloppenheim_02_puresky | CC0 1.0 | 2026-11-15 | `Art/Textures/Street/kloppenheim_02_puresky_1k.hdr`, `Art/Textures/Street/LICENSE-polyhaven.txt` | final | - |
 
 ## Our own assets (scripts in `tools/`)
 
@@ -23,6 +27,10 @@ Columns: **Files** are patterns relative to `Assets/_Project/` (`*` matches anyt
 | Calm and tense music loops | `tools/audio-synth/synth.py` | `Audio/Music/*` | placeholder | a real CC0 or commissioned track |
 | Neighbor mumbles (4 moods x 3) | `tools/audio-synth/synth.py` | `Audio/Voice/Placeholder/*` | placeholder | the recorded Lebanese voice lines (`MISSING_ASSETS.md` 3.2) |
 | Sound cues and the audio mixer | `Editor/AudioSetup` | `Audio/Cues/*`, `Audio/Mixer/*` | final | - |
+| Hero props: generator, jerrycan, fuel drum with pump, wrench, spare belt, spare-parts crate, cable reel, three plugs and three sockets (5 / 10 / 20 A: white, orange, black), clipboard stand, extinguisher, sand bucket | `tools/blender/props.py` (Blender 5.2, headless) | `Art/Models/Props/*` | final | a later art pass, if the playtests ask for one |
+| Street props: water tank, satellite dish, AC unit, balcony chair, plastic stool, traffic cone, trash bin, utility pole, streetlight, two boxy cars, shop sign board, flower pot, barber pole, manhole, and the four pieces that stand where the grey obstacles stood (planter, skip, road barriers, transformer cabinet) | `tools/blender/props.py`, `tools/blender/street.py` | `Art/Models/Street/*` | final | optionally Kenney Car Kit / City Kit |
+| Palette texture (64 x 64, one cell per colour; every model shares one material) | `tools/blender/common.py` | `Art/Textures/palette.png` | final | - |
+| The street kit: the four gameplay buildings (one shop each, 3.6 to 8 m), six background block buildings (3 to 8 floors, balconies, shutters, stairwell windows, rebar on the roofs, laundry), a minaret for the skyline, the corner kiosk | `tools/blender/street.py` | `Art/Models/Buildings/*` | final | optionally Kenney City Kit for more background variety |
 
 ## Intake log (2026-11-15)
 

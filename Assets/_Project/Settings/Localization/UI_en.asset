@@ -765,6 +765,46 @@ MonoBehaviour:
     m_Localized: Could not start the game session. Please restart the game.
     m_Metadata:
       m_Items: []
+  - m_Id: 13115763798454272
+    m_Localized: Abu Khalil Market
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477696
+    m_Localized: Umm Hassan Bakery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477697
+    m_Localized: Salim the Barber
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477698
+    m_Localized: Nada Pharmacy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477699
+    m_Localized: Corner Kiosk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477700
+    m_Localized: Phones and Repair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477701
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477702
+    m_Localized: Hardware
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477703
+    m_Localized: Fresh Juice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477704
+    m_Localized: Tailor
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
