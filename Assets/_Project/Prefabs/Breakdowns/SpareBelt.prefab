@@ -29,7 +29,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2193580714801807860}
+  - {fileID: 5194535005669347898}
   m_Father: {fileID: 6828467855602500761}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6629300229913385146
@@ -208,7 +208,7 @@ MonoBehaviour:
   _kind: belt
   _visualRoot: {fileID: 824581438664307521}
   _renderers:
-  - {fileID: 1025139377480088219}
+  - {fileID: 6367420049168214357}
   _springHold: 0
   _ignoredByWanderBots: 1
   _holdSpring: 600
@@ -241,7 +241,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93b5e9ce7259c2446b7ca6768fd1145d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: PowerCutCrew.Breakdowns::PowerCutCrew.Breakdowns.SpareBelt
---- !u!1001 &1872252199838787103
+--- !u!1001 &5736472590910600657
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -298,13 +298,13 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8690c8e8458e07841985b23527fbaa75, type: 3}
---- !u!23 &1025139377480088219 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: 8690c8e8458e07841985b23527fbaa75, type: 3}
-  m_PrefabInstance: {fileID: 1872252199838787103}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &2193580714801807860 stripped
+--- !u!4 &5194535005669347898 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8690c8e8458e07841985b23527fbaa75, type: 3}
-  m_PrefabInstance: {fileID: 1872252199838787103}
+  m_PrefabInstance: {fileID: 5736472590910600657}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &6367420049168214357 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: 8690c8e8458e07841985b23527fbaa75, type: 3}
+  m_PrefabInstance: {fileID: 5736472590910600657}
   m_PrefabAsset: {fileID: 0}

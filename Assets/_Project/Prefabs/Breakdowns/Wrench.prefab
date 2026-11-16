@@ -176,7 +176,7 @@ MonoBehaviour:
   _kind: wrench
   _visualRoot: {fileID: 2867353372946029972}
   _renderers:
-  - {fileID: 5450339242290308973}
+  - {fileID: 2137664778728605748}
   _springHold: 0
   _ignoredByWanderBots: 1
   _holdSpring: 600
@@ -238,10 +238,10 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 6622633915688033282}
+  - {fileID: 1000272005874086747}
   m_Father: {fileID: 7190780985060659599}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &6657141619750829033
+--- !u!1001 &750719513537352880
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -298,13 +298,13 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 25c363ac211a34244a772c343488f250, type: 3}
---- !u!23 &5450339242290308973 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: 25c363ac211a34244a772c343488f250, type: 3}
-  m_PrefabInstance: {fileID: 6657141619750829033}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &6622633915688033282 stripped
+--- !u!4 &1000272005874086747 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 25c363ac211a34244a772c343488f250, type: 3}
-  m_PrefabInstance: {fileID: 6657141619750829033}
+  m_PrefabInstance: {fileID: 750719513537352880}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &2137664778728605748 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: 25c363ac211a34244a772c343488f250, type: 3}
+  m_PrefabInstance: {fileID: 750719513537352880}
   m_PrefabAsset: {fileID: 0}

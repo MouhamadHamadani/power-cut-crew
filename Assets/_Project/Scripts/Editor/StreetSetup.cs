@@ -464,7 +464,7 @@ namespace PowerCutCrew.Editor
             light.intensity = intensity;
             light.color = new Color(1f, 0.8f, 0.52f);
             light.shadows = LightShadows.None;
-            _lights.Add(new StreetMood.StreetLight { Light = light, Power = power, Building = building, Glow = glow });
+            _lights.Add(new StreetMood.StreetLight { Light = light, Power = power, Building = building, Glow = glow, Halo = ArtSetup.Halo(lampEmpty.parent, lampEmpty.position, 2.2f) });
             return light;
         }
 

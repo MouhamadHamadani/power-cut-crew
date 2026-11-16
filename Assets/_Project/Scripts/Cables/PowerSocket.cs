@@ -24,6 +24,8 @@ namespace PowerCutCrew.Cables
         [SerializeField] private Transform _plugPoint;
         [Tooltip("The socket models by amps: 5 A white, 10 A orange, 20 A black. The building behind the socket picks one.")]
         [SerializeField] private GameObject[] _tierArt;
+        [Tooltip("The soft halo round the lamp: on with the lamp.")]
+        [SerializeField] private GameObject _halo;
 
         /// <summary>Every machine: show the socket model that fits this many amps (the smallest tier that carries them).</summary>
         public void ShowAmps(float amps)
@@ -126,6 +128,7 @@ namespace PowerCutCrew.Cables
         private void ApplyLamp()
         {
             if (_lamp != null) { _lamp.enabled = _powered.Value; }
+            if (_halo != null && _halo.activeSelf != _powered.Value) { _halo.SetActive(_powered.Value); }
             if (_lampRenderer != null)
             {
                 var block = new MaterialPropertyBlock();

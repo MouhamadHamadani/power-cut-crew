@@ -35,6 +35,8 @@ namespace PowerCutCrew.Street
             public int Building;
             [Tooltip("The lamp's glowing part (optional): dark when the light is off.")]
             public Renderer Glow;
+            [Tooltip("The soft halo round the lamp (optional): shown while the lamp has power, also when the light budget keeps its light off.")]
+            public GameObject Halo;
         }
 
         public Light Moon;
@@ -173,6 +175,7 @@ namespace PowerCutCrew.Street
                 _wanted[i] = l.Light != null && Powered(l.Power, StreetState.PowerCut, dress != null && dress.Level > 0.5f, running);
                 _distance[i] = l.Light != null ? (l.Light.transform.position - eye).sqrMagnitude : float.MaxValue;
                 SetGlow(l.Glow, _wanted[i]);
+                if (l.Halo != null && l.Halo.activeSelf != _wanted[i]) { l.Halo.SetActive(_wanted[i]); }
             }
             // the nearest wanted lights get the budget; the rest stay off (their lamps still glow)
             int on = 0;

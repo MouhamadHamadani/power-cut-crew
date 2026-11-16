@@ -141,6 +141,27 @@ namespace PowerCutCrew.Editor
             return art;
         }
 
+        /// <summary>A soft additive halo that always faces the camera (the lamp-light sprite); the owner switches it on with its lamp.</summary>
+        public static GameObject Halo(Transform parent, Vector3 worldPosition, float size)
+        {
+            Remove(parent, "Halo");
+            GameObject halo = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            halo.name = "Halo";
+            Object.DestroyImmediate(halo.GetComponent<Collider>());
+            halo.transform.SetParent(parent, false);
+            halo.transform.position = worldPosition;
+            halo.transform.localScale = Vector3.one * size;
+            var renderer = halo.GetComponent<Renderer>();
+            renderer.sharedMaterial = VfxSetup.SpriteMaterial("glow", true);
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var block = new MaterialPropertyBlock();
+            block.SetColor("_BaseColor", new Color(1f, 0.78f, 0.42f, 0.55f));
+            renderer.SetPropertyBlock(block);
+            halo.AddComponent<PowerCutCrew.Core.Billboard>();
+            halo.SetActive(false);
+            return halo;
+        }
+
         private static void SetRenderers(NetworkPhysicsItem item, Transform visual)
         {
             var so = new SerializedObject(item);
@@ -277,6 +298,8 @@ namespace PowerCutCrew.Editor
                     art.SetActive(i == 0);
                     arr.GetArrayElementAtIndex(i).objectReferenceValue = art;
                 }
+                Transform lamp = root.transform.Find("Lamp");
+                if (lamp != null) { so.FindProperty("_halo").objectReferenceValue = Halo(lamp, lamp.position, 1.1f); }
                 so.ApplyModifiedPropertiesWithoutUndo();
             });
         }

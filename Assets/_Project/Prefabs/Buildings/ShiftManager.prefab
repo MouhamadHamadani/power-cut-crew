@@ -291,7 +291,7 @@ Transform:
   - {fileID: 2613997078999868096}
   - {fileID: 6641166934966993606}
   - {fileID: 6665819456928933049}
-  - {fileID: 7025623997883352898}
+  - {fileID: 4749968236636692671}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1661327561840703583
@@ -365,7 +365,7 @@ MonoBehaviour:
   - {fileID: 2902660338246913761}
   - {fileID: 8619964604052599903}
   - {fileID: 7118131932147662858}
---- !u!1001 &7352899004791873705
+--- !u!1001 &5071615634868209492
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -422,8 +422,8 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 29e40b89ca4c7db4487b02c07ecbe1b7, type: 3}
---- !u!4 &7025623997883352898 stripped
+--- !u!4 &4749968236636692671 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 29e40b89ca4c7db4487b02c07ecbe1b7, type: 3}
-  m_PrefabInstance: {fileID: 7352899004791873705}
+  m_PrefabInstance: {fileID: 5071615634868209492}
   m_PrefabAsset: {fileID: 0}

@@ -40,6 +40,8 @@ namespace PowerCutCrew.Breakdowns
         [Header("Look")]
         [SerializeField] private float _shakeDegrees = 2.5f;
         [SerializeField] private float _coughSeconds = 1.25f;
+        [Tooltip("How much the housing trembles while the engine runs (degrees).")]
+        [SerializeField] private float _idleShakeDegrees = 0.22f;
         [Tooltip("The lever stands up when all is well and flops over sideways (a turn about the z axis) when the breaker tripped.")]
         [SerializeField] private float _leverUpDegrees;
         [SerializeField] private float _leverDownDegrees = 80f;
@@ -168,6 +170,12 @@ namespace PowerCutCrew.Breakdowns
             if (_body != null)
             {
                 Quaternion jitter = shake > 0f ? Quaternion.Euler(Mathf.Sin(Time.time * 53f) * ShakeDegrees * 0.5f, 0f, Mathf.Sin(Time.time * 61f) * ShakeDegrees) : Quaternion.identity;
+                // a running engine trembles a little all the time
+                GeneratorNet engine = GeneratorNet.Instance;
+                if (shake <= 0f && engine != null && engine.IsSpawned && engine.IsRunning)
+                {
+                    jitter = Quaternion.Euler(Mathf.Sin(Time.time * 47f) * _idleShakeDegrees, 0f, Mathf.Sin(Time.time * 59f) * _idleShakeDegrees);
+                }
                 _body.localRotation = _bodyRotation * jitter;
             }
 

@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &-6937380949092581225
+--- !u!114 &-2754949286118748558
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -41,9 +41,9 @@ MonoBehaviour:
   m_Name: Street01_Cold
   m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.VolumeProfile
   components:
-  - {fileID: -6937380949092581225}
-  - {fileID: 2534225008237469348}
---- !u!114 &2534225008237469348
+  - {fileID: -2754949286118748558}
+  - {fileID: 5354754911401561857}
+--- !u!114 &5354754911401561857
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
