@@ -1,0 +1,9 @@
+# PowerCutCrew.Characters
+
+What players and neighbors look like. Only looks, on every machine, from replicated state; no Animator, no clips. Nothing references this assembly except the editor setup and the tests.
+
+- `CrewAvatar` (child `Avatar` of the Player prefab): one of four low-poly crew bodies by player slot (cap or hair, build, trousers; the shirt is the slot colour, the skin one of three tones), built from rigid limbs with their pivots at the joints. `CrewPose` (plain C#, unit tested) turns the measured speed into a walk (legs, knees, arms, lean, bob), blends the arms up while the player carries something, and plays a pull, a wrench hit or a held fix on the player who is nearest to where it happened. The owner does not see their own body; the grey capsule is hidden while a body is shown. Name tags are the existing ones.
+- `HandsRig` (child `Hands` of the camera target, owner only): two forearms with mitten hands, sleeves in the slot colour. Each forearm points from a shoulder point at a target: low and swaying when idle, forward when something can be used, at the item in the hand (the held copy stays where it was, the hands come to it, so they follow a wrench swing), out and back on a pull of the cord, both forward while a pour or a fix is held.
+- `NeighborFigure`: a waist-up neighbor at a balcony rail, a window sill or a roof parapet of each gameplay building (placed by `Editor/StreetSetup`): leans out while the building waits in the dark, waves when the power comes, shakes a fist once the building is Angry.
+- Models: `tools/blender/characters.py`. `Editor/CharacterSetup.Run` puts the bodies and the arms into the Player prefab. Numbers: `CharacterTuning`.
+- Mixamo was skipped (login) and Quaternius has no plain download: see `docs/MISSING_ASSETS.md` for the upgrade path to skinned characters.

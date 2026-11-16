@@ -24,7 +24,8 @@
         "PowerCutCrew.Audio",
         "PowerCutCrew.Street",
         "Unity.RenderPipelines.Core.Runtime",
-        "PowerCutCrew.Vfx"
+        "PowerCutCrew.Vfx",
+        "PowerCutCrew.Characters"
     ],
     "includePlatforms": [
         "Editor"

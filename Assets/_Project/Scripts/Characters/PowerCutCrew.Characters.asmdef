@@ -1,0 +1,22 @@
+{
+    "name": "PowerCutCrew.Characters",
+    "rootNamespace": "PowerCutCrew.Characters",
+    "references": [
+        "PowerCutCrew.Core",
+        "PowerCutCrew.Net",
+        "PowerCutCrew.Generator",
+        "PowerCutCrew.Buildings",
+        "PowerCutCrew.Breakdowns",
+        "PowerCutCrew.Cables",
+        "Unity.Netcode.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

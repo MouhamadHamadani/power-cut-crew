@@ -298,7 +298,8 @@ namespace PowerCutCrew.Editor
 
             foreach (MeshRenderer r in _art.GetComponentsInChildren<MeshRenderer>(true))
             {
-                if (r.GetComponent<TMP_Text>() == null) { GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic); }
+                // text and the neighbors (they move) are not batched
+                if (r.GetComponent<TMP_Text>() == null && r.GetComponentInParent<PowerCutCrew.Characters.NeighborFigure>() == null) { GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic); }
             }
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -506,6 +507,20 @@ namespace PowerCutCrew.Editor
                 // its own street lamp, a little to the side of the shop (no collider this close to the cables)
                 GameObject lamp = Place("Street", "streetlight", holder.transform.TransformPoint(new Vector3(2.9f, 0f, -1.3f)), holder.transform.rotation * Quaternion.Euler(0f, 180f, 0f), holder.transform);
                 StreetLamp(lamp.transform.Find("Lamp"), LightPower.Building, i, lamp.transform.Find("LampGlow").GetComponent<Renderer>(), 26f, 12f);
+                // the neighbors: at a balcony rail or a window sill of every floor above the shop, or behind the roof parapet of a one-storey shop
+                int neighbors = 0;
+                foreach (Transform child in model.transform)
+                {
+                    if (!child.name.StartsWith("Neighbor_")) { continue; }
+                    bool balcony = model.transform.Find("Balcony_" + child.name.Substring("Neighbor_".Length)) != null;
+                    Vector3 at = child.position + child.forward * (balcony ? 0.32f : 0.1f) + Vector3.up * (balcony ? 0.86f : 0.3f);
+                    CharacterSetup.Neighbor(holder.transform, i, at, child.rotation);
+                    neighbors++;
+                }
+                if (neighbors == 0)
+                {
+                    CharacterSetup.Neighbor(holder.transform, i, holder.transform.TransformPoint(new Vector3(-0.9f, model.transform.Find("Roof_0").localPosition.y + 0.5f, -1.62f)), holder.transform.rotation * Quaternion.Euler(0f, 180f, 0f));
+                }
                 for (int w = 0; w < 2; w++)
                 {
                     Transform wire = model.transform.Find($"Wire_{w}");

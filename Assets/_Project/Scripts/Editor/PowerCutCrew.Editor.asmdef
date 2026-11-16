@@ -35,7 +35,8 @@
         "PowerCutCrew.Economy",
         "PowerCutCrew.Audio",
         "PowerCutCrew.Street",
-        "PowerCutCrew.Vfx"
+        "PowerCutCrew.Vfx",
+        "PowerCutCrew.Characters"
     ],
     "includePlatforms": [
         "Editor"
