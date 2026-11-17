@@ -171,6 +171,24 @@ Run with `-perflog` (fps lines every 10 s in `Logs/perf-*.txt`). Note the GPU an
 
 - [ ] Host + 3 players (or bots), a full run of 5 shifts of 10 minutes each without restarting: no growing lag, no growing memory (Task Manager at the start and the end), 0 errors in `Player.log`.
 
+## 18. Regression checklist: the five Beta 0.1 bugs (Prompt 11)
+
+Play in the Editor and in the playtest build, solo on Street_01, once in English and once in Arabic.
+
+| # | Bug | Do | Must see |
+|---|---|---|---|
+| 1 | Orange ribbon in the street | Pour a can at the tank, then pour standing 3 m away; drop a pouring can; leave to the menu while pouring and start a new game; spill and light a fire (`-spill`) | The stream runs from the can's spout into the tank cap or down to the ground, with a small splash where it lands, and stops the moment the pouring stops. Nothing stays standing where a can was. A fire is a low, wide patch on its puddle with a flickering orange light, never a thin column. With `-vfxlog`, no `[Vfx] stopped an orphaned` line in normal play (one such line means an owner vanished; say what you did) |
+| 2 | Persian digits in Arabic | Switch to Arabic; look at the building markers, the generator panel, the HUD strip, the summary, the shop and the controls card | Every number uses Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩: 4 is ٤, 5 is ٥, 6 is ٦), never ۴ ۵ ۶; words end with the Arabic ي, not the Persian ی |
+| 3 | Nothing could be bought | Earn money in a shift; on the summary press Shop (or just Enter: it has the focus and glows when you can afford something); click a card | The wallet drops and the level goes up at once; the log shows `[UI] shop opened`, `[UI] buy clicked <id>` and `[Upgrades] bought`. A card you cannot buy says why: "Need N $ more", "Locked: buy outlet N first", "Maxed"; a client's cards say "Only the host can buy" |
+| 4 | Crew bodies assembled wrong | Play with a friend (or `-client 127.0.0.1 -bot`); look at them standing, walking, carrying, pulling the cord, hitting with the wrench | Head on top, arms hanging at the sides (forward when carrying), feet under the body, legs swinging from the hips |
+| 5 | Half neighbors stuck to buildings | Look at each of the four buildings from the generator and from close, lit and in the blackout | Whole people (legs and shoes) standing on a roof behind the parapet or on a balcony slab; none in a wall, none floating, none without legs; they lean, wave when the power comes and shake a fist when Angry |
+
+## Known issues (Prompt 11)
+
+- A **killed** client process makes Unity Transport drop every connection on the host on one PC (Prompt 10, older than Beta 0.1); a client that leaves normally is fine. Check across two PCs.
+- The pour stream is drawn from the can as it is held: the can does not tilt while pouring, so the stream leaves the spout sideways rather than out of a tipped can.
+- The bots play weakly on the dressed street (low uptime); they still exercise every system.
+
 ## Bug report template
 
 ```
