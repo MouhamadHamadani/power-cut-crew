@@ -428,6 +428,7 @@ namespace PowerCutCrew.Editor
             arGo.transform.SetParent(sign.transform, false);
             arGo.transform.SetPositionAndRotation(anchor.position + anchor.up * 0.1f, anchor.rotation);
             var ar = arGo.AddComponent<RTLTextMeshPro3D>();
+            ar.Farsi = PowerCutCrew.Localization.LocalizedRtlText.Farsi;
             Style(ar, lalezar, 4.4f, night, new Vector2(2.15f, 0.4f));
             ar.text = text[2];
 
