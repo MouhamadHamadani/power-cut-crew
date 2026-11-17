@@ -24,6 +24,7 @@ namespace PowerCutCrew.Tests.EditMode
                 ParticleSystem ps = lib.Get(id);
                 Assert.IsNotNull(ps, $"no prefab for {id}");
                 Assert.LessOrEqual(ps.main.maxParticles, lib.MaxPerSystem, id.ToString());
+                Assert.LessOrEqual(PowerCutCrew.Vfx.VfxManager.Particles(ps), lib.MaxPerSystem, id + " with its layers");
                 Assert.AreEqual(id.ToString().EndsWith("Loop"), ps.main.loop, $"{id}: loop flag");
                 Assert.IsFalse(ps.main.playOnAwake, id.ToString());
                 Assert.AreEqual(ParticleSystemSimulationSpace.World, ps.main.simulationSpace, $"{id}: effects stay where they were made");

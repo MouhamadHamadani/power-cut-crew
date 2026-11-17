@@ -25,6 +25,16 @@ namespace PowerCutCrew.Editor
             public Color From = Color.white, To = Color.white;
             public float Life = 1f, Speed = 1f, Size = 0.2f, Grow = 1f, Gravity, Angle = 20f, Radius = 0.05f, Rate, Duration = 0.3f, Drag;
             public int Burst, Max = 40;
+            /// <summary>Layers that play with this one (children of the prefab); the particles of all of them count together against the 60 of one effect.</summary>
+            public Fx[] Sub;
+            /// <summary>The transform's scale sizes only the emitting area (a puddle's fire), not the particles.</summary>
+            public bool ShapeScale;
+            /// <summary>Random start tilt (degrees either way) for flame sprites.</summary>
+            public float Tilt;
+            /// <summary>A layer's offset along the effect's axis (up for the fire).</summary>
+            public float Offset;
+            /// <summary>Lies flat on the ground (a glow under a fire) instead of facing the camera.</summary>
+            public bool Flat;
         }
 
         private static readonly Color Lamp = new Color32(0xFF, 0xC9, 0x3C, 0xFF);
@@ -48,14 +58,26 @@ namespace PowerCutCrew.Editor
             new Fx { Id = VfxId.PopOutSpark, Sprite = "spark", Additive = true, From = Lamp, To = new Color(1f, 0.5f, 0.1f, 0f), Life = 0.4f, Speed = 4f, Size = 0.1f, Grow = 0.4f, Gravity = 1f, Angle = 60f, Burst = 18, Max = 22 },
             new Fx { Id = VfxId.PlugSpark, Sprite = "spark", Additive = true, From = new Color(0.8f, 0.9f, 1f, 1f), To = new Color(0.5f, 0.7f, 1f, 0f), Life = 0.25f, Speed = 2.5f, Size = 0.07f, Grow = 0.4f, Gravity = 0.5f, Angle = 70f, Burst = 8, Max = 10 },
             // fuel
-            new Fx { Id = VfxId.PourStreamLoop, Sprite = "drip", Loop = true, From = new Color(0.95f, 0.62f, 0.15f, 0.95f), To = new Color(0.9f, 0.5f, 0.1f, 0.7f), Life = 0.45f, Speed = 2.2f, Size = 0.07f, Grow = 1f, Gravity = 1f, Angle = 4f, Radius = 0.02f, Rate = 46f, Max = 30, Stretch = true },
+            // the splash where a pour lands (the stream itself is a line drawn by VfxDirector from the spout to here)
+            new Fx { Id = VfxId.PourStreamLoop, Sprite = "drip", Loop = true, From = new Color(0.95f, 0.62f, 0.15f, 0.9f), To = new Color(0.85f, 0.5f, 0.1f, 0f), Life = 0.35f, Speed = 1.3f, Size = 0.05f, Grow = 0.8f, Gravity = 1.4f, Angle = 50f, Radius = 0.03f, Rate = 22f, Max = 14, Stretch = true },
             new Fx { Id = VfxId.FillDripLoop, Sprite = "drip", Loop = true, From = new Color(0.95f, 0.62f, 0.15f, 0.9f), To = new Color(0.9f, 0.5f, 0.1f, 0f), Life = 0.5f, Speed = 0.8f, Size = 0.06f, Grow = 1f, Gravity = 1f, Angle = 30f, Radius = 0.12f, Rate = 12f, Max = 10 },
             // money
             new Fx { Id = VfxId.CoinPop, Sprite = "coin", From = Lamp, To = new Color(1f, 0.79f, 0.24f, 0f), Life = 1f, Speed = 3.6f, Size = 0.22f, Grow = 0.9f, Gravity = 1f, Angle = 24f, Burst = 7, Max = 10 },
             new Fx { Id = VfxId.UpgradeBurst, Sprite = "spark", Additive = true, From = Lamp, To = new Color(1f, 0.95f, 0.8f, 0f), Life = 0.9f, Speed = 3.2f, Size = 0.16f, Grow = 0.5f, Gravity = -0.1f, Angle = 180f, Radius = 0.4f, Burst = 36, Max = 40, Drag = 2f },
             // hazards
             new Fx { Id = VfxId.FuelSplash, Sprite = "drip", From = new Color(0.9f, 0.58f, 0.14f, 0.95f), To = new Color(0.85f, 0.5f, 0.1f, 0f), Life = 0.6f, Speed = 3f, Size = 0.09f, Grow = 0.8f, Gravity = 1.3f, Angle = 65f, Burst = 22, Max = 26 },
-            new Fx { Id = VfxId.FireLoop, Sprite = "flame", Additive = true, Loop = true, From = new Color(1f, 0.72f, 0.18f, 0.9f), To = new Color(1f, 0.22f, 0.05f, 0f), Life = 0.75f, Speed = 1.5f, Size = 0.55f, Grow = 0.5f, Gravity = -0.25f, Angle = 12f, Radius = 0.45f, Rate = 42f, Max = 44 },
+            // a burning puddle is a low patch, not a column: a base glow with flames, embers and smoke as layers; VfxDirector scales the patch to the puddle
+            new Fx
+            {
+                Id = VfxId.FireLoop, Sprite = "soft_circle", Additive = true, Loop = true, ShapeScale = true, From = new Color(1f, 0.5f, 0.14f, 0.7f), To = new Color(1f, 0.3f, 0.05f, 0f),
+                Life = 0.6f, Speed = 0.02f, Size = 1.6f, Grow = 1f, Angle = 0f, Radius = 0.3f, Rate = 9f, Max = 6, Flat = true,
+                Sub = new[]
+                {
+                    new Fx { Sprite = "flame", Additive = true, Loop = true, ShapeScale = true, Tilt = 15f, From = new Color(1f, 0.8f, 0.28f, 0.95f), To = new Color(1f, 0.25f, 0.05f, 0f), Life = 0.6f, Speed = 0.7f, Size = 0.75f, Grow = 0.7f, Gravity = -0.12f, Angle = 6f, Radius = 0.4f, Rate = 50f, Max = 32 },
+                    new Fx { Sprite = "spark", Additive = true, Loop = true, ShapeScale = true, From = Lamp, To = new Color(1f, 0.35f, 0.08f, 0f), Life = 1.1f, Speed = 1.3f, Size = 0.04f, Grow = 0.6f, Gravity = -0.06f, Angle = 22f, Radius = 0.4f, Rate = 7f, Max = 10 },
+                    new Fx { Sprite = "smoke", Loop = true, ShapeScale = true, Offset = 0.6f, From = new Color(0.12f, 0.11f, 0.1f, 0.42f), To = new Color(0.3f, 0.3f, 0.32f, 0f), Life = 2f, Speed = 0.7f, Size = 0.35f, Grow = 2.6f, Gravity = -0.05f, Angle = 14f, Radius = 0.3f, Rate = 5f, Max = 12 },   // 6 + 32 + 10 + 12 = 60
+                },
+            },
             new Fx { Id = VfxId.FireIgnite, Sprite = "flame", Additive = true, From = new Color(1f, 0.85f, 0.4f, 1f), To = new Color(1f, 0.3f, 0.05f, 0f), Life = 0.6f, Speed = 3.2f, Size = 0.7f, Grow = 1.5f, Gravity = -0.3f, Angle = 50f, Radius = 0.3f, Burst = 20, Max = 24 },
             new Fx { Id = VfxId.ExtinguisherSprayLoop, Sprite = "smoke", Loop = true, From = new Color(0.95f, 0.97f, 1f, 0.75f), To = new Color(1f, 1f, 1f, 0f), Life = 0.7f, Speed = 7f, Size = 0.18f, Grow = 4f, Gravity = 0.1f, Angle = 9f, Rate = 60f, Max = 50, Drag = 1.5f },
         };
@@ -79,6 +101,17 @@ namespace PowerCutCrew.Editor
             foreach (Fx fx in Specs())
             {
                 GameObject go = Build(fx);
+                if (fx.Sub != null)
+                {
+                    foreach (Fx sub in fx.Sub)
+                    {
+                        sub.Id = fx.Id;
+                        GameObject layer = Build(sub);
+                        layer.name = $"{fx.Id}_{sub.Sprite}";
+                        layer.transform.SetParent(go.transform, false);
+                        layer.transform.localPosition = new Vector3(0f, 0f, sub.Offset);   // along the effect's axis (z)
+                    }
+                }
                 GameObject prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/{fx.Id}.prefab");
                 Object.DestroyImmediate(go);
                 entries.Add(new VfxLibrary.Entry { Id = fx.Id, Prefab = prefab.GetComponent<ParticleSystem>() });
@@ -130,12 +163,13 @@ namespace PowerCutCrew.Editor
             main.startLifetime = new ParticleSystem.MinMaxCurve(fx.Life * 0.7f, fx.Life * 1.2f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(fx.Speed * 0.6f, fx.Speed * 1.25f);
             main.startSize = new ParticleSystem.MinMaxCurve(fx.Size * 0.7f, fx.Size * 1.3f);
-            main.startRotation = fx.Stretch || fx.Sprite == "drip" || fx.Sprite == "flame" ? new ParticleSystem.MinMaxCurve(0f) : new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.startRotation = fx.Tilt > 0f ? new ParticleSystem.MinMaxCurve(-fx.Tilt * Mathf.Deg2Rad, fx.Tilt * Mathf.Deg2Rad)
+                : (fx.Stretch || fx.Sprite == "drip" || fx.Sprite == "flame" ? new ParticleSystem.MinMaxCurve(0f) : new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f));
             main.startColor = fx.From;
             main.gravityModifier = fx.Gravity;
             main.maxParticles = fx.Max;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+            main.scalingMode = fx.ShapeScale ? ParticleSystemScalingMode.Shape : ParticleSystemScalingMode.Hierarchy;
 
             ParticleSystem.EmissionModule emission = ps.emission;
             emission.rateOverTime = fx.Rate;
@@ -171,7 +205,7 @@ namespace PowerCutCrew.Editor
 
             var renderer = go.GetComponent<ParticleSystemRenderer>();
             renderer.sharedMaterial = SpriteMaterial(fx.Sprite, fx.Additive);
-            renderer.renderMode = fx.Stretch ? ParticleSystemRenderMode.Stretch : ParticleSystemRenderMode.Billboard;
+            renderer.renderMode = fx.Stretch ? ParticleSystemRenderMode.Stretch : (fx.Flat ? ParticleSystemRenderMode.HorizontalBillboard : ParticleSystemRenderMode.Billboard);
             if (fx.Stretch) { renderer.velocityScale = 0.06f; renderer.lengthScale = 1.6f; }
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using PowerCutCrew.Breakdowns;
 using PowerCutCrew.Buildings;
 using PowerCutCrew.Cables;
@@ -48,7 +49,8 @@ namespace PowerCutCrew.Vfx
                     Hazards.PuddleState p = net.GetPuddle(i);
                     if (!p.Burning) { continue; }
                     _burning.Add(p.Id);
-                    _vfx.Loop(VfxId.FireLoop, p.Id, true, p.Position, Up, Mathf.Clamp01(0.5f + p.Radius * 0.4f));
+                    // the flames cover the puddle (the effect is made for a 0.45 m one) and stay low
+                    _vfx.Loop(VfxId.FireLoop, p.Id, true, p.Position + Vector3.up * 0.02f, Up, 1f, Mathf.Max(0.6f, p.Radius / 0.45f));
                 }
             }
             foreach (int id in _wasBurning) { if (!_burning.Contains(id)) { _vfx.Loop(VfxId.FireLoop, id, false, default, Up); } }
@@ -174,13 +176,91 @@ namespace PowerCutCrew.Vfx
                 _vfx.Loop(VfxId.CableShimmerLoop, cable.GetInstanceID(), warm, mid, Up, Mathf.InverseLerp(t.WarmHeat, t.SmokeHeat, cable.Heat));
             }
 
+            _streamsSeen.Clear();
             foreach (FuelCan can in FuelCan.All)
             {
                 if (can == null) { continue; }
                 bool pouring = can.IsSpawned && can.Pouring;
-                _vfx.Loop(VfxId.PourStreamLoop, can.GetInstanceID(), pouring, can.transform.position + Vector3.up * 0.25f, Down);
+                Vector3 landing = default;
+                if (pouring) { landing = Stream(can, gen); }
+                // the splash and drips where it lands (the stream is the line)
+                _vfx.Loop(VfxId.PourStreamLoop, can.GetInstanceID(), pouring, landing, Up);
                 _vfx.Loop(VfxId.FillDripLoop, can.GetInstanceID(), can.IsSpawned && can.Filling, can.transform.position + Vector3.up * 0.3f, Down);
             }
+            foreach (KeyValuePair<int, LineRenderer> kv in _streams)
+            {
+                if (kv.Value != null && !_streamsSeen.Contains(kv.Key) && kv.Value.enabled) { kv.Value.enabled = false; }   // stopped pouring, or the can is gone
+            }
+        }
+
+        // ---------- the pour stream (Prompt 11, bug 1) ----------
+
+        /// <summary>Where the spout is on the can (can space, from tools/blender/props.py jerrycan).</summary>
+        private static readonly Vector3 SpoutLocal = new Vector3(0.16f, 0.25f, 0f);
+
+        private readonly Dictionary<int, LineRenderer> _streams = new Dictionary<int, LineRenderer>();
+        private readonly HashSet<int> _streamsSeen = new HashSet<int>();
+        private Transform _pourPoint;
+        private GeneratorNet _pourPointOf;
+
+        /// <summary>
+        /// A thin fuel-coloured stream from the spout to where the fuel lands: into the tank cap when the can is over it and close enough for nothing to spill,
+        /// otherwise onto the ground under the spout (where the puddle forms). Returns the landing point.
+        /// </summary>
+        private Vector3 Stream(FuelCan can, GeneratorNet gen)
+        {
+            Vector3 spout = can.transform.TransformPoint(SpoutLocal);
+            Vector3 landing = new Vector3(spout.x, 0.02f, spout.z);
+            if (gen != null)
+            {
+                if (_pourPointOf != gen) { _pourPointOf = gen; _pourPoint = Find(gen.transform, "PourPoint"); }
+                if (_pourPoint != null)
+                {
+                    Vector2 flat = new Vector2(spout.x - _pourPoint.position.x, spout.z - _pourPoint.position.z);
+                    float fromGenerator = Vector2.Distance(new Vector2(can.transform.position.x, can.transform.position.z), new Vector2(gen.transform.position.x, gen.transform.position.z));
+                    bool clean = Hazards.HazardTuning.Instance.PourEfficiency(fromGenerator) > 0.99f;
+                    if (clean && flat.magnitude < 0.9f && spout.y > _pourPoint.position.y) { landing = _pourPoint.position; }
+                }
+            }
+            int key = can.GetInstanceID();
+            _streamsSeen.Add(key);
+            if (!_streams.TryGetValue(key, out LineRenderer line) || line == null)
+            {
+                line = new GameObject("PourStream").AddComponent<LineRenderer>();
+                line.transform.SetParent(transform, false);
+                line.positionCount = 6;
+                line.useWorldSpace = true;
+                line.widthCurve = new AnimationCurve(new Keyframe(0f, 0.03f), new Keyframe(1f, 0.016f));
+                line.numCapVertices = 2;
+                line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                line.receiveShadows = false;
+                ParticleSystem splash = VfxLibrary.Instance != null ? VfxLibrary.Instance.Get(VfxId.PourStreamLoop) : null;
+                if (splash != null) { line.sharedMaterial = splash.GetComponent<ParticleSystemRenderer>().sharedMaterial; }
+                line.startColor = new Color(0.95f, 0.66f, 0.18f, 0.9f);
+                line.endColor = new Color(0.9f, 0.55f, 0.12f, 0.75f);
+                _streams[key] = line;
+            }
+            line.enabled = true;
+            // a short arc: it leaves the spout sideways and falls
+            Vector3 out1 = spout + can.transform.right * 0.06f;
+            for (int i = 0; i < line.positionCount; i++)
+            {
+                float t = i / (float)(line.positionCount - 1);
+                Vector3 a = Vector3.Lerp(spout, out1, t), b = Vector3.Lerp(out1, landing, t);
+                line.SetPosition(i, Vector3.Lerp(a, b, t) + Vector3.right * (Mathf.Sin(Time.time * 37f + i) * 0.004f));
+            }
+            return landing;
+        }
+
+        private static Transform Find(Transform root, string name)
+        {
+            if (root.name == name) { return root; }
+            foreach (Transform child in root)
+            {
+                Transform found = Find(child, name);
+                if (found != null) { return found; }
+            }
+            return null;
         }
     }
 }

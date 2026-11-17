@@ -23,7 +23,8 @@
         "PowerCutCrew.Audio",
         "PowerCutCrew.Hazards",
         "Unity.InputSystem",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "PowerCutCrew.Vfx"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
