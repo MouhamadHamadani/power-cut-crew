@@ -211,10 +211,15 @@ class Part:
 
 
 class Model:
-    """A model = named parts (mesh objects) and empties, exported as one FBX."""
+    """A model = named parts (mesh objects) and empties, exported as one FBX.
 
-    def __init__(self, name):
+    flat=True exports every part and empty at the top level (no parenting; each object's origin at its pivot, world placement). The parent names stay in
+    the parts for Unity to rebuild the hierarchy (Editor/CharacterSetup): Blender's FBX export with bake_space_transform gives parented objects extra
+    90 degree turns and offsets on the wrong axes (Prompt 11, bug 4)."""
+
+    def __init__(self, name, flat=False):
         self.name = name
+        self.flat = flat
         self.parts = {}
         self.empties = []
         self.main = self.part(name)
@@ -296,6 +301,8 @@ def realize(model, palette_png):
         scene.collection.objects.link(obj)
         objects[name] = obj
     bpy.context.view_layer.update()
+    if model.flat:
+        return list(objects.values())
     for part in model.parts.values():
         if part.parent and part.name in objects and part.parent in objects:
             child, parent = objects[part.name], objects[part.parent]

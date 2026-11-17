@@ -39,6 +39,7 @@ namespace PowerCutCrew.Editor
                 for (int i = 0; i < Variants; i++)
                 {
                     GameObject body = ArtSetup.AddArt(avatarGo.transform, "Characters", $"crew_{i}", Vector3.zero, Quaternion.identity, $"Crew{i}");
+                    AssembleBody(body);
                     body.SetActive(false);
                     variants.GetArrayElementAtIndex(i).objectReferenceValue = body;
                 }
@@ -61,6 +62,29 @@ namespace PowerCutCrew.Editor
             finally { PrefabUtility.UnloadPrefabContents(root); }
             AssetDatabase.SaveAssets();
             Debug.Log("[CharacterSetup] crew and hands are in the Player prefab");
+        }
+
+        /// <summary>Joint hierarchy of the body models (child, parent). The FBX parts come in flat, each at its joint (tools/blender, Model(flat=True)).</summary>
+        public static readonly (string child, string parent)[] Joints =
+        {
+            ("Torso", "Hips"), ("Head", "Torso"), ("ArmL", "Torso"), ("ArmR", "Torso"), ("ForearmL", "ArmL"), ("ForearmR", "ArmR"),
+            ("LegL", "Hips"), ("LegR", "Hips"), ("ShinL", "LegL"), ("ShinR", "LegR"), ("HandR", "ForearmR"),
+        };
+
+        /// <summary>
+        /// Builds Hips > Torso > Head / ArmX > ForearmX, Hips > LegX > ShinX on a flat body model (Prompt 11, bug 4: Blender's parented export turned and moved the parts).
+        /// Unpacks the model instance, re-parents in place (world positions kept) and leaves every part with no rest rotation.
+        /// </summary>
+        public static void AssembleBody(GameObject model)
+        {
+            if (PrefabUtility.IsPartOfPrefabInstance(model)) { PrefabUtility.UnpackPrefabInstance(PrefabUtility.GetOutermostPrefabInstanceRoot(model), PrefabUnpackMode.Completely, InteractionMode.AutomatedAction); }
+            foreach ((string child, string parent) in Joints)
+            {
+                Transform c = CrewAvatar.Find(model.transform, child), p = CrewAvatar.Find(model.transform, parent);
+                if (c == null || p == null) { continue; }
+                c.SetParent(p, true);
+                c.localRotation = Quaternion.identity;
+            }
         }
 
         /// <summary>A neighbor for a gameplay building, waist-up at a balcony rail, a window sill or the roof parapet.</summary>

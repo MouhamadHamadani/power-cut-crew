@@ -9,7 +9,7 @@ from common import Model
 
 def hands():
     """The first-person forearms: each is its own part, pivot at the elbow, pointing along +z, 0.46 m to the fingertips."""
-    m = Model("hands")
+    m = Model("hands", flat=True)
     for name, sx in (("ArmL", -1), ("ArmR", 1)):
         arm = m.part(name)
         arm.box((0.105, 0.105, 0.3), (0, 0, 0.15), "Tint", bevel=0.015)
@@ -33,7 +33,7 @@ CREW = [
 
 def _crew(index):
     width, tall, hat, trousers, extra = CREW[index]
-    m = Model(f"crew_{index}")
+    m = Model(f"crew_{index}", flat=True)
     s = tall
     hips_y, shoulder_y, neck_y = 0.95 * s, 1.5 * s, 1.56 * s
     m.empty("Root", (0, 0, 0))
@@ -109,7 +109,7 @@ def crew_3():
 
 def neighbor():
     """A neighbor from the waist up, for balconies and windows: the body turns at the waist, the arms at the shoulders."""
-    m = Model("neighbor")
+    m = Model("neighbor", flat=True)
     body = m.part("Body", pivot=(0, 0, 0))
     body.box((0.44, 0.56, 0.26), (0, 0.3, 0), "Tint", bevel=0.03)
     body.box((0.2, 0.08, 0.18), (0, 0.6, 0), "Skin")
