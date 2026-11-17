@@ -32,6 +32,9 @@ namespace PowerCutCrew.Net
 
         public bool IsOwner { get; private set; }
 
+        /// <summary>This machine's own player is slowed by this factor (1 = not at all): stumbling through a fire. Set every frame by whoever slows the player.</summary>
+        public static float ExternalSpeedFactor { get; set; } = 1f;
+
         private void Awake()
         {
             _cc = GetComponent<CharacterController>();
@@ -73,7 +76,7 @@ namespace PowerCutCrew.Net
             _cameraTarget.localPosition = new Vector3(0f, _eyeHeight, 0f);
             _cameraTarget.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
 
-            float speed = f.Crouch ? t.CrouchSpeed : (f.Sprint ? t.SprintSpeed : t.WalkSpeed);
+            float speed = (f.Crouch ? t.CrouchSpeed : (f.Sprint ? t.SprintSpeed : t.WalkSpeed)) * Mathf.Clamp(ExternalSpeedFactor, 0.1f, 1f);
             Vector3 move = transform.right * f.Move.x + transform.forward * f.Move.y;
             if (move.sqrMagnitude > 1f) { move.Normalize(); }
             if (grounded && _vy < 0f) { _vy = -2f; }
@@ -99,10 +102,14 @@ namespace PowerCutCrew.Net
             UpdateHold(focus, f);
             if (f.Interact && focus != null && !focus.IsHold) { _net.RequestInteract(focus); }
             if (f.Drop) { _net.RequestDrop(); }
-            if (f.Throw)
+            // an item that works while the use button is held (the extinguisher) gets the button every frame and is never thrown
+            NetworkPhysicsItem heldNow = NetworkPhysicsItem.HeldByLocal();
+            IHoldUseItem holdUse = heldNow != null ? heldNow.GetComponent<IHoldUseItem>() : null;
+            if (holdUse != null) { holdUse.OwnerUse(f.UseHeld || f.Throw, _cameraTarget); }
+            else if (f.Throw)
             {
                 // a usable item (the wrench) is used with the throw button; everything else is thrown
-                NetworkPhysicsItem held = NetworkPhysicsItem.HeldByLocal();
+                NetworkPhysicsItem held = heldNow;
                 IUsableItem usable = held != null ? held.GetComponent<IUsableItem>() : null;
                 if (usable == null) { _net.RequestThrow(_cameraTarget.forward + Vector3.up * 0.15f); }
                 else if (usable.BeginUse(_cameraTarget, out Component target, out Vector3 point)) { _net.RequestUse(held, target, point); }

@@ -25,7 +25,8 @@
         "PowerCutCrew.Street",
         "Unity.RenderPipelines.Core.Runtime",
         "PowerCutCrew.Vfx",
-        "PowerCutCrew.Characters"
+        "PowerCutCrew.Characters",
+        "PowerCutCrew.Hazards"
     ],
     "includePlatforms": [
         "Editor"

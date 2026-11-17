@@ -29,6 +29,7 @@ namespace PowerCutCrew.Shift
     public class SessionRecap
     {
         public string sessionId;
+        public string version = PowerCutCrew.Core.BuildInfo.Version;
         public bool solo;
         public List<ShiftRecap> shifts = new List<ShiftRecap>();
 

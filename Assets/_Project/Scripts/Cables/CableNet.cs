@@ -506,11 +506,19 @@ namespace PowerCutCrew.Cables
         }
 
         /// <summary>Host: too many amps for too long. The snap path runs with another reason: the generator end of the rope drops, the plug stays in its socket (dead, no longer blocking it), the building goes dark, and the usual timers bring a fresh cable.</summary>
-        private void HostOnMelted()
+        /// <summary>Host: somebody cut this plugged cable (the rival crew). It drops like a melted one, but it is a snap, not a melt: nothing was overloaded.</summary>
+        public bool HostCut()
+        {
+            if (!IsServer || _model == null || _model.State != CableState.Plugged) { return false; }
+            HostOnMelted(true);
+            return true;
+        }
+
+        private void HostOnMelted(bool cut = false)
         {
             int socketId = _model.SocketId;
             if (!_model.Melt()) { return; }
-            _melted = true;
+            _melted = !cut;
             ulong holder = _item.HolderClientId;
             if (_joints[1] != null) { Destroy(_joints[1]); _joints[1] = null; }
             _item.ServerSetLocked(true);
@@ -519,6 +527,13 @@ namespace PowerCutCrew.Cables
             foreach (Collider c in GetComponents<Collider>()) { c.enabled = false; }
             _snapIndex.Value = 1;
             PublishState();
+            if (cut)
+            {
+                NetMetrics.Count("cablesCut");
+                NetMetrics.Count("snaps");
+                Debug.Log($"[Cable] outlet {Outlet} CUT (sabotage), plug stays in the socket");
+                return;
+            }
             _heat.Value = 100;
             NetMetrics.Count("cablesMelted");
             NetMetrics.Count("cableMelted_outlet" + Outlet);

@@ -12,7 +12,7 @@ Columns: **Files** are patterns relative to `Assets/_Project/` (`*` matches anyt
 
 | Name | Source | License | Date | Files | Status | Replaced by |
 |---|---|---|---|---|---|---|
-| Kenney Impact Sounds 1.0 (52 of its 130 clips: wrench hits and clangs, tin / metal / soft clunks, footsteps, landing) | https://kenney.nl/assets/impact-sounds | CC0 1.0 | 2026-11-15 | `Audio/SFX/Kenney/*` | final | - |
+| Kenney Impact Sounds 1.0 (52 of its 130 clips, for wrench hits and clangs, tin / metal / soft clunks, footsteps and landing) | https://kenney.nl/assets/impact-sounds | CC0 1.0 | 2026-11-15 | `Audio/SFX/Kenney/*` | final | - |
 | Poly Haven "Asphalt 02" by Rob Tuytel (diffuse + normal, 1k): the road | https://polyhaven.com/a/asphalt_02 | CC0 1.0 | 2026-11-15 | `Art/Textures/Street/asphalt_02_*` | final | - |
 | Poly Haven "Concrete Floor Worn 001" by Dimitrios Savva and Rico Cilliers (diffuse + normal, 1k): the pavements | https://polyhaven.com/a/concrete_floor_worn_001 | CC0 1.0 | 2026-11-15 | `Art/Textures/Street/concrete_floor_worn_001_*` | final | - |
 | Poly Haven "Corrugated Iron" by Jenelle van Heerden and Dimitrios Savva (diffuse + normal, 1k): the corner fences | https://polyhaven.com/a/corrugated_iron | CC0 1.0 | 2026-11-15 | `Art/Textures/Street/corrugated_iron_*` | final | - |

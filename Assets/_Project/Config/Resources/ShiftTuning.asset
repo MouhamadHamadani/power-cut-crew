@@ -21,4 +21,18 @@ MonoBehaviour:
   NightAmbient: {r: 0.08, g: 0.1, b: 0.18, a: 1}
   NightSunIntensity: 0.12
   MoodSeconds: 1.5
+  RunShifts: 5
+  RunDemandPerShift: 0.08
+  RunExtraRequestEvery: 2
+  HeatwaveSeconds: 90
+  HeatwaveDemand: 1.35
+  HeatwaveCooling: 0.8
+  FootballSeconds: 60
+  FootballAnger: 2
+  FootballBonus: 1.5
+  FootballUptime: 90
+  SabotageDelay: 8
+  EventStartMinShare: 0.2
+  EventStartMaxShare: 0.5
+  EventBannerSeconds: 5
   SyncRateHz: 4

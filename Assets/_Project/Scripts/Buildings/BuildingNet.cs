@@ -8,7 +8,7 @@ using UnityEngine;
 namespace PowerCutCrew.Buildings
 {
     /// <summary>What a neighbor shouts about.</summary>
-    public enum BubbleTrigger : byte { Request = 0, Unpowered = 1, Spike = 2, Angry = 3, Sputter = 4, Belt = 5, Breaker = 6, Melt = 7 }
+    public enum BubbleTrigger : byte { Request = 0, Unpowered = 1, Spike = 2, Angry = 3, Sputter = 4, Belt = 5, Breaker = 6, Melt = 7, Sabotage = 8 }
 
     /// <summary>How a marker looks: a building's four moods, or a generator breakdown (the shift puts these on the generator).</summary>
     public enum MarkerState : byte { Quiet = 0, Powered = 1, Unpowered = 2, Angry = 3, Breakdown = 4 }
@@ -128,6 +128,7 @@ namespace PowerCutCrew.Buildings
                 case BubbleTrigger.Belt: return "belt";
                 case BubbleTrigger.Breaker: return "breaker";
                 case BubbleTrigger.Melt: return "melt";
+                case BubbleTrigger.Sabotage: return "sabotage";
                 default: return "angry";
             }
         }

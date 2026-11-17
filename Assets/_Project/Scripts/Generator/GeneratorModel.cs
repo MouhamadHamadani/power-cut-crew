@@ -86,6 +86,12 @@ namespace PowerCutCrew.Generator
 
         public float BrokenCoolingExtraHeat { get; set; }
 
+        /// <summary>Heat from outside, in degrees per second (a fire next to the generator). It heats a generator that is off too.</summary>
+        public float ExternalHeatPerSecond { get; set; }
+
+        /// <summary>A factor on the cooling of a running generator from outside the upgrades (a heatwave: 0.8).</summary>
+        public float CoolingScale { get; set; } = 1f;
+
         /// <summary>Running and not in a dip: the sockets it feeds have power.</summary>
         public bool OutputLive => State == GeneratorState.Running && !OutputDip;
 
@@ -152,8 +158,9 @@ namespace PowerCutCrew.Generator
                 LoadAmps = OutputDip ? 0f : requestedLoadAmps;
                 Fuel -= (_s.IdleBurn + _s.PerAmpBurn * LoadAmps) * deltaTime;
                 if (LoadAmps > _s.RatedAmps) { Heat += (LoadAmps - _s.RatedAmps) * _s.HeatPerAmpOver * deltaTime; }
-                else if (!CoolingBroken) { Heat -= _s.CoolRunning * deltaTime; }
+                else if (!CoolingBroken) { Heat -= _s.CoolRunning * CoolingScale * deltaTime; }
                 if (CoolingBroken) { Heat += BrokenCoolingExtraHeat * deltaTime; }
+                Heat += ExternalHeatPerSecond * deltaTime;
                 Heat = Mathf.Clamp(Heat, 0f, 100f);
                 if (Fuel <= 0f)
                 {
@@ -170,7 +177,7 @@ namespace PowerCutCrew.Generator
             }
 
             LoadAmps = 0f;
-            Heat = Mathf.Max(0f, Heat - _s.CoolOff * deltaTime);
+            Heat = Mathf.Clamp(Heat - _s.CoolOff * deltaTime + ExternalHeatPerSecond * deltaTime, 0f, 100f);
             if (State == GeneratorState.Overheated && Heat < _s.RestartBelowHeat) { State = GeneratorState.Off; }
         }
     }

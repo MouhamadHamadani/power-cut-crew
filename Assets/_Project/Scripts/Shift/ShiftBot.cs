@@ -98,6 +98,11 @@ namespace PowerCutCrew.Shift
                 _wait = 0f;
             }
 
+            if (_autostart && shift.IsServer && state == ShiftState.Summary && shift.RunOver && !shift.RunScreen && Time.realtimeSinceStartup - _summaryAt > 2f)
+            {
+                shift.HostShowRun();   // the last shift of a run: the "Run results" button
+                Debug.Log("[ShiftBot] opens the end-of-run screen");
+            }
             if (_autostart && shift.IsServer && state == ShiftState.Summary && _summariesSeen < _shifts)
             {
                 float since = Time.realtimeSinceStartup - _summaryAt;

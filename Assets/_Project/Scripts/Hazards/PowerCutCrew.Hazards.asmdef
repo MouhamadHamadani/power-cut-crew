@@ -1,0 +1,25 @@
+{
+    "name": "PowerCutCrew.Hazards",
+    "rootNamespace": "PowerCutCrew.Hazards",
+    "references": [
+        "PowerCutCrew.Core",
+        "PowerCutCrew.Net",
+        "PowerCutCrew.Generator",
+        "PowerCutCrew.Cables",
+        "PowerCutCrew.Fuel",
+        "PowerCutCrew.Breakdowns",
+        "PowerCutCrew.Buildings",
+        "Unity.Netcode.Runtime",
+        "Unity.Netcode.Components",
+        "Unity.Collections"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

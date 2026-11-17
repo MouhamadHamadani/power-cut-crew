@@ -791,6 +791,138 @@ MonoBehaviour:
     m_Key: street.sign.9
     m_Metadata:
       m_Items: []
+  - m_Id: 13342702857498624
+    m_Key: haz.take
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703029465088
+    m_Key: haz.refill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703029465089
+    m_Key: hud.fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703029465090
+    m_Key: help.legend.fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703029465091
+    m_Key: shift.sum.fires
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703029465092
+    m_Key: shift.sum.run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703029465093
+    m_Key: shift.hud.run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703029465094
+    m_Key: shift.event.heatwave.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703029465095
+    m_Key: shift.event.heatwave.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703029465096
+    m_Key: shift.event.football.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703029465097
+    m_Key: shift.event.football.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853696
+    m_Key: shift.event.sabotage.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853697
+    m_Key: shift.event.sabotage.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853698
+    m_Key: shift.event.bonus.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853699
+    m_Key: shift.event.bonus.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853700
+    m_Key: bld.line.sabotage.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853701
+    m_Key: bld.line.sabotage.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853702
+    m_Key: run.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853703
+    m_Key: run.subtitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853704
+    m_Key: run.money
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853705
+    m_Key: run.uptime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853706
+    m_Key: run.fixed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853707
+    m_Key: run.melted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853708
+    m_Key: run.fires
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853709
+    m_Key: run.best_shift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853710
+    m_Key: run.worst_shift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853711
+    m_Key: run.best_moment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853712
+    m_Key: run.worst_moment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853713
+    m_Key: run.again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853714
+    m_Key: menu.credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853715
+    m_Key: menu.version
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853716
+    m_Key: credits.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703088185344
+    m_Key: credits.body
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

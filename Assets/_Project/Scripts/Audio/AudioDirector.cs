@@ -53,6 +53,45 @@ namespace PowerCutCrew.Audio
             UpgradeNet.Upgraded += OnUpgraded;
             MomentRecorder.MarkedMoment += OnMoment;
             NetworkPhysicsItem.HeldChanged += OnHeldChanged;
+            Hazards.HazardNet.Spilled += OnSpilled;
+            Hazards.HazardNet.Ignited += OnIgnited;
+            Hazards.HazardNet.Stumbled += OnStumbled;
+            ShiftNet.EventChanged += OnEventChanged;
+            ShiftNet.BonusPaid += OnBonusPaid;
+        }
+
+        private void OnSpilled(Vector3 at) => _audio.Play(SoundId.FuelSplash, at);
+        private void OnIgnited(Vector3 at) => _audio.Play(SoundId.FireIgnite, at);
+        private void OnStumbled() => _audio.Play(SoundId.Bump, NetPlayer.Local != null ? NetPlayer.Local.transform.position : Vector3.zero);
+        private void OnBonusPaid(int amount) => _audio.Play(SoundId.SummaryGood);
+
+        private void OnEventChanged(ShiftEventKind kind, bool active)
+        {
+            if (!active) { return; }
+            _audio.Play(SoundId.EventStinger);
+            // the warning shout of the sabotage comes with the neighbor's bubble; a heatwave and a final get the street grumbling
+            foreach (BuildingNet b in BuildingNet.All)
+            {
+                if (b != null && b.IsSpawned && kind != ShiftEventKind.Sabotage) { Say(b, VoiceMood.Grumble); break; }
+            }
+        }
+
+        private void UpdateHazards()
+        {
+            Hazards.HazardNet net = Hazards.HazardNet.Instance;
+            Camera cam = Camera.main;
+            Hazards.PuddleState nearest = default;
+            bool fire = net != null && net.IsSpawned && net.NearestFire(cam != null ? cam.transform.position : Vector3.zero, out nearest);
+            _audio.Loop(SoundId.FireLoop, fire ? 1f : 0f, 1f, fire ? nearest.Position + Vector3.up * 0.5f : default);
+            bool spraying = false;
+            Vector3 at = default;
+            foreach (Hazards.Extinguisher e in Hazards.Extinguisher.All)
+            {
+                if (e == null || !e.IsSpawned || !e.Spraying) { continue; }
+                spraying = true;
+                at = e.transform.position;
+            }
+            _audio.Loop(SoundId.ExtinguisherLoop, spraying ? 1f : 0f, 1f, at);
         }
 
         private void OnDisable()
@@ -71,6 +110,11 @@ namespace PowerCutCrew.Audio
             UpgradeNet.Upgraded -= OnUpgraded;
             MomentRecorder.MarkedMoment -= OnMoment;
             NetworkPhysicsItem.HeldChanged -= OnHeldChanged;
+            Hazards.HazardNet.Spilled -= OnSpilled;
+            Hazards.HazardNet.Ignited -= OnIgnited;
+            Hazards.HazardNet.Stumbled -= OnStumbled;
+            ShiftNet.EventChanged -= OnEventChanged;
+            ShiftNet.BonusPaid -= OnBonusPaid;
         }
 
         // ---------- events (public: tests and other directors call them) ----------
@@ -178,6 +222,7 @@ namespace PowerCutCrew.Audio
         private void Update()
         {
             UpdateGenerator();
+            UpdateHazards();
             UpdateFuel();
             UpdateBeds();
             UpdateFootsteps();

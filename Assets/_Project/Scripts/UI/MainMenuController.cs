@@ -7,7 +7,24 @@ namespace PowerCutCrew.UI
     public class MainMenuController : MonoBehaviour
     {
         [SerializeField] private SettingsPanel _settingsPrefab;
+        [SerializeField] private CreditsPanel _creditsPrefab;
+        [Tooltip("Shows the version (one constant: Core.BuildInfo.Version).")]
+        [SerializeField] private PowerCutCrew.Localization.LocalizedRtlText _version;
         private SettingsPanel _settings;
+        private CreditsPanel _credits;
+
+        private void Start()
+        {
+            if (_version == null) { return; }
+            _version.Format = text => string.Format(System.Globalization.CultureInfo.InvariantCulture, text, PowerCutCrew.Core.BuildInfo.Version);
+            _version.Refresh();
+        }
+
+        public void OpenCredits()
+        {
+            if (_credits == null && _creditsPrefab != null) { _credits = Instantiate(_creditsPrefab); }
+            if (_credits != null) { _credits.gameObject.SetActive(true); }
+        }
 
         public void ToggleLanguage()
         {

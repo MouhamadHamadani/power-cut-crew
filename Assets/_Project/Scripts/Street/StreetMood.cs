@@ -165,7 +165,7 @@ namespace PowerCutCrew.Street
             Vector3 eye = cam != null ? cam.transform.position : Vector3.zero;
             GeneratorNet gen = GeneratorNet.Instance;
             bool running = gen != null && gen.IsSpawned && gen.IsRunning;
-            int budget = t.MaxRealtimeLights;
+            int budget = t.MaxRealtimeLights - StreetState.ExtraLights;
             foreach (PowerSocket s in PowerSocket.All) { if (s != null && s.IsSpawned && s.Powered) { budget--; } }   // the socket lamps are lit by the sockets themselves
 
             for (int i = 0; i < Lights.Length; i++)

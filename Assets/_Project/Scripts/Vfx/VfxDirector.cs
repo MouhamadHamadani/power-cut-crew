@@ -30,7 +30,42 @@ namespace PowerCutCrew.Vfx
             GeneratorNet.Pulled += OnPulled;
             BuildingNet.RequestPaid += OnPaid;
             UpgradeNet.Upgraded += OnUpgraded;
+            Hazards.HazardNet.Spilled += OnSpilled;
+            Hazards.HazardNet.Ignited += OnIgnited;
         }
+
+        private void OnSpilled(Vector3 at) => _vfx.Play(VfxId.FuelSplash, at + Vector3.up * 0.05f, Up);
+        private void OnIgnited(Vector3 at) => _vfx.Play(VfxId.FireIgnite, at, Up);
+
+        private void UpdateHazards()
+        {
+            Hazards.HazardNet net = Hazards.HazardNet.Instance;
+            _burning.Clear();
+            if (net != null && net.IsSpawned)
+            {
+                for (int i = 0; i < net.PuddleCount; i++)
+                {
+                    Hazards.PuddleState p = net.GetPuddle(i);
+                    if (!p.Burning) { continue; }
+                    _burning.Add(p.Id);
+                    _vfx.Loop(VfxId.FireLoop, p.Id, true, p.Position, Up, Mathf.Clamp01(0.5f + p.Radius * 0.4f));
+                }
+            }
+            foreach (int id in _wasBurning) { if (!_burning.Contains(id)) { _vfx.Loop(VfxId.FireLoop, id, false, default, Up); } }
+            _wasBurning.Clear();
+            _wasBurning.AddRange(_burning);
+            foreach (Hazards.Extinguisher e in Hazards.Extinguisher.All)
+            {
+                if (e == null) { continue; }
+                bool on = e.IsSpawned && e.Spraying;
+                Vector3 origin = default, dir = Vector3.forward;
+                if (on) { e.SprayPose(out origin, out dir); }
+                _vfx.Loop(VfxId.ExtinguisherSprayLoop, e.GetInstanceID(), on, origin, Quaternion.LookRotation(dir));
+            }
+        }
+
+        private readonly System.Collections.Generic.List<int> _burning = new System.Collections.Generic.List<int>();
+        private readonly System.Collections.Generic.List<int> _wasBurning = new System.Collections.Generic.List<int>();
 
         private void OnDisable()
         {
@@ -39,6 +74,8 @@ namespace PowerCutCrew.Vfx
             GeneratorNet.Pulled -= OnPulled;
             BuildingNet.RequestPaid -= OnPaid;
             UpgradeNet.Upgraded -= OnUpgraded;
+            Hazards.HazardNet.Spilled -= OnSpilled;
+            Hazards.HazardNet.Ignited -= OnIgnited;
         }
 
         /// <summary>The tip of the exhaust pipe of the generator model (or a point above a grey-box generator).</summary>
@@ -121,6 +158,7 @@ namespace PowerCutCrew.Vfx
 
         private void Update()
         {
+            UpdateHazards();
             GeneratorNet gen = GeneratorNet.Instance;
             bool running = gen != null && gen.IsSpawned && gen.IsRunning;
             float load = running && gen.RatedAmps > 0f ? gen.Load / gen.RatedAmps : 0f;

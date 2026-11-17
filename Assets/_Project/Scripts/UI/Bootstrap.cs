@@ -17,6 +17,7 @@ namespace PowerCutCrew.UI
 
         private IEnumerator Start()
         {
+            Debug.Log($"[Build] Power Cut Crew {PowerCutCrew.Core.BuildInfo.Version} (player {Application.version}, Unity {Application.unityVersion})");
             yield return LocalizationSettings.InitializationOperation;
             StartupSettings.ApplyOnce();
             if (LaunchArgs.Has("-shotdir")) { gameObject.AddComponent<DevScreenshots>(); DontDestroyOnLoad(gameObject); }

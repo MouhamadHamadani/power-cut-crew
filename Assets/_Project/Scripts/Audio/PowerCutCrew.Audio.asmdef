@@ -13,7 +13,8 @@
         "PowerCutCrew.Economy",
         "Unity.Netcode.Runtime",
         "Unity.InputSystem",
-        "Unity.ugui"
+        "Unity.ugui",
+        "PowerCutCrew.Hazards"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

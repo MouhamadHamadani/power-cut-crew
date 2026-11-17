@@ -11,7 +11,8 @@
         "PowerCutCrew.Breakdowns",
         "PowerCutCrew.Shift",
         "PowerCutCrew.Economy",
-        "Unity.Netcode.Runtime"
+        "Unity.Netcode.Runtime",
+        "PowerCutCrew.Hazards"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
