@@ -26,7 +26,8 @@
         "Unity.RenderPipelines.Core.Runtime",
         "PowerCutCrew.Vfx",
         "PowerCutCrew.Characters",
-        "PowerCutCrew.Hazards"
+        "PowerCutCrew.Hazards",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

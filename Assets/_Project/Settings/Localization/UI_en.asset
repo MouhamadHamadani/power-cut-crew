@@ -935,16 +935,14 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13342703088185344
-    m_Localized: "Made with free tools and free assets.\r\n\r\nAssets that need attribution
-      (CC-BY):\r\n  none\r\n\r\nOther people's assets (CC0, thank you!):\r\n  Kenney
-      Impact Sounds 1.0  (CC0 1.0)\r\n  Poly Haven \"Asphalt 02\" by Rob Tuytel 
-      (CC0 1.0)\r\n  Poly Haven \"Concrete Floor Worn 001\" by Dimitrios Savva and
-      Rico Cilliers  (CC0 1.0)\r\n  Poly Haven \"Corrugated Iron\" by Jenelle van
-      Heerden and Dimitrios Savva  (CC0 1.0)\r\n  Poly Haven \"Kloppenheim 02 (Pure
-      Sky)\" HDRI by Greg Zaal and Jarod Guest  (CC0 1.0)\r\n  Fonts (SIL Open Font
-      License): Bowlby One, Lalezar, Noto Sans, Noto Sans Arabic\r\n\r\nThank you
-      Kenney, Quaternius, Poly Haven, ambientCG and the Blender Foundation for everything
-      you give away.\r\nEvery other model, sound and tune was made by our own scripts."
+    m_Localized: 'Made with free tools and free assets. This is everything other
+      people made, by its own name.
+
+      Thank you Kenney, Quaternius, Poly Haven,
+      ambientCG and the Blender Foundation for everything you give away.
+
+      Every
+      other model, sound and tune was made by our own scripts.'
     m_Metadata:
       m_Items: []
   references:

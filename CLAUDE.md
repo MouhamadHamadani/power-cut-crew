@@ -23,6 +23,7 @@ Start-Process $u -Wait -ArgumentList '-batchmode','-nographics','-quit','-projec
 # EditMode tests / PlayMode tests (PlayMode runs fine with -nographics too)
 Start-Process $u -Wait -ArgumentList '-batchmode','-nographics','-projectPath',$p,'-runTests','-testPlatform','EditMode','-testFilter','PowerCutCrew','-testResults','Logs\editmode.xml','-logFile','Logs\editmode.log'
 Start-Process $u -Wait -ArgumentList '-batchmode','-nographics','-projectPath',$p,'-runTests','-testPlatform','PlayMode','-testFilter','PowerCutCrew','-testResults','Logs\playmode.xml','-logFile','Logs\playmode.log'
+# with an Editor open on the project: unity recompile / unity command run_tests (async) / eval EditorApplication.delayCall for long setups
 # Windows development build -> Builds/Windows/PowerCutCrew.exe (builds Addressables content, copies steam_appid.txt)
 Start-Process $u -Wait -ArgumentList '-batchmode','-nographics','-quit','-projectPath',$p,'-executeMethod','PowerCutCrew.Editor.BuildTools.WindowsDevelopment','-logFile','Logs\build.log'
 # local multiplayer: host + 3 bot clients on one PC, bad network, 120 s (metrics in Builds\Windows\Logs\net-metrics-*.json)
@@ -43,17 +44,22 @@ assembly name. Every system references `PowerCutCrew.Core`; nothing references `
 | Generator | PowerCutCrew.Generator | `GeneratorModel` (pull cord, fuel burn, heat, overheat; plain C#), `PowerGrid`, `GeneratorNet`, panel, tank cap, pull cord |
 | Cables | PowerCutCrew.Cables | host-only physics rope generator→socket, `CableModel` (grab / plug / snap / pop-out / respawn timers), `PlugRules`, sockets, reels, core-loop world + bots + verify hooks |
 | Buildings | PowerCutCrew.Buildings | `BuildingModel` / `BuildingDirector` (plain C#: demand windows, subscription amps, spikes, happiness, Angry, payment), `BuildingNet` (NetworkVariables, marker, bubble; building i owns socket i) |
-| Fuel | PowerCutCrew.Fuel | `FuelContainer` (plain C#), jerrycans, fuel drum; spills and fire later |
+| Fuel | PowerCutCrew.Fuel | `FuelContainer` (plain C#), jerrycans, fuel drum (spills and fire: Hazards) |
 | Breakdowns | PowerCutCrew.Breakdowns | `BreakdownModel` / `BreakdownDirector` (plain C#): sputtering engine (wrench on the sweet spot), broken fan belt (spare belt from the crate), tripped breaker (hold the lever); `BreakdownNet`, wrench, crate, slot, lever, bot, verify. Only Shift, Editor and tests reference it |
 | Shift | PowerCutCrew.Shift | `ShiftModel` (Lobby, Countdown, Running, Summary; plain C#), `ShiftNet` (host-owned money, HUD, summary, "Another shift" resets the street), clipboard, bots, `ShiftVerify`, `ShiftShots` |
+| Hazards | PowerCutCrew.Hazards | `HazardModel` (puddles, sparks, spread, burn-out; plain C#), `HazardNet` (puddles as a NetworkList, fire light, stumbling), `Extinguisher` + refill hook, `HazardBot`, `HazardTuning`. Shift, Audio, Vfx, Editor and tests reference it |
+| Audio | PowerCutCrew.Audio | `AudioManager` (pooled voices, loops, mixer, ducking), `SoundCue` / `SoundLibrary`, `AudioDirector` (sounds from replicated state), F9 sound test. Nobody references it but Editor and tests |
+| Vfx | PowerCutCrew.Vfx | pooled particle prefabs (`VfxManager`, 60 per effect / 600 live), `VfxDirector` from replicated state |
+| Characters | PowerCutCrew.Characters | `CrewAvatar` (four crew bodies, procedural walk / carry / actions), `HandsRig` (first-person arms), `NeighborFigure` |
+| Street | PowerCutCrew.Street | `StreetMood` (mains / blackout / powered grading, window and lamp power, 8-light budget), `OverheadCables` (catenary wires), `StreetTuning` |
 | Economy | PowerCutCrew.Economy | `Wallet`, `UpgradeModel` (levels, prices, prerequisites; plain C#), `BotShopPolicy`, `UpgradeNet` (levels as one NetworkVariable, host-only purchases), `UpgradeTuning`. Generator, Cables and Fuel read the levels through `Core.IUpgradeLevels` / `UpgradeLevels.Current` and never reference Economy |
 | Net | PowerCutCrew.Net | sessions, Steam lobbies, players, grabbable items, `SnapshotStream`, bots, metrics |
 | UI | PowerCutCrew.UI | menus, HUD, Bootstrap |
 | Localization | PowerCutCrew.Localization | language switching, RTL helpers (`LocalizedRtlText`) |
-| Editor | PowerCutCrew.Editor | editor-only: `ProjectSetup`, `ContentSetup`, `NetFoundationSetup`, `CoreLoopSetup`, `BuildTools` |
+| Editor | PowerCutCrew.Editor | editor-only: `ProjectSetup`, `ContentSetup`, `NetFoundationSetup`, `CoreLoopSetup`, `BuildingsSetup` (+ `RunBeta`), `AudioSetup`, `ArtSetup`, `StreetSetup`, `VfxSetup`, `CharacterSetup`, `AssetLedger`, `BuildTools` |
 
-Other folders: `Config/` (tuning assets; `Config/Resources/` holds `NetTuning`, `PlayerTuning`, `GeneratorTuning`, `FuelTuning`, `CableTuning`, `BreakdownTuning`, `UpgradeTuning`, `CoreLoopCatalog`, `BreakdownCatalog`), `Scenes/` (Bootstrap →
-MainMenu → Street_Greybox), `Prefabs/Net/`, `Prefabs/CoreLoop/`, `Art/`, `Audio/`, `Settings/{Rendering,Input,Localization}`, `Tests/{EditMode,PlayMode}`.
+Other folders: `Config/` (tuning assets; `Config/Resources/` holds `NetTuning`, `PlayerTuning`, `GeneratorTuning`, `FuelTuning`, `CableTuning`, `BreakdownTuning`, `UpgradeTuning`, `HazardTuning`, `AudioTuning`, `StreetTuning`, `CharacterTuning`, `CoreLoopCatalog`, `BreakdownCatalog`, `HazardCatalog`, `SoundLibrary`, `VfxLibrary`), `Scenes/` (Bootstrap →
+MainMenu → Street_01; `Street_Greybox` stays, `-scene Street_Greybox`), `Prefabs/Net/`, `Prefabs/CoreLoop/`, `Art/`, `Audio/`, `Settings/{Rendering,Input,Localization}`, `Tests/{EditMode,PlayMode}`.
 
 **Rules:** game rules live in plain C# classes; MonoBehaviours and network behaviours stay thin; every tunable number
 lives in a `TuningConfig` ScriptableObject, never hard-coded.
@@ -81,7 +87,12 @@ transport (`Steam`), Steamworks.NET. Host-authoritative P2P over Steam lobbies. 
 - Connection approval is `ConnectionRules` (full, version mismatch). Steam is only initialised when Steam mode is used.
 - Launch args: `-host`, `-client <ip>`, `-steamhost`, `-steamclient <lobbyId>`, `-bot`, `-duration <s>`, `-netsim none|bad|awful`,
   `-seed <n>`, `-role <name>`, `-verify` (late-join assertion: core loop, shift state / time / money, every building's window, powered, happiness, Angry, bubble), `-autostart` (a bot starts the shift at the clipboard), `-yank` (the host bot fakes a pull on a plugged cable), `-cabletrace` (stretch after each plug-in), `-shifts <n>`, `-shiftseconds <s>`, `-upgrades off` (no shop), `-money <n>` (starting wallet of the first session), `-upgradelevels outlets=2,rating=1,cable0=2,cables=1,...` (levels bought; ids outlets rating tank fan cable0..cable3), `-botbuy off` (bots do not shop), `-newsession` (host quits to the menu and hosts again once something was bought), `-breakdowns off` (no breakdowns), `-breakdown sputter|belt|breaker -breakdownat <s>` (force one, again `s` s after each fix; the dice are off), `-holdforever`, `-holdplug`, `-snapbias`, `-botlog`, `-solo` (a local host with the solo preset; with `-host -bot` it is the scripted one-bot solo run), `-f8at <shift seconds>` (the bot presses F8 once, writes `Logs/moments-*.txt`),
-  `-shotdir <dir> -shot playpanel|prompt|coreloop|shift|breakdowns` (doc screenshots). F1 = debug overlay (dev builds).
+  `-shotdir <dir> -shot playpanel|prompt|menu|menusettings|credits|coreloop|shift|breakdowns|upgrades|playtest|street` (doc screenshots), `-scene <name>` (load another street, e.g. `Street_Greybox`),
+  `-event heatwave|football|sabotage` (force the shift's event, also on shift 1) and `-eventat <s>`, `-spill` (a puddle by the generator `-spillat <s>` into each shift and a spark on it), `-hazards off`,
+  `-perflog` (fps lines every 10 s in `Logs/perf-*.txt`) with `-uncap` (no 60 fps cap). F1 = debug overlay, F9 = sound test (dev builds).
+- **Beta 0.1 (Prompt 10):** a run is 5 shifts (`ShiftTuning.Run*`), one event per shift from shift 2 (`ShiftEventDirector`), spills / fire / extinguisher (`HazardTuning`), the version is `Core.BuildInfo.Version`.
+  Content is built by editor scripts from `tools/` (`tools/audio-synth`, `tools/blender`, `tools/vfx`): `AudioSetup`, `ArtSetup`, `StreetSetup`, `VfxSetup`, `CharacterSetup`, `BuildingsSetup.RunBeta`.
+  Every audio, model and texture file must be in `docs/ASSET_STATUS.md` (`LedgerTests`).
 - `steam_appid.txt` (480) is copied for development builds only; release builds must not ship it.
 
 ## Arabic / localization

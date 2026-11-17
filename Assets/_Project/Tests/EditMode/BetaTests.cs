@@ -305,21 +305,21 @@ namespace PowerCutCrew.Tests.EditMode
         // ---------- credits, version, strings, prefabs ----------
 
         [Test]
-        public void TheCreditsListEveryThirdPartyAssetOfTheLedger_InBothLanguages()
+        public void TheCreditsListEveryThirdPartyAssetOfTheLedger_AndThankTheFreeSources()
         {
+            string list = BuildingsSetup.CreditsList();
+            foreach (AssetLedger.Row row in AssetLedger.Load())
+            {
+                if (row.ThirdParty) { StringAssert.Contains(BuildingsSetup.CreditName(row.Name), list, row.Name); }
+            }
+            var panel = AssetDatabase.LoadAssetAtPath<GameObject>(BuildingsSetup.CreditsPath);
+            Assert.AreEqual(list, panel.transform.Find("Backdrop/Card/List").GetComponent<TMPro.TextMeshProUGUI>().text, "the credits page is out of date: run BuildingsSetup.RunBeta");
             foreach (string locale in new[] { "en", "ar" })
             {
                 string[] guids = AssetDatabase.FindAssets($"UI_{locale} t:StringTable");
                 var table = AssetDatabase.LoadAssetAtPath<StringTable>(AssetDatabase.GUIDToAssetPath(guids[0]));
                 string body = table.GetEntry("credits.body").Value;
-                foreach (AssetLedger.Row row in AssetLedger.Load())
-                {
-                    if (row.ThirdParty) { StringAssert.Contains(BuildingsSetup.CreditName(row.Name), body, $"{locale}: {row.Name}"); }
-                }
-                StringAssert.Contains("Kenney", body);
-                StringAssert.Contains("Quaternius", body);
-                StringAssert.Contains("Blender", body);
-                Assert.AreEqual(BuildingsSetup.CreditsText(locale == "ar"), body, $"{locale}: the credits are out of date, run BuildingsSetup.RunBeta");
+                foreach (string thanks in new[] { "Kenney", "Quaternius", "Poly Haven", "ambientCG", "Blender" }) { StringAssert.Contains(thanks, body, locale); }
             }
             Assert.AreEqual("Kenney Impact Sounds 1.0", BuildingsSetup.CreditName("Kenney Impact Sounds 1.0 (52 of its clips: hits)"));
             Assert.AreEqual("Poly Haven \"Kloppenheim 02 (Pure Sky)\" HDRI", BuildingsSetup.CreditName("Poly Haven \"Kloppenheim 02 (Pure Sky)\" HDRI (1k)"));

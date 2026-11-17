@@ -67,6 +67,7 @@ namespace PowerCutCrew.Hazards
         private Light _fireLight;
         private float _nextSync, _nextCans, _cutClock, _spillAt = -1f, _sparkAt = -1f;
         private bool _wasCut, _inFire;
+        private float _pourMissed;
 
         /// <summary>The hook by the crate where the extinguisher is refilled (on the generator).</summary>
         public Transform RefillPoint
@@ -163,8 +164,12 @@ namespace PowerCutCrew.Hazards
             GeneratorNet gen = GeneratorNet.Instance;
             // what misses the tank lands between the player and the generator
             Vector3 at = gen != null ? Vector3.Lerp(gen.transform.position, player, 0.55f) : player;
-            HostSpill(at, liters);
             NetMetrics.Accumulate("spilledPouring", liters);
+            // a pour misses a little every tick: it lands as one puddle once a litre has come together
+            _pourMissed += liters;
+            if (_pourMissed < 1f) { return; }
+            HostSpill(at, _pourMissed);
+            _pourMissed = 0f;
         }
 
         private void OnCableSound(CableSound sound, Vector3 at)

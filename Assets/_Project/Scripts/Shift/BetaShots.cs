@@ -113,6 +113,85 @@ namespace PowerCutCrew.Shift
                 yield return new WaitForSeconds(0.15f);
                 yield return One("street_flicker");
             }
+            yield return new WaitForSeconds(2.5f);   // the sputter calms down for the next shots
+            if (breakdowns != null) { breakdowns.HostDevFix(BreakdownType.Sputter); }
+
+            // an event: the banner, in both languages
+            shift.HostDevEvent(ShiftEventKind.Heatwave);
+            yield return new WaitForSeconds(0.8f);
+            Place(g + new Vector3(0f, 1.7f, 14.5f), g + new Vector3(0f, 2.6f, 0f), 68f);
+            yield return Both("hud_event_banner");
+
+            // a fire next to the generator: the warning on the HUD and the flames
+            Hazards.HazardNet hazards = Hazards.HazardNet.Instance;
+            if (hazards != null)
+            {
+                // out on the square, far from the extinguisher's hook, so the photo is taken before somebody puts it out
+                Vector3 at = g + new Vector3(2.5f, 0f, 9.5f);
+                hazards.HostSpill(at, 10f);
+                hazards.HostSpill(at + new Vector3(1.4f, 0f, 0.6f), 8f);
+                yield return new WaitForSeconds(0.5f);
+                hazards.HostSpark(at);
+                yield return new WaitForSeconds(0.7f);
+                Place(at + new Vector3(1.2f, 1.8f, 5.6f), at + new Vector3(0.4f, 0.5f, 0f), 60f);
+                yield return Both("hud_fire_warning");
+                yield return One("street_fire");
+            }
+
+            // a crewmate from behind (the bot client of this run)
+            NetPlayer mate = null;
+            foreach (NetPlayer p in NetPlayer.ByClient.Values) { if (p != null && p != NetPlayer.Local) { mate = p; } }
+            if (mate != null)
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    Vector3 back = -mate.transform.forward;
+                    Place(mate.transform.position + back * 3.2f + Vector3.up * 2.1f, mate.transform.position + Vector3.up * 1.2f, 55f);
+                    yield return One($"crew_from_behind_{i}");
+                    yield return new WaitForSeconds(1.2f);
+                }
+            }
+
+            // the player's own hands holding a jerrycan: the player's camera, not the photo camera
+            NetworkPhysicsItem can = null;
+            foreach (NetworkPhysicsItem item in NetworkPhysicsItem.All) { if (item != null && item.Kind == "can" && !item.IsHeld) { can = item; break; } }
+            if (can != null && can.HostGrab(NetPlayer.Local.PlayerId))
+            {
+                NetPlayer.Local.Controller.Teleport(g + new Vector3(-3f, 0f, 4f), 140f);
+                _cam.enabled = false;
+                MarkerOverlay.CameraOverride = null;
+                yield return new WaitForSeconds(1.5f);
+                yield return One("hands_can");
+                _cam.enabled = true;
+                MarkerOverlay.CameraOverride = _cam;
+            }
+
+            // the rest of the run, fast: every shift ends at once, then the end-of-run screen
+            for (int guard = 0; guard < 12 && !shift.RunOver; guard++)
+            {
+                if (shift.State == ShiftState.Running || shift.State == ShiftState.Countdown)
+                {
+                    while (shift.State != ShiftState.Running) { yield return null; }
+                    shift.HostDevEndNow();
+                    while (shift.State != ShiftState.Summary) { yield return null; }
+                    yield return new WaitForSeconds(0.5f);
+                }
+                if (shift.RunOver) { break; }
+                if (guard == 0)
+                {
+                    Place(g + new Vector3(-16f, 15f, 18f), g + new Vector3(2f, 1f, -2f), 60f);
+                    yield return Both("hud_shift_summary");
+                }
+                shift.HostAnotherShift();
+                yield return new WaitForSeconds(0.3f);
+                shift.HostStart();
+                yield return new WaitForSeconds(0.2f);
+            }
+            yield return new WaitForSeconds(1f);
+            yield return Both("hud_run_summary_button");
+            shift.HostShowRun();
+            yield return new WaitForSeconds(0.8f);
+            yield return Both("hud_run_end");
             Debug.Log("[Shots] street screenshots done");
             Application.Quit();
         }

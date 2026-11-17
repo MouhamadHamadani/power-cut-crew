@@ -150,7 +150,7 @@ namespace PowerCutCrew.Shift
             if (_eventChip != null && _eventChip.activeSelf != chip) { _eventChip.SetActive(chip); }
 
             Hazards.HazardNet hazards = Hazards.HazardNet.Instance;
-            bool fire = running && hazards != null && hazards.IsSpawned && hazards.BurningCount > 0 && Time.unscaledTime % 0.8f < 0.62f;   // it blinks
+            bool fire = running && hazards != null && hazards.IsSpawned && hazards.BurningCount > 0;
             if (_fireWarning != null && _fireWarning.activeSelf != fire) { _fireWarning.SetActive(fire); }
 
             if (_runLabel != null)

@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/MainMenu.unity
     guid: c340f8811ec39f547857cad1504a54e5
   - enabled: 1
+    path: Assets/_Project/Scenes/Street_01.unity
+    guid: 3aff60ec37837884e82cc6a7e356712d
+  - enabled: 1
     path: Assets/_Project/Scenes/Street_Greybox.unity
     guid: ba6a0a8a483babf46bd43582cd7df935
   m_configObjects:

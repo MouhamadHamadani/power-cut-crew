@@ -2,6 +2,9 @@
 
 How to send a build to 3-5 friends, what to ask, where the logs are, and how to merge them. Gate 1 of the roadmap: friends ask for another round and 10+ funny moments are captured.
 
+**Beta 0.1 (Prompt 10):** the full test matrix, the bug report template, the severity guide and the one-page "first 10 minutes" script for testers are in
+[`docs/BETA_TEST_PLAN.md`](BETA_TEST_PLAN.md). Give testers section 0 of it with the zip; use the rest yourself. The version on the main menu must read "Version Beta 0.1" on every PC.
+
 ## 1. Make and send the build
 
 ```powershell
@@ -39,7 +42,8 @@ All files are next to the exe, in `Logs/` (dev build: `Logs/Player.log` is Unity
 | `moments-<session>.txt` | every player, on F8 | one line per press: `2026-10-25 21:14:03 \| shift 2 03:12 \| Name \| last 5: breakdown started: belt; cable melted: outlet 1`. The host's file also gets a line for every marker a client pressed (`Name (sent to host)`), so the host's file is the whole timeline |
 | `session-<id>.json` | the host, at the end of every shift and after every purchase | per shift: uptime, money, Angry buildings, breakdowns started and fixed, cables melted, overheats, the players, and what was bought in the shop afterwards |
 | `net-metrics-*.json` | every player, on quit | bandwidth, RTT, error counts |
-| `Player.log` | Unity | everything the game printed; search for `[Moment]`, `[Shift]`, `[Net]` |
+| `Player.log` | Unity | everything the game printed (the first line names the version); search for `[Moment]`, `[Shift]`, `[Run]`, `[Event]`, `[Hazard]`, `[Net]` |
+| `perf-<role>-<time>.txt` | every player started with `-perflog` | average fps, 1 % low and the worst frame every 10 s, and a total for the time in the street. Add `-uncap` to measure without the 60 fps cap |
 
 No personal data is written beyond the Steam display name the player already has. Nothing is uploaded: friends send the folder by hand.
 
@@ -50,7 +54,8 @@ No personal data is written beyond the Steam display name the player already has
 3. Sort all lines of all `moments-*.txt` files by the first column (local time; PC clocks can differ by a few seconds, the shift clock in the second column is the same for everybody):
    `Get-Content */Logs/moments-*.txt | Sort-Object | Out-File merged-moments.txt`
 4. For each marker, open the recording (OBS / Xbox Game Bar, `Win+Alt+R`) at that time. The "last 5" column says what the game thinks just happened.
-5. `session-<id>.json` of the host gives the numbers per shift: use them for the balance table in `docs/DESIGN.md`.
+5. `session-<id>.json` of the host gives the numbers per shift (with the version): use them for the balance table in `docs/DESIGN.md`.
+6. Performance: put the `perf-*.txt` lines of each PC side by side by their time column; the test plan (section 16) wants the start, the middle and the end of a shift.
 
 Recording: use OBS or Windows Game Bar. The game has no recording code.
 

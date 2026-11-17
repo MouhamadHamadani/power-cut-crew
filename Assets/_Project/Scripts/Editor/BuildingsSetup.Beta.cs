@@ -194,7 +194,7 @@ namespace PowerCutCrew.Editor
                 Place((RectTransform)runButton.transform, 0f, 0f, 290f, 90f);
 
                 // the event banner and its small chip
-                RectTransform banner = TopPanel("EventBanner", canvas, new Color(0.05f, 0.07f, 0.16f, 0.92f), -96f, new Vector2(1250f, 160f));
+                RectTransform banner = TopPanel("EventBanner", canvas, new Color(0.05f, 0.07f, 0.16f, 1f), -96f, new Vector2(1250f, 160f));
                 Image stripe = Panel("Stripe", banner, Lamp);
                 stripe.rectTransform.anchorMin = new Vector2(0f, 0f);
                 stripe.rectTransform.anchorMax = new Vector2(1f, 0f);
@@ -210,7 +210,7 @@ namespace PowerCutCrew.Editor
                 RTLTextMeshPro chipText = Txt("Text", chip, "shift.event.heatwave.title", 32f, Lamp, 0f, 0f, 600f, 50f);
 
                 // the fire warning: a red bar with a flame that blinks while something burns
-                RectTransform warning = TopPanel("FireWarning", canvas, SparkRed, -150f, new Vector2(900f, 78f));
+                RectTransform warning = TopPanel("FireWarning", canvas, SparkRed, -272f, new Vector2(900f, 78f));
                 Image flame = Panel("Icon", warning, Night);
                 flame.sprite = fireIcon;
                 flame.preserveAspect = true;
@@ -297,6 +297,13 @@ namespace PowerCutCrew.Editor
                 for (int i = 0; i < all.Count; i++) { mirrored.GetArrayElementAtIndex(i).objectReferenceValue = all[i]; }
                 hso.ApplyModifiedPropertiesWithoutUndo();
 
+                // the banner, the chip and the fire warning draw above the building markers (a canvas of their own, sorted over the marker overlay)
+                foreach (RectTransform top in new[] { banner, chip, warning })
+                {
+                    var c = top.gameObject.AddComponent<Canvas>();
+                    c.overrideSorting = true;
+                    c.sortingOrder = 40;
+                }
                 foreach (GameObject go in new[] { banner.gameObject, chip.gameObject, warning.gameObject, runCard.gameObject }) { go.SetActive(false); }
                 PrefabUtility.SaveAsPrefabAsset(root, HudPath);
             }
@@ -348,32 +355,32 @@ namespace PowerCutCrew.Editor
             return ledgerName.Trim();
         }
 
-        /// <summary>The credits text, from docs/ASSET_STATUS.md: the CC-BY assets that need attribution, every other third-party asset, the fonts, and thanks to the free sources.</summary>
+        /// <summary>The localized part of the credits: what they are, and thanks to the free sources.</summary>
         public static string CreditsText(bool arabic)
+        {
+            return arabic
+                ? "صُنعت هذه اللعبة بأدوات مجانية وموارد مجانية. هذه قائمة كل ما صنعه غيرنا، بأسمائه الأصلية.\nشكراً لـ Kenney وQuaternius وPoly Haven وambientCG ومؤسسة Blender على كل ما يقدّمونه مجاناً.\nالنماذج والأصوات والموسيقى الأخرى من صنع سكربتاتنا."
+                : "Made with free tools and free assets. This is everything other people made, by its own name.\nThank you Kenney, Quaternius, Poly Haven, ambientCG and the Blender Foundation for everything you give away.\nEvery other model, sound and tune was made by our own scripts.";
+        }
+
+        /// <summary>The list of the credits, from docs/ASSET_STATUS.md: the CC-BY assets that need attribution, every other third-party asset, the fonts. Proper names, so the same in both languages (and always left to right).</summary>
+        public static string CreditsList()
         {
             List<AssetLedger.Row> rows = AssetLedger.Load();
             var sb = new StringBuilder();
-            sb.AppendLine(arabic ? "صُنعت هذه اللعبة بأدوات مجانية وموارد مجانية." : "Made with free tools and free assets.");
-            sb.AppendLine();
-            sb.AppendLine(arabic ? "موارد تتطلب نسب العمل (CC-BY):" : "Assets that need attribution (CC-BY):");
+            sb.AppendLine("Assets that need attribution (CC-BY):");
             int ccby = 0;
             foreach (AssetLedger.Row r in rows)
             {
-                if (r.ThirdParty && r.License.StartsWith("CC-BY")) { sb.AppendLine("  " + CreditName(r.Name) + "  (" + r.License + ")"); ccby++; }
+                if (r.ThirdParty && r.License.StartsWith("CC-BY")) { sb.AppendLine("    " + CreditName(r.Name) + "  (" + r.License + ")"); ccby++; }
             }
-            if (ccby == 0) { sb.AppendLine(arabic ? "  لا شيء" : "  none"); }
-            sb.AppendLine();
-            sb.AppendLine(arabic ? "موارد من مصادر أخرى (CC0، شكراً!):" : "Other people's assets (CC0, thank you!):");
+            if (ccby == 0) { sb.AppendLine("    none"); }
+            sb.AppendLine("Other people's assets (CC0, thank you!):");
             foreach (AssetLedger.Row r in rows)
             {
-                if (r.ThirdParty && !r.License.StartsWith("CC-BY")) { sb.AppendLine("  " + CreditName(r.Name) + "  (" + r.License + ")"); }
+                if (r.ThirdParty && !r.License.StartsWith("CC-BY")) { sb.AppendLine("    " + CreditName(r.Name) + "  (" + r.License + ")"); }
             }
-            sb.AppendLine(arabic ? "  الخطوط (SIL Open Font License): Bowlby One, Lalezar, Noto Sans, Noto Sans Arabic" : "  Fonts (SIL Open Font License): Bowlby One, Lalezar, Noto Sans, Noto Sans Arabic");
-            sb.AppendLine();
-            sb.AppendLine(arabic
-                ? "شكراً لـ Kenney وQuaternius وPoly Haven وambientCG ومؤسسة Blender على كل ما يقدّمونه مجاناً."
-                : "Thank you Kenney, Quaternius, Poly Haven, ambientCG and the Blender Foundation for everything you give away.");
-            sb.Append(arabic ? "النماذج والأصوات والموسيقى الأخرى من صنع سكربتاتنا." : "Every other model, sound and tune was made by our own scripts.");
+            sb.Append("Fonts (SIL Open Font License): Bowlby One, Lalezar, Noto Sans, Noto Sans Arabic");
             return sb.ToString();
         }
 
@@ -395,12 +402,26 @@ namespace PowerCutCrew.Editor
             Image card = Panel("Card", dim.transform, new Color32(0x14, 0x1C, 0x3E, 0xFF));
             Place(card.rectTransform, 0f, 0f, 1500f, 960f);
             Txt("Title", card.rectTransform, "credits.title", 64f, Lamp, 0f, 410f, 1300f, 90f);
-            RTLTextMeshPro body = Txt("Body", card.rectTransform, "credits.body", 30f, Cream, 0f, -10f, 1380f, 700f);
+            RTLTextMeshPro body = Txt("Body", card.rectTransform, "credits.body", 30f, Cream, 0f, 260f, 1380f, 170f);
             body.textWrappingMode = TextWrappingModes.Normal;
-            body.alignment = TextAlignmentOptions.TopLeft;
             body.enableAutoSizing = true;
             body.fontSizeMin = 18f;
             body.fontSizeMax = 30f;
+            // the list: proper names, left to right in both languages (a plain text, not localized)
+            var listGo = new GameObject("List", typeof(RectTransform));
+            listGo.transform.SetParent(card.rectTransform, false);
+            var list = listGo.AddComponent<TextMeshProUGUI>();
+            list.font = ContentSetup.BodyFontEn;
+            list.text = CreditsList();
+            list.fontSize = 28f;
+            list.enableAutoSizing = true;
+            list.fontSizeMin = 16f;
+            list.fontSizeMax = 28f;
+            list.color = Cream;
+            list.alignment = TextAlignmentOptions.TopLeft;
+            list.textWrappingMode = TextWrappingModes.Normal;
+            list.raycastTarget = false;
+            Place(list.rectTransform, 0f, -120f, 1380f, 520f);
             Button back = ContentSetup.MakeButton("BackButton", card.rectTransform, "set.back", new Vector2(400f, 80f));
             Place((RectTransform)back.transform, 0f, -415f, 400f, 80f);
             Set(panel, "_back", back);
@@ -484,13 +505,13 @@ namespace PowerCutCrew.Editor
             Add(ui, "run.fixed", "Breakdowns fixed: {0}", "أعطال أُصلحت: {0}");
             Add(ui, "run.melted", "Cables melted: {0}", "كابلات ذابت: {0}");
             Add(ui, "run.fires", "Fires put out: {0}", "حرائق أُطفئت: {0}");
-            Add(ui, "run.best_shift", "Best shift: {0} ({1}%)", "أفضل وردية: {0} ({1}%)");
-            Add(ui, "run.worst_shift", "Worst shift: {0} ({1}%)", "أسوأ وردية: {0} ({1}%)");
-            Add(ui, "run.best_moment", "Best moment: shift {0} at {1} (F8)", "أفضل لحظة: الوردية {0} عند {1} (F8)");
-            Add(ui, "run.worst_moment", "Worst moment: shift {0} at {1} (F8)", "أسوأ لحظة: الوردية {0} عند {1} (F8)");
+            Add(ui, "run.best_shift", "Best shift: {0} ({1}%)", "أفضل وردية: {0}، بنسبة {1}%");
+            Add(ui, "run.worst_shift", "Worst shift: {0} ({1}%)", "أسوأ وردية: {0}، بنسبة {1}%");
+            Add(ui, "run.best_moment", "Best moment: shift {0} at {1} (F8)", "أفضل لحظة: الوردية {0} عند {1}");
+            Add(ui, "run.worst_moment", "Worst moment: shift {0} at {1} (F8)", "أسوأ لحظة: الوردية {0} عند {1}");
             Add(ui, "run.again", "Play again", "العب مجدداً");
             Add(ui, "menu.credits", "Credits", "الشكر والمصادر");
-            Add(ui, "menu.version", "Version {0}", "الإصدار {0}");
+            Add(ui, "menu.version", "Version {0}", "{0}");   // a version stays Latin (mixed with Arabic it reads backwards)
             Add(ui, "credits.title", "Credits", "الشكر والمصادر");
             Add(ui, "credits.body", CreditsText(false), CreditsText(true));
             AssetDatabase.SaveAssets();

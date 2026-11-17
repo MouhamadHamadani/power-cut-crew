@@ -314,6 +314,12 @@ namespace PowerCutCrew.Shift
         /// <summary>Host, doc screenshots: the shift ends at the next step (the summary, the shop).</summary>
         public void HostDevEndNow() => _forceEnd = true;
 
+        /// <summary>Host, doc screenshots: start this event right now.</summary>
+        public void HostDevEvent(ShiftEventKind kind)
+        {
+            if (IsServer && _events != null && _model.State == ShiftState.Running) { _events.Begin(kind, _model.TimeLeft + 1f, 0f); }
+        }
+
         // ---------- host: the run and the shift's event ----------
 
         private void Uptime(out float wanted, out float powered)
