@@ -75,7 +75,7 @@ namespace PowerCutCrew.Characters
     public class CrewAvatar : MonoBehaviour
     {
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
-        private static readonly string[] PartNames = { "Hips", "Torso", "Head", "ArmL", "ArmR", "ForearmL", "ForearmR", "LegL", "LegR", "ShinL", "ShinR" };
+        public static readonly string[] PartNames = { "Hips", "Torso", "Head", "ArmL", "ArmR", "ForearmL", "ForearmR", "LegL", "LegR", "ShinL", "ShinR" };
 
         [SerializeField] private GameObject[] _variants = new GameObject[0];
         [Tooltip("The grey-box capsule: hidden while a crew body is shown.")]
@@ -241,6 +241,16 @@ namespace PowerCutCrew.Characters
             // idle breathing on top of everything
             pose.Lean += Mathf.Sin(Time.time * 1.7f + _player.Slot) * 1.2f;
 
+            ApplyPose(_parts, _rest, _hipsRest, pose);
+        }
+
+        /// <summary>Turns the parts (in <see cref="PartNames"/> order) to a pose from their rest rotations; the hips bob from their rest position.</summary>
+        public static void ApplyPose(Transform[] parts, Quaternion[] rest, Vector3 hipsRest, CrewPoseAngles pose)
+        {
+            void Set(int part, float degrees, float roll)
+            {
+                if (parts[part] != null) { parts[part].localRotation = rest[part] * Quaternion.Euler(degrees, 0f, roll); }
+            }
             Set(3, pose.ArmL, -4f);
             Set(4, pose.ArmR, 4f);
             Set(5, pose.ForearmL, 0f);
@@ -249,13 +259,8 @@ namespace PowerCutCrew.Characters
             Set(8, pose.LegR, 0f);
             Set(9, pose.ShinL, 0f);
             Set(10, pose.ShinR, 0f);
-            if (_parts[1] != null) { _parts[1].localRotation = _rest[1] * Quaternion.Euler(pose.Lean, 0f, 0f); }
-            if (_parts[0] != null) { _parts[0].localPosition = _hipsRest + Vector3.up * pose.Bob; }
-        }
-
-        private void Set(int part, float degrees, float roll)
-        {
-            if (_parts[part] != null) { _parts[part].localRotation = _rest[part] * Quaternion.Euler(degrees, 0f, roll); }
+            if (parts[1] != null) { parts[1].localRotation = rest[1] * Quaternion.Euler(pose.Lean, 0f, 0f); }
+            if (parts[0] != null) { parts[0].localPosition = hipsRest + Vector3.up * pose.Bob; }
         }
     }
 }

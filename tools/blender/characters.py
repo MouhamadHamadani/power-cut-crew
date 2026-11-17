@@ -9,7 +9,7 @@ from common import Model
 
 def hands():
     """The first-person forearms: each is its own part, pivot at the elbow, pointing along +z, 0.46 m to the fingertips."""
-    m = Model("hands")
+    m = Model("hands", flat=True)
     for name, sx in (("ArmL", -1), ("ArmR", 1)):
         arm = m.part(name)
         arm.box((0.105, 0.105, 0.3), (0, 0, 0.15), "Tint", bevel=0.015)
@@ -33,7 +33,7 @@ CREW = [
 
 def _crew(index):
     width, tall, hat, trousers, extra = CREW[index]
-    m = Model(f"crew_{index}")
+    m = Model(f"crew_{index}", flat=True)
     s = tall
     hips_y, shoulder_y, neck_y = 0.95 * s, 1.5 * s, 1.56 * s
     m.empty("Root", (0, 0, 0))
@@ -107,23 +107,62 @@ def crew_3():
     return _crew(3)
 
 
-def neighbor():
-    """A neighbor from the waist up, for balconies and windows: the body turns at the waist, the arms at the shoulders."""
-    m = Model("neighbor")
-    body = m.part("Body", pivot=(0, 0, 0))
-    body.box((0.44, 0.56, 0.26), (0, 0.3, 0), "Tint", bevel=0.03)
-    body.box((0.2, 0.08, 0.18), (0, 0.6, 0), "Skin")
-    body.box((0.26, 0.28, 0.26), (0, 0.76, 0), "Skin", bevel=0.03)
-    body.box((0.28, 0.1, 0.28), (0, 0.9, -0.01), "hair_grey", bevel=0.02)
-    body.box((0.05, 0.05, 0.02), (-0.06, 0.79, 0.132), "night")
-    body.box((0.05, 0.05, 0.02), (0.06, 0.79, 0.132), "night")
-    for name, sx in (("ArmL", -1), ("ArmR", 1)):
-        x = sx * 0.28
-        arm = m.part(name, pivot=(x, 0.52, 0), parent="Body")
-        arm.box((0.11, 0.32, 0.11), (x, 0.38, 0), "Tint", bevel=0.02)
-        arm.box((0.095, 0.26, 0.095), (x, 0.12, 0), "Skin", bevel=0.015)
-        arm.box((0.11, 0.11, 0.11), (x, -0.04, 0), "Skin", bevel=0.02)
+def _neighbor(name, scarf):
+    """A neighbor from head to toe (Prompt 11, bug 5): the crew's joints (Hips > Torso > Head / ArmX > ForearmX, Hips > LegX > ShinX), older and in house
+    clothes: an apron over the shirt, no cap; grey hair, or a headscarf. The shirt is "Tint" (NeighborFigure colours it by building)."""
+    m = Model(name, flat=True)
+    width, s = 0.44, 0.96
+    hips_y, shoulder_y, neck_y = 0.95 * s, 1.5 * s, 1.56 * s
+    trousers = "wood_dark" if scarf else "olive_dark"
+    hips = m.part("Hips", pivot=(0, hips_y, 0))
+    hips.box((width * 0.82, 0.2, 0.22), (0, hips_y, 0), trousers)
+    torso = m.part("Torso", pivot=(0, hips_y + 0.07, 0), parent="Hips")
+    torso.box((width, 0.52 * s, 0.25), (0, hips_y + 0.07 + 0.26 * s, 0), "Tint", bevel=0.03)
+    torso.box((width * 0.5, 0.08, 0.2), (0, neck_y - 0.01, 0), "Skin")
+    # the apron: a bib on the chest and a skirt that hangs over the hips
+    torso.box((width * 0.62, 0.36 * s, 0.02), (0, hips_y + 0.3 * s, 0.135), "cream")
+    torso.box((width * 0.8, 0.34, 0.02), (0, hips_y - 0.06, 0.13), "cream")
+    torso.box((width + 0.02, 0.04, 0.27), (0, hips_y + 0.12, 0), "cream")
+    head = m.part("Head", pivot=(0, neck_y, 0), parent="Torso")
+    hy = neck_y + 0.15
+    head.box((0.25, 0.27, 0.25), (0, hy, 0), "Skin", bevel=0.03)
+    head.box((0.05, 0.05, 0.02), (-0.06, hy + 0.03, 0.127), "night")
+    head.box((0.05, 0.05, 0.02), (0.06, hy + 0.03, 0.127), "night")
+    head.box((0.05, 0.07, 0.05), (0, hy - 0.02, 0.14), "Skin")
+    if scarf:
+        head.box((0.29, 0.12, 0.29), (0, hy + 0.12, -0.005), "awning_blue", bevel=0.02)
+        head.box((0.29, 0.3, 0.07), (0, hy - 0.01, -0.12), "awning_blue")
+        for sx in (-1, 1):
+            head.box((0.03, 0.3, 0.27), (sx * 0.14, hy - 0.01, -0.005), "awning_blue")
+        head.box((0.22, 0.06, 0.2), (0, hy - 0.16, 0.0), "awning_blue")
+    else:
+        head.box((0.27, 0.07, 0.27), (0, hy + 0.135, -0.01), "hair_grey", bevel=0.02)
+        head.box((0.27, 0.13, 0.05), (0, hy + 0.04, -0.125), "hair_grey")
+        head.box((0.16, 0.035, 0.03), (0, hy - 0.065, 0.13), "hair_grey")
+    for side, sx in (("L", -1), ("R", 1)):
+        x = sx * (width / 2 + 0.06)
+        arm = m.part("Arm" + side, pivot=(x, shoulder_y - 0.04, 0), parent="Torso")
+        arm.box((0.11, 0.3 * s, 0.11), (x, shoulder_y - 0.04 - 0.13 * s, 0), "Tint", bevel=0.02)
+        elbow = shoulder_y - 0.04 - 0.28 * s
+        fore = m.part("Forearm" + side, pivot=(x, elbow, 0), parent="Arm" + side)
+        fore.box((0.095, 0.27 * s, 0.095), (x, elbow - 0.13 * s, 0), "Skin", bevel=0.015)
+        fore.box((0.105, 0.11, 0.115), (x, elbow - 0.3 * s, 0.005), "Skin", bevel=0.02)
+        lx = sx * width * 0.24
+        leg = m.part("Leg" + side, pivot=(lx, hips_y - 0.05, 0), parent="Hips")
+        leg.box((0.15, 0.44 * s, 0.17), (lx, hips_y - 0.05 - 0.21 * s, 0), trousers, bevel=0.02)
+        knee = hips_y - 0.05 - 0.43 * s
+        shin = m.part("Shin" + side, pivot=(lx, knee, 0), parent="Leg" + side)
+        shin.box((0.135, knee - 0.08, 0.15), (lx, 0.08 + (knee - 0.08) / 2, 0), trousers, bevel=0.02)
+        shin.box((0.15, 0.1, 0.27), (lx, 0.05, 0.045), "shoe", bevel=0.02)
     return m
 
 
-MODELS = {"Characters": [hands, crew_0, crew_1, crew_2, crew_3, neighbor]}
+def neighbor():
+    return _neighbor("neighbor", scarf=False)
+
+
+def neighbor_scarf():
+    return _neighbor("neighbor_scarf", scarf=True)
+
+
+MODELS = {"Characters": [hands, crew_0, crew_1, crew_2, crew_3, neighbor, neighbor_scarf]}

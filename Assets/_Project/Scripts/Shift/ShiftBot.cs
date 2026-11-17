@@ -20,6 +20,8 @@ namespace PowerCutCrew.Shift
         private float _wait;
         private int _summariesSeen;
         private float _bestDist = float.MaxValue, _stuckFor, _sidestep;
+        private int _sidesteps;
+        private float _side = float.NaN, _blindFor;
         private ShiftState _lastState = (ShiftState)255;
         private float _summaryAt;
         private float _nextLog;
@@ -139,7 +141,13 @@ namespace PowerCutCrew.Shift
             if (_wait < _lobbyWait) { return false; }   // let the others arrive and the generator get going
             ShiftClipboard clipboard = Object.FindFirstObjectByType<ShiftClipboard>();
             if (clipboard == null) { return false; }
-            Vector3 stand = clipboard.transform.position + (me.transform.position - clipboard.transform.position).normalized * 1.3f;
+            // 1.3 m from the clipboard on the bot's side; when the generator hides it from there, the next side round (90 degrees on)
+            if (float.IsNaN(_side))
+            {
+                Vector3 away = me.transform.position - clipboard.transform.position;
+                _side = Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg;
+            }
+            Vector3 stand = clipboard.transform.position + Quaternion.Euler(0f, _side, 0f) * Vector3.forward * 1.3f;
             stand.y = 0f;
             if (Time.realtimeSinceStartup > _nextLog)
             {
@@ -150,11 +158,32 @@ namespace PowerCutCrew.Shift
             // ponytail: no path finding; walking into something just sidesteps for a second (enough for the generator, crates and posts)
             float dist = Vector3.Distance(me.transform.position, stand);
             if (there || dist < _bestDist - 0.1f) { _bestDist = dist; _stuckFor = 0f; }
-            else if ((_stuckFor += dt) > 2f) { _sidestep = 1f; _stuckFor = 0f; _bestDist = dist; }
+            else if ((_stuckFor += dt) > 2f)
+            {
+                _sidestep = 1f;
+                _stuckFor = 0f;
+                _bestDist = dist;
+                // wedged for good (on a crate, between the generator and a post): a bot owns its movement and may put itself at the stand point
+                if (++_sidesteps >= 3)
+                {
+                    _sidesteps = 0;
+                    _sidestep = 0f;
+                    Vector3 to = clipboard.transform.position - stand;
+                    me.Teleport(stand, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
+                    Debug.Log($"[ShiftBot] wedged at {me.transform.position:F1}: put itself at the clipboard");
+                }
+            }
             if (_sidestep > 0f && !there) { _sidestep -= dt; f.Move = new Vector2(1f, 0.2f); return true; }
             if (there && BotBrain.AimAt(me, clipboard.transform.position, ref f, dt) < 6f)
             {
-                if (InteractionFocus.Current is ShiftClipboard) { f.Interact = true; }
+                if (InteractionFocus.Current is ShiftClipboard) { f.Interact = true; _blindFor = 0f; }
+                else if ((_blindFor += dt) > 2f)
+                {
+                    _blindFor = 0f;
+                    _side += 90f;
+                    _bestDist = float.MaxValue;
+                    Debug.Log("[ShiftBot] cannot see the clipboard from here: tries the next side");
+                }
             }
             return true;
         }

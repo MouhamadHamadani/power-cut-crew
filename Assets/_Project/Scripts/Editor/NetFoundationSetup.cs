@@ -192,6 +192,7 @@ namespace PowerCutCrew.Editor
             labelGo.transform.SetParent(root.transform, false);
             labelGo.transform.localPosition = new Vector3(0f, 2.3f, 0f);
             var label = labelGo.AddComponent<RTLTextMeshPro3D>();
+            label.Farsi = PowerCutCrew.Localization.LocalizedRtlText.Farsi;
             label.font = ContentSetup.BodyFontEn;
             label.fontSize = 3f;
             label.alignment = TextAlignmentOptions.Center;

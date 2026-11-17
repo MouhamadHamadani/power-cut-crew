@@ -64,7 +64,8 @@ namespace PowerCutCrew.Hazards
         private readonly Dictionary<ushort, bool> _burning = new Dictionary<ushort, bool>();
         private readonly Stack<Transform> _spare = new Stack<Transform>();
         private readonly List<ushort> _gone = new List<ushort>();
-        private Light _fireLight;
+        private readonly Light[] _fireLights = new Light[2];
+        private readonly List<PuddleState> _fireOrder = new List<PuddleState>();
         private float _nextSync, _nextCans, _cutClock, _spillAt = -1f, _sparkAt = -1f;
         private bool _wasCut, _inFire;
         private float _pourMissed;
@@ -373,28 +374,34 @@ namespace PowerCutCrew.Hazards
         {
             if (!IsSpawned || Instance != this) { return; }
             HazardTuning t = HazardTuning.Instance;
-            // one flickering light on the fire nearest to the camera
+            // a flickering warm light on each fire, the two nearest the camera at most (the street's light budget)
             Camera cam = Camera.main;
-            bool burning = NearestFire(cam != null ? cam.transform.position : Vector3.zero, out PuddleState fire);
-            if (burning && _fireLight == null && !Application.isBatchMode)
+            Vector3 eye = cam != null ? cam.transform.position : Vector3.zero;
+            int lit = 0;
+            _fireOrder.Clear();
+            for (int i = 0; i < PuddleCount; i++) { if (_puddles[i].Burning) { _fireOrder.Add(_puddles[i]); } }
+            _fireOrder.Sort((a, b) => (a.Position - eye).sqrMagnitude.CompareTo((b.Position - eye).sqrMagnitude));
+            for (int n = 0; n < _fireLights.Length; n++)
             {
-                _fireLight = new GameObject("FireLight").AddComponent<Light>();
-                _fireLight.transform.SetParent(transform, false);
-                _fireLight.type = LightType.Point;
-                _fireLight.color = new Color(1f, 0.55f, 0.18f);
-                _fireLight.range = 9f;
-                _fireLight.shadows = LightShadows.None;
-            }
-            if (_fireLight != null)
-            {
-                _fireLight.enabled = burning;
-                if (burning)
+                bool on = n < _fireOrder.Count && !Application.isBatchMode;
+                if (on && _fireLights[n] == null)
                 {
-                    _fireLight.transform.position = fire.Position + Vector3.up * 0.8f;
-                    _fireLight.intensity = 14f + Mathf.PerlinNoise(Time.time * 11f, 0.3f) * 9f;
+                    Light l = _fireLights[n] = new GameObject("FireLight" + n).AddComponent<Light>();
+                    l.transform.SetParent(transform, false);
+                    l.type = LightType.Point;
+                    l.color = new Color(1f, 0.55f, 0.18f);
+                    l.shadows = LightShadows.None;
                 }
+                if (_fireLights[n] == null) { continue; }
+                _fireLights[n].enabled = on;
+                if (!on) { continue; }
+                PuddleState fire = _fireOrder[n];
+                _fireLights[n].transform.position = fire.Position + Vector3.up * 0.55f;
+                _fireLights[n].range = 5f + fire.Radius * 3f;
+                _fireLights[n].intensity = (9f + Mathf.PerlinNoise(Time.time * 11f, n * 3.7f) * 7f) * Mathf.Clamp(fire.Radius / 0.6f, 0.7f, 1.6f);
+                lit++;
             }
-            StreetState.ExtraLights = burning && _fireLight != null ? 1 : 0;
+            StreetState.ExtraLights = lit;
 
             // nobody is hurt by fire: this machine's own player just cannot run through it
             NetPlayer me = NetPlayer.Local;

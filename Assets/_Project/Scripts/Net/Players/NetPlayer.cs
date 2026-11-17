@@ -49,6 +49,7 @@ namespace PowerCutCrew.Net
         {
             _controller = GetComponent<PlayerController>();
             _labelBaseScale = _label.transform.localScale;
+            _label.Farsi = false;   // Arabic digits and Yeh in Arabic names
             _fallbackName = new LocalizedString("UI", "net.player_name");
             _fallbackName.StringChanged += s => { if (_name.Value.Length == 0) { _label.text = s; } };
         }

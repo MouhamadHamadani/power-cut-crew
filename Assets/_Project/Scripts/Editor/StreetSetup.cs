@@ -254,8 +254,13 @@ namespace PowerCutCrew.Editor
 
         private static void BuildScene()
         {
-            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(Street) != null) { AssetDatabase.DeleteAsset(Street); }
-            AssetDatabase.CopyAsset(Greybox, Street);
+            // a fresh copy of the grey box that keeps Street_01's GUID (overwrite the file, do not delete the asset)
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(Street) != null)
+            {
+                File.Copy(Greybox, Street, true);
+                AssetDatabase.ImportAsset(Street, ImportAssetOptions.ForceUpdate);
+            }
+            else { AssetDatabase.CopyAsset(Greybox, Street); }
             Scene scene = EditorSceneManager.OpenScene(Street, OpenSceneMode.Single);
             _rng = new System.Random(2026);
             _poleWires.Clear();
@@ -428,6 +433,7 @@ namespace PowerCutCrew.Editor
             arGo.transform.SetParent(sign.transform, false);
             arGo.transform.SetPositionAndRotation(anchor.position + anchor.up * 0.1f, anchor.rotation);
             var ar = arGo.AddComponent<RTLTextMeshPro3D>();
+            ar.Farsi = PowerCutCrew.Localization.LocalizedRtlText.Farsi;
             Style(ar, lalezar, 4.4f, night, new Vector2(2.15f, 0.4f));
             ar.text = text[2];
 
@@ -469,6 +475,52 @@ namespace PowerCutCrew.Editor
             return light;
         }
 
+        /// <summary>
+        /// Prompt 11, bug 5: whole neighbors, standing only where a person can stand: on a balcony slab (between the wall and the railing, beside the chair) and on the
+        /// roof behind the front parapet. Every spot is checked (<see cref="NeighborSpots"/>); a spot that fails is skipped and logged, never moved onto a wall.
+        /// </summary>
+        private static void PlaceNeighbors(int building, Transform holder, Transform model)
+        {
+            List<Collider> probes = NeighborSpots.AddProbes(holder);
+            try
+            {
+                Vector3 street = -holder.forward;   // the holder looks at the building from the socket: the street is behind it
+                Quaternion facing = Quaternion.LookRotation(street, Vector3.up);
+                int placed = 0, tried = 0;
+                foreach (Transform child in model)
+                {
+                    if (!child.name.StartsWith("Balcony_")) { continue; }
+                    // the marker is 0.55 m out from the wall in the middle of the slab; the chair or the pot stands 0.5 m to its right
+                    Vector3 facade = child.position - street * 0.55f;
+                    Vector3 at = child.position - child.right * 0.32f - street * 0.05f;
+                    tried++;
+                    if (NeighborSpots.Valid(at, 0.4f, facade, street, out Vector3 feet, out string why))
+                    {
+                        CharacterSetup.Neighbor(holder, building, feet, facing, placed);
+                        placed++;
+                    }
+                    else { Debug.Log($"[StreetSetup] building {building}: no neighbor on {child.name} ({why})"); }
+                }
+                // the roof: behind the front parapet (0.18 m thick), along the front
+                float roofY = model.Find("Roof_0").position.y;
+                foreach (float x in new[] { -1.0f, 1.0f, 0f, -0.5f, 0.5f })
+                {
+                    if (placed >= 2) { break; }
+                    Vector3 at = holder.TransformPoint(new Vector3(x, 0f, 0f)) + street * 1.4f;
+                    at.y = roofY;
+                    tried++;
+                    if (NeighborSpots.Valid(at, 0.15f, null, street, out Vector3 feet, out string why))
+                    {
+                        CharacterSetup.Neighbor(holder, building, feet, facing, placed);
+                        placed++;
+                    }
+                    else { Debug.Log($"[StreetSetup] building {building}: no neighbor on the roof at x {x:F1} ({why})"); }
+                }
+                Debug.Log($"[StreetSetup] building {building}: {placed} neighbor(s) on {tried} spot(s) tried");
+            }
+            finally { NeighborSpots.Remove(probes); }
+        }
+
         private static void GameplayBuildings()
         {
             CoreLoopAnchors anchors = Object.FindFirstObjectByType<CoreLoopAnchors>();
@@ -499,7 +551,7 @@ namespace PowerCutCrew.Editor
                 if (i == 1 || i == 3) { Place("Street", "ac_unit", ac.position, ac.rotation, holder.transform); }
                 foreach (Transform child in model.transform)
                 {
-                    if (child.name.StartsWith("Balcony_")) { Place("Street", i % 2 == 0 ? "balcony_chair" : "flower_pot", child.position + child.right * 0.45f, child.rotation, holder.transform); }
+                    if (child.name.StartsWith("Balcony_")) { Place("Street", i % 2 == 0 ? "balcony_chair" : "flower_pot", child.position + child.right * 0.5f, child.rotation, holder.transform); }
                 }
                 Place("Street", "flower_pot", holder.transform.TransformPoint(new Vector3(-2.3f, 0f, -2.45f)), holder.transform.rotation, holder.transform);
                 if (i == 2) { Place("Street", "barber_pole", holder.transform.TransformPoint(new Vector3(-1.95f, 2.1f, -2.02f)), holder.transform.rotation * Quaternion.Euler(0f, 180f, 0f), holder.transform); }
@@ -507,20 +559,7 @@ namespace PowerCutCrew.Editor
                 // its own street lamp, a little to the side of the shop (no collider this close to the cables)
                 GameObject lamp = Place("Street", "streetlight", holder.transform.TransformPoint(new Vector3(2.9f, 0f, -1.3f)), holder.transform.rotation * Quaternion.Euler(0f, 180f, 0f), holder.transform);
                 StreetLamp(lamp.transform.Find("Lamp"), LightPower.Building, i, lamp.transform.Find("LampGlow").GetComponent<Renderer>(), 26f, 12f);
-                // the neighbors: at a balcony rail or a window sill of every floor above the shop, or behind the roof parapet of a one-storey shop
-                int neighbors = 0;
-                foreach (Transform child in model.transform)
-                {
-                    if (!child.name.StartsWith("Neighbor_")) { continue; }
-                    bool balcony = model.transform.Find("Balcony_" + child.name.Substring("Neighbor_".Length)) != null;
-                    Vector3 at = child.position + child.forward * (balcony ? 0.32f : 0.1f) + Vector3.up * (balcony ? 0.86f : 0.3f);
-                    CharacterSetup.Neighbor(holder.transform, i, at, child.rotation);
-                    neighbors++;
-                }
-                if (neighbors == 0)
-                {
-                    CharacterSetup.Neighbor(holder.transform, i, holder.transform.TransformPoint(new Vector3(-0.9f, model.transform.Find("Roof_0").localPosition.y + 0.5f, -1.62f)), holder.transform.rotation * Quaternion.Euler(0f, 180f, 0f));
-                }
+                PlaceNeighbors(i, holder.transform, model.transform);
                 for (int w = 0; w < 2; w++)
                 {
                     Transform wire = model.transform.Find($"Wire_{w}");

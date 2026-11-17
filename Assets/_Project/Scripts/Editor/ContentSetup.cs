@@ -274,6 +274,7 @@ namespace PowerCutCrew.Editor
         {
             RectTransform rt = UiObject(name, parent);
             var label = rt.gameObject.AddComponent<RTLTextMeshPro>();
+            label.Farsi = LocalizedRtlText.Farsi;   // Arabic digits and Yeh, not Persian ones
             label.font = en;
             label.fontSize = size;
             label.color = color;

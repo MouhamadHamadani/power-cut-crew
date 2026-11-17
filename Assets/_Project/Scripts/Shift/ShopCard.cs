@@ -39,8 +39,22 @@ namespace PowerCutCrew.Shift
 
         private static string N(float v) => v.ToString("0.#", CultureInfo.InvariantCulture);
 
+        /// <summary>What the buy button says (UI key and the number in it): the price when it can be bought, otherwise why not.</summary>
+        public static (string key, int value) ButtonText(PurchaseResult state, bool isHost, bool shopOpen, int price, int money, int outletNeeded)
+        {
+            if (state == PurchaseResult.MaxLevel || state == PurchaseResult.Unknown) { return ("up.maxed", 0); }
+            if (!isHost) { return ("up.host_only", 0); }
+            if (!shopOpen) { return ("up.closed", 0); }
+            switch (state)
+            {
+                case PurchaseResult.Locked: return ("up.locked_first", outletNeeded);
+                case PurchaseResult.NotEnoughMoney: return ("up.need", price - money);
+                default: return ("up.buy", price);
+            }
+        }
+
         /// <summary>Show the card for the current levels and money. <paramref name="isHost"/>: only then can the button be pressed.</summary>
-        public void Show(UpgradeModel model, int money, bool isHost)
+        public void Show(UpgradeModel model, int money, bool isHost, bool shopOpen = true)
         {
             int id = _upgradeId;
             int level = model.Level(id);
@@ -72,26 +86,18 @@ namespace PowerCutCrew.Shift
                 for (int i = 0; i < _pips.Length; i++) { _pips[i].color = i < level ? Lamp : PipOff; _pips[i].gameObject.SetActive(i < max); }
             }
 
-            string key;
-            string price = N(model.NextPrice(id));
-            switch (State)
-            {
-                case PurchaseResult.Ok: key = "up.buy"; break;
-                case PurchaseResult.NotEnoughMoney: key = "up.cant"; break;
-                case PurchaseResult.MaxLevel: key = "up.maxed"; break;
-                case PurchaseResult.Locked: key = "up.locked"; break;
-                default: key = "up.maxed"; break;
-            }
-            string buttonState = key + "|" + price + "|" + (UpgradeId.IsCable(id) ? (UpgradeId.CableOutlet(id) + 1).ToString(CultureInfo.InvariantCulture) : "");
+            int outletNeeded = UpgradeId.IsCable(id) ? UpgradeId.CableOutlet(id) + 1 : 0;
+            (string key, int value) = ButtonText(State, isHost, shopOpen, model.NextPrice(id), money, outletNeeded);
+            string number = value.ToString(CultureInfo.InvariantCulture);
+            string buttonState = key + "|" + number;
             if (buttonState != _buttonShown)
             {
                 _buttonShown = buttonState;
                 _buttonText.SetKey(key);
-                string outlet = (UpgradeId.IsCable(id) ? UpgradeId.CableOutlet(id) + 1 : 0).ToString(CultureInfo.InvariantCulture);
-                _buttonText.Format = text => string.Format(CultureInfo.InvariantCulture, text, key == "up.locked" ? outlet : price);
+                _buttonText.Format = text => string.Format(CultureInfo.InvariantCulture, text, number);
                 _buttonText.Refresh();
             }
-            _button.interactable = isHost && State == PurchaseResult.Ok;
+            _button.interactable = key == "up.buy";
             if (_background != null)
             {
                 _background.color = State == PurchaseResult.Ok ? new Color(0.14f, 0.2f, 0.4f, 1f) : (maxed ? new Color(0.12f, 0.22f, 0.2f, 1f) : new Color(0.1f, 0.12f, 0.26f, 1f));

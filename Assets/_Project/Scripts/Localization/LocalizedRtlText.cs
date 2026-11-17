@@ -14,6 +14,9 @@ namespace PowerCutCrew.Localization
         [SerializeField] private TMP_FontAsset _englishFont;
         [SerializeField] private TMP_FontAsset _arabicFont;
 
+        /// <summary>RTLTMPro's "farsi" switch: off everywhere. On, it draws Persian digits (U+06F0..) and the Farsi Yeh (U+06CC) instead of Arabic ones.</summary>
+        public const bool Farsi = false;
+
         private RTLTextMeshPro _label;
         private string _last;
         private TextAlignmentOptions _baseAlignment;
@@ -45,6 +48,7 @@ namespace PowerCutCrew.Localization
         private void Awake()
         {
             _label = GetComponent<RTLTextMeshPro>();
+            _label.Farsi = Farsi;   // covers any label a setup script forgot
             _baseAlignment = _label.alignment;
         }
 
