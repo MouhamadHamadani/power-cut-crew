@@ -62,5 +62,23 @@ namespace PowerCutCrew.Editor
             if (!string.IsNullOrEmpty(previous)) { EditorSceneManager.OpenScene(previous, OpenSceneMode.Single); }
             Debug.Log("[Setup] crew renders written to docs/screenshots/art/unity_crew_*.png");
         }
+
+        /// <summary>Bug 5: every gameplay building in Street_01 (as the Editor sees it: lit) from the generator and from two closer angles. docs/screenshots/art/neighbors_bN_*.png.</summary>
+        public static void Neighbors()
+        {
+            string previous = SceneManager.GetActiveScene().path;
+            EditorSceneManager.OpenScene(StreetSetup.Street, OpenSceneMode.Single);
+            Vector3 generator = Object.FindFirstObjectByType<PowerCutCrew.Cables.CoreLoopAnchors>().Generator.position;
+            foreach (PowerCutCrew.Buildings.BuildingDress d in Object.FindObjectsByType<PowerCutCrew.Buildings.BuildingDress>(FindObjectsSortMode.None))
+            {
+                Vector3 b = d.transform.position, street = -d.transform.forward, side = d.transform.right;
+                Vector3 look = b + Vector3.up * 4.5f + street * 1.5f;
+                ArtShots.Capture($"neighbors_b{d.Index}_from_generator", generator + Vector3.up * 1.7f, look, 60f, 1280, 720);
+                ArtShots.Capture($"neighbors_b{d.Index}_close_left", b + street * 7f + side * 3.5f + Vector3.up * 2.5f, look, 55f, 1280, 720);
+                ArtShots.Capture($"neighbors_b{d.Index}_close_right", b + street * 6f - side * 4f + Vector3.up * 6f, look, 55f, 1280, 720);
+            }
+            if (!string.IsNullOrEmpty(previous)) { EditorSceneManager.OpenScene(previous, OpenSceneMode.Single); }
+            Debug.Log("[Setup] neighbor renders written to docs/screenshots/art/neighbors_*.png");
+        }
     }
 }

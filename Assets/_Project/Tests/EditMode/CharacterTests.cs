@@ -154,5 +154,45 @@ namespace PowerCutCrew.Tests.EditMode
             }
             finally { EditorSceneManager.CloseScene(scene, true); }
         }
+
+        /// <summary>Bug 5 (Prompt 11): every neighbor stands on a floor, in free space, facing the street, as a whole person.</summary>
+        [Test]
+        public void EveryNeighborStandsOnAFloor_InFreeSpace_FacingTheStreet()
+        {
+            Scene scene = EditorSceneManager.OpenScene(StreetSetup.Street, OpenSceneMode.Additive);
+            var probes = new List<Collider>();
+            try
+            {
+                var figures = new List<NeighborFigure>();
+                var dress = new Transform[4];
+                foreach (GameObject root in scene.GetRootGameObjects())
+                {
+                    figures.AddRange(root.GetComponentsInChildren<NeighborFigure>(true));
+                    foreach (PowerCutCrew.Buildings.BuildingDress d in root.GetComponentsInChildren<PowerCutCrew.Buildings.BuildingDress>(true)) { dress[d.Index] = d.transform; }
+                    probes.AddRange(NeighborSpots.AddProbes(root.transform));
+                }
+                Assert.IsNotEmpty(figures);
+                var count = new int[4];
+                foreach (NeighborFigure n in figures)
+                {
+                    count[n.Building]++;
+                    Vector3 feet = n.transform.position;
+                    string who = $"{n.name} of building {n.Building} at {feet:F2}";
+                    Assert.IsNotNull(CrewAvatar.Find(n.transform, "ShinL"), who + " has legs");
+                    Assert.IsTrue(Physics.Raycast(feet + Vector3.up * 0.1f, Vector3.down, out RaycastHit hit, 0.1f + NeighborSpots.FloorTolerance), who + ": no floor within 3 cm");
+                    Assert.Greater(hit.normal.y, 0.9f, who + ": the floor is not flat");
+                    Assert.IsTrue(NeighborSpots.Free(feet), who + " overlaps the building");
+                    Vector3 street = -dress[n.Building].forward;
+                    float angle = Vector3.Angle(Vector3.ProjectOnPlane(n.transform.forward, Vector3.up), street);
+                    Assert.Less(angle, 60f, who + $" faces {angle:F0} degrees away from the street");
+                }
+                for (int i = 0; i < 4; i++) { Assert.GreaterOrEqual(count[i], 1, $"building {i} has no neighbor"); }
+            }
+            finally
+            {
+                NeighborSpots.Remove(probes);
+                EditorSceneManager.CloseScene(scene, true);
+            }
+        }
     }
 }

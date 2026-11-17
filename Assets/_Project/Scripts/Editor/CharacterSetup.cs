@@ -87,16 +87,16 @@ namespace PowerCutCrew.Editor
             }
         }
 
-        /// <summary>A neighbor for a gameplay building, waist-up at a balcony rail, a window sill or the roof parapet.</summary>
-        public static NeighborFigure Neighbor(Transform parent, int building, Vector3 position, Quaternion rotation)
+        /// <summary>A whole neighbor standing with its feet at <paramref name="feet"/> (a checked spot: see NeighborSpots), facing the street. Every second one wears a headscarf.</summary>
+        public static NeighborFigure Neighbor(Transform parent, int building, Vector3 feet, Quaternion rotation, int nth = 0)
         {
-            GameObject go = ArtSetup.AddArt(parent, "Characters", "neighbor", Vector3.zero, Quaternion.identity, "Neighbor" + parent.childCount);
-            go.transform.SetPositionAndRotation(position, rotation);
+            string model = (building + nth) % 2 == 0 ? "neighbor" : "neighbor_scarf";
+            GameObject go = ArtSetup.AddArt(parent, "Characters", model, Vector3.zero, Quaternion.identity, "Neighbor" + parent.childCount);
+            AssembleBody(go);
+            go.transform.SetPositionAndRotation(feet, rotation);
             var figure = go.AddComponent<NeighborFigure>();
             figure.Building = building;
-            Transform body = go.transform.Find("Body");
-            if (body == null) { body = go.transform; }   // a model with one top-level object comes in as that object
-            figure.Bind(body, body.Find("ArmL"), body.Find("ArmR"));
+            figure.Bind(CrewAvatar.Find(go.transform, "Torso"), CrewAvatar.Find(go.transform, "ArmL"), CrewAvatar.Find(go.transform, "ArmR"));
             EditorUtility.SetDirty(figure);
             return figure;
         }
