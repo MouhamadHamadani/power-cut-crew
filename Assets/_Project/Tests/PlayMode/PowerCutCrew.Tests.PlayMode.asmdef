@@ -21,7 +21,9 @@
         "PowerCutCrew.Breakdowns",
         "PowerCutCrew.Economy",
         "PowerCutCrew.Audio",
-        "PowerCutCrew.Hazards"
+        "PowerCutCrew.Hazards",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

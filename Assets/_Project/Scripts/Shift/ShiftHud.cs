@@ -83,6 +83,7 @@ namespace PowerCutCrew.Shift
         public bool SummaryVisible => _summaryRoot != null && _summaryRoot.activeSelf;
         public bool ShopVisible => _shopPanel != null && _shopPanel.gameObject.activeSelf;
         public ShopPanel Shop => _shopPanel;
+        public Button ShopButton => _shopButton;
         public string ShownTime => _timeShown;
         public string ShownMoney => _moneyShown;
 
@@ -92,7 +93,11 @@ namespace PowerCutCrew.Shift
             if (_againButton != null) { _againButton.onClick.AddListener(() => _shift.HostAnotherShift()); }
             if (_shopButton != null)
             {
-                _shopButton.onClick.AddListener(() => { if (_shift.Upgrades != null) { _shift.Upgrades.HostSetShop(true); } });
+                _shopButton.onClick.AddListener(() =>
+                {
+                    Debug.Log("[UI] shop opened");
+                    if (_shift.Upgrades != null) { _shift.Upgrades.HostSetShop(true); }
+                });
                 _shopButton.gameObject.SetActive(!UpgradeNet.Disabled);
             }
             if (_shopPanel != null) { _shopPanel.Bind(shift); _shopPanel.gameObject.SetActive(false); }
@@ -276,10 +281,35 @@ namespace PowerCutCrew.Shift
                 bool shop = _shift.ShopOpen && !UpgradeNet.Disabled && !_shift.RunScreen;
                 if (_summaryCard != null && _summaryCard.activeSelf == shop) { _summaryCard.SetActive(!shop); }
                 if (_shopPanel != null && _shopPanel.gameObject.activeSelf != shop) { _shopPanel.gameObject.SetActive(shop); }
-                if (!shop) { UpdateSummary(); }
+                if (!shop) { UpdateSummary(); UpdateShopButton(); }
             }
+            else { _shopFocused = false; }
             UpdateBeta(state);
             UpdateMood(state);
+        }
+
+        private bool _shopFocused;
+        private Color _shopColor = new Color(-1f, 0f, 0f);
+
+        /// <summary>The summary's Shop button: first in the row, lit when the wallet buys something, and focused for keyboard / gamepad (Enter or South opens it).</summary>
+        private void UpdateShopButton()
+        {
+            if (_shopButton == null || !_shopButton.gameObject.activeInHierarchy || !_shift.IsServer) { _shopFocused = false; return; }
+            UpgradeNet up = _shift.Upgrades;
+            bool affordable = false;
+            if (up != null && up.Model != null)
+            {
+                for (int id = 0; id < UpgradeId.Count && !affordable; id++) { affordable = up.Model.Check(id, _shift.Money) == PurchaseResult.Ok; }
+            }
+            if (_shopColor.r < 0f) { _shopColor = _shopButton.image.color; }
+            _shopButton.image.color = affordable ? new Color32(0xB8, 0x86, 0x10, 0xFF) : _shopColor;
+            if (_shopButton.transform.GetSiblingIndex() != 0) { _shopButton.transform.SetAsFirstSibling(); }
+            if (!_shopFocused && EventSystem.current != null)
+            {
+                _shopFocused = true;
+                GameObject first = affordable || _againButton == null || !_againButton.gameObject.activeInHierarchy ? _shopButton.gameObject : _againButton.gameObject;
+                EventSystem.current.SetSelectedGameObject(first);
+            }
         }
 
         private void UpdateSummary()

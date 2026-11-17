@@ -541,7 +541,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4734328364396548
-    m_Localized: Host is shopping
+    m_Localized: Only the host can buy
     m_Metadata:
       m_Items: []
   - m_Id: 4734328364396549
@@ -943,6 +943,18 @@ MonoBehaviour:
 
       Every
       other model, sound and tune was made by our own scripts.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13425990641004544
+    m_Localized: Shop is closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13425990754250752
+    m_Localized: Need {0} $ more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13425990754250753
+    m_Localized: 'Locked: buy outlet {0} first'
     m_Metadata:
       m_Items: []
   references:

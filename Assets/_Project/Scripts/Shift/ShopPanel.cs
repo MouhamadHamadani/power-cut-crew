@@ -35,7 +35,11 @@ namespace PowerCutCrew.Shift
             foreach (ShopCard card in _cards)
             {
                 ShopCard c = card;
-                c.Button.onClick.AddListener(() => { if (_shift.Upgrades != null) { _shift.Upgrades.RequestBuy(c.Id); } });
+                c.Button.onClick.AddListener(() =>
+                {
+                    Debug.Log($"[UI] buy clicked {UpgradeId.Name(c.Id)}");
+                    if (_shift.Upgrades != null) { _shift.Upgrades.RequestBuy(c.Id); }
+                });
             }
         }
 
@@ -57,7 +61,8 @@ namespace PowerCutCrew.Shift
                 _wallet.Format = text => string.Format(CultureInfo.InvariantCulture, text, wallet);
                 _wallet.Refresh();
             }
-            foreach (ShopCard card in _cards) { card.Show(up.Model, money, host); }
+            bool open = up.ShopOpen && _shift.State == ShiftState.Summary;
+            foreach (ShopCard card in _cards) { card.Show(up.Model, money, host, open); }
             if (_hostRow != null && _hostRow.activeSelf != host) { _hostRow.SetActive(host); }
             if (_hint != null && _hint.gameObject.activeSelf == host) { _hint.gameObject.SetActive(!host); }
             // the first card the host can buy (or the back button) has the focus, so the keyboard or gamepad works at once

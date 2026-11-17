@@ -190,7 +190,7 @@ namespace PowerCutCrew.Economy
         /// <summary>Host: buy an upgrade with the session's money. Anything but Ok changes nothing.</summary>
         public PurchaseResult HostTryBuy(int id)
         {
-            if (!IsServer || _model == null) { return PurchaseResult.NotTheHost; }
+            if (!IsServer || _model == null) { Debug.Log($"[Upgrades] {UpgradeId.Name(id)} not bought here: server {IsServer}, model {_model != null}"); return PurchaseResult.NotTheHost; }
             if (Disabled || (ShopAllowed != null && !ShopAllowed())) { return Count(PurchaseResult.ShopClosed, id); }
             int price = _model.NextPrice(id);
             PurchaseResult r = _model.TryBuy(id, _wallet);
@@ -216,7 +216,8 @@ namespace PowerCutCrew.Economy
         /// <summary>Anybody: ask to buy. The host does it; a client's request is refused (only the host buys).</summary>
         public void RequestBuy(int id)
         {
-            if (IsServer) { Refused?.Invoke(HostTryBuy(id)); return; }
+            // not "Refused?.Invoke(HostTryBuy(id))": with nobody listening, ?. skips its arguments and nothing was ever bought (Prompt 11, bug 3)
+            if (IsServer) { Report(HostTryBuy(id)); return; }
             BuyRpc((byte)id);
         }
 
@@ -230,7 +231,12 @@ namespace PowerCutCrew.Economy
                 RefusedRpc((byte)PurchaseResult.NotTheHost, RpcTarget.Single(sender, RpcTargetUse.Temp));
                 return;
             }
-            Refused?.Invoke(HostTryBuy(id));
+            Report(HostTryBuy(id));
+        }
+
+        private static void Report(PurchaseResult result)
+        {
+            if (result != PurchaseResult.Ok) { Refused?.Invoke(result); }
         }
 
         [Rpc(SendTo.SpecifiedInParams)]
