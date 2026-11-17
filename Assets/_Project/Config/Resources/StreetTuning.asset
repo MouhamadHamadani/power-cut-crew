@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1640800fb6109d84daa5b99b013ccc93, type: 3}
+  m_Name: StreetTuning
+  m_EditorClassIdentifier: PowerCutCrew.Street::PowerCutCrew.Street.StreetTuning
+  MainsAmbient: {r: 0.17, g: 0.18, b: 0.25, a: 1}
+  CutAmbient: {r: 0.055, g: 0.07, b: 0.12, a: 1}
+  PoweredAmbientBonus: {r: 0.07, g: 0.05, b: 0.02, a: 1}
+  MainsMoon: 0.35
+  CutMoon: 0.22
+  MainsFog: {r: 0.1, g: 0.1, b: 0.15, a: 1}
+  CutFog: {r: 0.035, g: 0.045, b: 0.08, a: 1}
+  MainsFogDensity: 0.008
+  CutFogDensity: 0.014
+  MoodSeconds: 1.6
+  MainsWarmth: 0.7
+  WindowLit: {r: 1, g: 0.78, b: 0.38, a: 1}
+  WindowIntensity: 1.15
+  WindowDark: {r: 0.07, g: 0.09, b: 0.13, a: 1}
+  MaxRealtimeLights: 8
+  LightCheckSeconds: 0.3
+  WireRadius: 0.022
+  WireSides: 4
+  WireSegments: 8
+  WireSubdivisions: 2

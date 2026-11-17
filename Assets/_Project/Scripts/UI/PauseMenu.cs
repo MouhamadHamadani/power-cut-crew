@@ -29,7 +29,7 @@ namespace PowerCutCrew.UI
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name != NetTuning.Instance.GameScene || Instance != null) { return; }
+            if (!scene.name.StartsWith("Street_") || Instance != null) { return; }   // every street scene (the dressed one and the grey box)
             PauseMenu prefab = Resources.Load<PauseMenu>("PauseMenu");
             if (prefab != null) { Instantiate(prefab); }
         }

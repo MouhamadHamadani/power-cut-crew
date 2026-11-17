@@ -20,6 +20,12 @@ namespace PowerCutCrew.Generator
             }
         }
 
+        /// <summary>Host: the share (0..1) of what is poured that reaches the tank, for a player standing at this position (pouring from too far away spills). Null: everything goes in.</summary>
+        public static System.Func<Vector3, float> PourEfficiency;
+
+        /// <summary>Host: fuel missed the tank (where the player stands, how much).</summary>
+        public static event System.Action<Vector3, float> Spilled;
+
         private static FuelCan HeldCan(int playerId)
         {
             NetworkPhysicsItem item = NetworkPhysicsItem.HeldBy(playerId);
@@ -45,8 +51,10 @@ namespace PowerCutCrew.Generator
             if (can == null || gen == null) { return false; }
             float wanted = FuelTuning.Instance.PourRate * deltaTime;
             float taken = can.HostTake(Mathf.Min(wanted, gen.Model.TankSpace));
-            float accepted = gen.HostAddFuel(taken);
-            if (accepted < taken) { can.HostAdd(taken - accepted); }
+            float lost = PourEfficiency != null ? taken * (1f - Mathf.Clamp01(PourEfficiency(context.PlayerPosition))) : 0f;
+            float accepted = gen.HostAddFuel(taken - lost);
+            if (accepted < taken - lost) { can.HostAdd(taken - lost - accepted); }
+            if (lost > 0f) { Spilled?.Invoke(context.PlayerPosition, lost); }
             return !can.HostContainer.IsEmpty && gen.Model.TankSpace > 0.01f;
         }
     }

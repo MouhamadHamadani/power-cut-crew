@@ -15,6 +15,12 @@ namespace PowerCutCrew.Generator
     {
         public static GeneratorNet Instance { get; private set; }
 
+        /// <summary>Every machine: the state changed (previous, now). Sound and effects hang on this.</summary>
+        public static event Action<GeneratorState, GeneratorState> StateChanged;
+
+        /// <summary>Every machine: somebody pulled the cord and this came of it.</summary>
+        public static event Action<PullResult> Pulled;
+
         [SerializeField] private Transform[] _outlets;
         [SerializeField] private Transform _cordPoint;
         [SerializeField] private ParticleSystem _sputter;
@@ -88,6 +94,12 @@ namespace PowerCutCrew.Generator
         {
             // the host's instance wins if two network managers live in one process (in-process tests)
             if (IsServer || Instance == null || !Instance.IsServer) { Instance = this; }
+            _state.OnValueChanged += (previous, now) =>
+            {
+                if (Instance != this) { return; }
+                if ((GeneratorState)now == GeneratorState.Running && (GeneratorState)previous != GeneratorState.Running) { Pulled?.Invoke(PullResult.Started); }
+                StateChanged?.Invoke((GeneratorState)previous, (GeneratorState)now);
+            };
             if (!IsServer) { return; }
             GeneratorTuning t = GeneratorTuning.Instance;
             _model = new GeneratorModel(t.ToSettings(), t.StartFuel);
@@ -186,6 +198,7 @@ namespace PowerCutCrew.Generator
         private void SputterRpc(byte result)
         {
             Debug.Log($"[Gen] sputter ({(PullResult)result})");
+            if (Instance == this) { Pulled?.Invoke((PullResult)result); }
             if (_sputter != null) { _sputter.Play(); }
             _shake = 0.35f;
         }

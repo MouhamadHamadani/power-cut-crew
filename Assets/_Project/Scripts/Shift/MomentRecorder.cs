@@ -34,6 +34,18 @@ namespace PowerCutCrew.Shift
         private GameObject _toast;
         private float _toastUntil;
 
+        /// <summary>This machine: the player pressed F8 (a blip plays).</summary>
+        public static event Action MarkedMoment;
+
+        private readonly System.Collections.Generic.List<(int shift, float clock)> _marks = new System.Collections.Generic.List<(int, float)>();
+
+        /// <summary>The shift clock (seconds) of the first F8 marker of a shift of this session (this machine's own and, on the host, the clients'); negative when there is none.</summary>
+        public float FirstMarkIn(int shiftNumber)
+        {
+            foreach ((int shift, float clock) in _marks) { if (shift == shiftNumber) { return clock; } }
+            return -1f;
+        }
+
         public SessionRecap Recap => _recap;
         public int Marked { get; private set; }
 
@@ -80,7 +92,9 @@ namespace PowerCutCrew.Shift
         private void StartSession(ShiftNet shift)
         {
             _sessionId = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            Append("# Power Cut Crew " + PowerCutCrew.Core.BuildInfo.Version);
             _ring.Clear();
+            _marks.Clear();
             _lastMask = 0;
             Array.Clear(_melted, 0, _melted.Length);
             Array.Clear(_angry, 0, _angry.Length);
@@ -151,9 +165,11 @@ namespace PowerCutCrew.Shift
             if (shift == null || !shift.IsSpawned) { return; }
             string player = LocalName();
             Append(MomentLog.Line(DateTime.Now, shift.ShiftNumber, ShiftSeconds(shift), player, _ring.Items));
+            _marks.Add((shift.ShiftNumber, ShiftSeconds(shift)));
             Marked++;
             NetMetrics.Count("moments");
             ShowToast();
+            MarkedMoment?.Invoke();
             if (!shift.IsServer) { shift.MomentRpc(player); }
         }
 
@@ -163,6 +179,7 @@ namespace PowerCutCrew.Shift
             ShiftNet shift = ShiftNet.Instance;
             if (shift == null) { return; }
             Append(MomentLog.Line(DateTime.Now, shift.ShiftNumber, ShiftSeconds(shift), player, _ring.Items, "(sent to host)"));
+            _marks.Add((shift.ShiftNumber, ShiftSeconds(shift)));
         }
 
         private static string LocalName()

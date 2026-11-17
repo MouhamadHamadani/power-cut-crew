@@ -248,7 +248,7 @@ namespace PowerCutCrew.Net
         {
             _nm.SceneManager.OnLoadEventCompleted += OnLoadEventCompleted;
             _nm.SceneManager.OnSynchronizeComplete += OnSynchronizeComplete;
-            _nm.SceneManager.LoadScene(NetTuning.Instance.GameScene, LoadSceneMode.Single);
+            _nm.SceneManager.LoadScene(NetTuning.Instance.ActiveGameScene, LoadSceneMode.Single);
         }
 
         private void OnServerStopped(bool wasHost)
@@ -259,7 +259,7 @@ namespace PowerCutCrew.Net
 
         private void OnLoadEventCompleted(string sceneName, LoadSceneMode mode, List<ulong> completed, List<ulong> timedOut)
         {
-            if (sceneName != NetTuning.Instance.GameScene) { return; }
+            if (WorldAnchors.Instance == null && sceneName != NetTuning.Instance.ActiveGameScene) { return; }   // any street with anchors is a game scene
             if (!_worldSpawned) { SpawnWorld(); }
             foreach (ulong id in completed) { SpawnPlayer(id); }
         }

@@ -20,7 +20,14 @@
         "PowerCutCrew.Breakdowns",
         "PowerCutCrew.Economy",
         "RTLTMPro",
-        "PowerCutCrew.Editor"
+        "PowerCutCrew.Editor",
+        "PowerCutCrew.Audio",
+        "PowerCutCrew.Street",
+        "Unity.RenderPipelines.Core.Runtime",
+        "PowerCutCrew.Vfx",
+        "PowerCutCrew.Characters",
+        "PowerCutCrew.Hazards",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

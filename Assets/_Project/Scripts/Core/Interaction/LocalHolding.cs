@@ -25,6 +25,15 @@ namespace PowerCutCrew.Core
         void HostUse(int playerId, UnityEngine.Component target, UnityEngine.Vector3 point);
     }
 
+    /// <summary>
+    /// An item that works for as long as the use button is held (the extinguisher sprays). While the local player holds one, the use button is its trigger and never throws it.
+    /// Sits next to the item's network component; called on the holder's machine every frame.
+    /// </summary>
+    public interface IHoldUseItem
+    {
+        void OwnerUse(bool held, UnityEngine.Transform eye);
+    }
+
     /// <summary>A container holding fuel (jerrycan, generator tank, drum).</summary>
     public interface IFuelContainerView
     {

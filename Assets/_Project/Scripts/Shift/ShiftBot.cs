@@ -19,6 +19,7 @@ namespace PowerCutCrew.Shift
         private readonly float _lobbyWait = LaunchArgs.Has("-lobbywait") ? float.Parse(LaunchArgs.Get("-lobbywait"), System.Globalization.CultureInfo.InvariantCulture) : 4f;
         private float _wait;
         private int _summariesSeen;
+        private float _bestDist = float.MaxValue, _stuckFor, _sidestep;
         private ShiftState _lastState = (ShiftState)255;
         private float _summaryAt;
         private float _nextLog;
@@ -98,6 +99,11 @@ namespace PowerCutCrew.Shift
                 _wait = 0f;
             }
 
+            if (_autostart && shift.IsServer && state == ShiftState.Summary && shift.RunOver && !shift.RunScreen && Time.realtimeSinceStartup - _summaryAt > 2f)
+            {
+                shift.HostShowRun();   // the last shift of a run: the "Run results" button
+                Debug.Log("[ShiftBot] opens the end-of-run screen");
+            }
             if (_autostart && shift.IsServer && state == ShiftState.Summary && _summariesSeen < _shifts)
             {
                 float since = Time.realtimeSinceStartup - _summaryAt;
@@ -138,9 +144,15 @@ namespace PowerCutCrew.Shift
             if (Time.realtimeSinceStartup > _nextLog)
             {
                 _nextLog = Time.realtimeSinceStartup + 3f;
-                Debug.Log($"[ShiftBot] to clipboard: {Vector3.Distance(me.transform.position, stand):F1} m from the stand point, focus {(InteractionFocus.Current != null ? InteractionFocus.Current.GetType().Name : "none")}");
+                Debug.Log($"[ShiftBot] to clipboard: {Vector3.Distance(me.transform.position, stand):F1} m from the stand point at {me.transform.position:F1}, focus {(InteractionFocus.Current != null ? InteractionFocus.Current.GetType().Name : "none")}");
             }
-            if (BotBrain.Walk(me, stand, ref f, dt, 0.6f) && BotBrain.AimAt(me, clipboard.transform.position, ref f, dt) < 6f)
+            bool there = BotBrain.Walk(me, stand, ref f, dt, 0.6f);
+            // ponytail: no path finding; walking into something just sidesteps for a second (enough for the generator, crates and posts)
+            float dist = Vector3.Distance(me.transform.position, stand);
+            if (there || dist < _bestDist - 0.1f) { _bestDist = dist; _stuckFor = 0f; }
+            else if ((_stuckFor += dt) > 2f) { _sidestep = 1f; _stuckFor = 0f; _bestDist = dist; }
+            if (_sidestep > 0f && !there) { _sidestep -= dt; f.Move = new Vector2(1f, 0.2f); return true; }
+            if (there && BotBrain.AimAt(me, clipboard.transform.position, ref f, dt) < 6f)
             {
                 if (InteractionFocus.Current is ShiftClipboard) { f.Interact = true; }
             }

@@ -765,6 +765,186 @@ MonoBehaviour:
     m_Localized: Could not start the game session. Please restart the game.
     m_Metadata:
       m_Items: []
+  - m_Id: 13115763798454272
+    m_Localized: Abu Khalil Market
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477696
+    m_Localized: Umm Hassan Bakery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477697
+    m_Localized: Salim the Barber
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477698
+    m_Localized: Nada Pharmacy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477699
+    m_Localized: Corner Kiosk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477700
+    m_Localized: Phones and Repair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477701
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477702
+    m_Localized: Hardware
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477703
+    m_Localized: Fresh Juice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13115763928477704
+    m_Localized: Tailor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342702857498624
+    m_Localized: Take the extinguisher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703029465088
+    m_Localized: Refill the extinguisher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703029465089
+    m_Localized: 'FIRE! Spray it: extinguisher by the crate, hold right click'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703029465090
+    m_Localized: 'Fire: spray it with the extinguisher'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703029465091
+    m_Localized: 'Fires put out: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703029465092
+    m_Localized: Run results
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703029465093
+    m_Localized: Shift {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703029465094
+    m_Localized: HEATWAVE!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703029465095
+    m_Localized: 'Every AC on the street is on: more amps, and the generator cools
+      slower'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703029465096
+    m_Localized: FOOTBALL FINAL!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703029465097
+    m_Localized: 'The whole street is watching: keep everybody lit for a bonus'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853696
+    m_Localized: RIVAL CREW!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853697
+    m_Localized: 'Somebody is messing with your cables: watch the generator'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853698
+    m_Localized: 'Final bonus: {0} $'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853699
+    m_Localized: The street saw every goal. Well done!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853700
+    m_Localized: Hey! Who's that at your cables?!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853701
+    m_Localized: The other generator guys are here, watch out!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853702
+    m_Localized: Run complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853703
+    m_Localized: Five shifts, one street
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853704
+    m_Localized: 'Money earned: {0} $'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853705
+    m_Localized: 'Average uptime: {0}%'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853706
+    m_Localized: 'Breakdowns fixed: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853707
+    m_Localized: 'Cables melted: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853708
+    m_Localized: 'Fires put out: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853709
+    m_Localized: 'Best shift: {0} ({1}%)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853710
+    m_Localized: 'Worst shift: {0} ({1}%)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853711
+    m_Localized: 'Best moment: shift {0} at {1} (F8)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853712
+    m_Localized: 'Worst moment: shift {0} at {1} (F8)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853713
+    m_Localized: Play again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853714
+    m_Localized: Credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853715
+    m_Localized: Version {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703037853716
+    m_Localized: Credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13342703088185344
+    m_Localized: 'Made with free tools and free assets. This is everything other
+      people made, by its own name.
+
+      Thank you Kenney, Quaternius, Poly Haven,
+      ambientCG and the Blender Foundation for everything you give away.
+
+      Every
+      other model, sound and tune was made by our own scripts.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

@@ -20,9 +20,10 @@ namespace PowerCutCrew.Buildings
         private bool[] _wasUnpowered;
         private BuildingEvent[] _events;
 
-        public BuildingDirector(int seed)
+        /// <param name="extraRequesting">Buildings that may ask at once on top of the tuning's number (later shifts of a run); the solo preset still caps it.</param>
+        public BuildingDirector(int seed, int extraRequesting = 0)
         {
-            _group = new BuildingGroup(SoloTuning.RequestingFor(BuildingTuning.Instance.MaxRequesting));
+            _group = new BuildingGroup(SoloTuning.RequestingFor(BuildingTuning.Instance.MaxRequesting + Mathf.Max(0, extraRequesting)));
             _rng = new System.Random(seed);
             var found = new List<BuildingNet>();
             foreach (BuildingNet b in BuildingNet.All)

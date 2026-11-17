@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f557157af41ab7a49b6804b5a58fc3a0, type: 3}
+  m_Name: HazardTuning
+  m_EditorClassIdentifier: PowerCutCrew.Hazards::PowerCutCrew.Hazards.HazardTuning
+  MinRadius: 0.45
+  MaxRadius: 1.6
+  RadiusPerLiter: 0.12
+  EvaporateSeconds: 60
+  MergeDistance: 0.9
+  MaxPuddles: 12
+  PourCleanDistance: 2.2
+  PourSpillShare: 0.6
+  ImpactSpeed: 4.2
+  ImpactMinFill: 0.6
+  ImpactSpillShare: 0.12
+  ImpactCooldown: 1.5
+  SparkRange: 1
+  BurnSeconds: 20
+  SpreadRange: 0.5
+  SpreadDelay: 1.5
+  GeneratorIgniteRange: 1.2
+  GeneratorIgniteHeat: 90
+  GeneratorHeatRange: 2.5
+  GeneratorHeatPerSecond: 2
+  StumbleRange: 0.6
+  StumbleFactor: 0.45
+  BuildingAngerRange: 7
+  BuildingAngerFactor: 2
+  ChargeSeconds: 6
+  ExtinguishSeconds: 1.6
+  SprayReach: 3
+  SprayRadius: 1.3
+  SprayKeepAlive: 0.2
+  SprayTimeout: 0.5
+  HomeOffset: {x: 1.45, y: 0.35, z: -1.75}
+  RespawnSeconds: 30
+  LostDistance: 22
+  SyncRateHz: 5

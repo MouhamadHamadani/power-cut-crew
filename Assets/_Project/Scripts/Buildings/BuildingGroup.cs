@@ -12,7 +12,7 @@ namespace PowerCutCrew.Buildings
             MaxRequesting = maxRequesting;
         }
 
-        public int MaxRequesting { get; }
+        public int MaxRequesting { get; set; }
         public IReadOnlyList<BuildingModel> Models => _models;
         public int Count => _models.Count;
 

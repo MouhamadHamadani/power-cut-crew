@@ -164,6 +164,7 @@ namespace PowerCutCrew.Net
             int pid = System.Diagnostics.Process.GetCurrentProcess().Id;
             var sb = new StringBuilder();
             sb.Append("{\n");
+            sb.Append($"  \"version\": \"{PowerCutCrew.Core.BuildInfo.Version}\",\n");
             sb.Append($"  \"role\": \"{LaunchArgs.Role}\",\n  \"pid\": {pid},\n  \"netsim\": \"{LaunchArgs.NetSim}\",\n  \"bot\": {LaunchArgs.Bot.ToString().ToLowerInvariant()},\n");
             sb.Append($"  \"seconds\": {elapsed.ToString("F1", ci)},\n");
             lock (_lock)

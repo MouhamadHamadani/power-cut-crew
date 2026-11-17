@@ -296,3 +296,20 @@ Screenshots (`-shot upgrades`): `upgrade_{shop,generator_panel,cable_tiers,cable
 ## Verification results (Prompt 09)
 
 Development build, `-netsim bad`. P2: host + 2 bot clients, 2 shifts of 240 s, `-verify`, one client leaves at 300 s: the host and the other client keep playing, verify OK (11 items, 3 streams, 55-60 fields), 0 errors; host upload 28.7 avg / 110.7 peak kbps (2 clients, short shifts; the 08 U1 figures were 119.6 / 323.1 with 3 clients and 600 s shifts, so this run is not a like-for-like comparison and a 3-client rerun was not possible: the machine ran out of memory). P3: host quits with 2 clients connected: both log "host left", load `MainMenu`, no exceptions. F8 markers from the clients arrive in the host's `moments-*.txt` as "(sent to host)".
+
+## Prompt 10: Beta 0.1
+
+New replicated state, all host-written: the puddles (`HazardNet`, one `NetworkList<PuddleState>` of at most 12 entries of 11 bytes, written only when a puddle appears, grows, lights or goes; positions rounded to 5 cm), the extinguisher (`Spraying` bool, `Charge` byte in 5 % steps), the shift's event (`EventKind`, `EventActive`), the run (`RunShift`, `RunLength`, `RunOver`, `RunScreen`, `RunSummaryData` written once per run) and three new fields in the shift summary. One new RPC pair: `Extinguisher.SprayRpc` (holder → host, the aim, at most every 0.2 s while the button is held; the host checks the holder and the pose with `ReleasePoseRule`) and `StopRpc`. Everything that makes a sound or an effect (spill, ignite, put out, event start, bonus) is an event raised on every machine from that state, so late joiners see the puddles and the fires.
+
+### Verification results (development build `Beta 0.1`, `-netsim bad` unless noted, headless bots)
+
+| Run | Result |
+|---|---|
+| R1: `-solo -host -bot -autostart -shifts 5`, 180 s shifts | 0 errors. All five shifts and the end-of-run screen (events: none, heatwave, sabotage, football, heatwave). The lone bot is weak on the dressed street: average uptime 6.3 %. The first try stopped after shift 1 (the bot walked into something on its way to the clipboard); `ShiftBot` now sidesteps when it makes no progress |
+| R2: host + 3 bots, 5 shifts of 150 s, client 1 leaves at 420 s | 0 errors, 0 exceptions on all four. Events: heatwave (shifts 2 and 5), sabotage (shift 3, breaker tripped), football (shift 4); 3 fires put out; run summary after shift 5. Host upload **77 kbps average, 279 kbps peak** (Prompt 08 baseline 119.6 / 323.1) |
+| R3: `-event heatwave -eventat 20`, host + 2 bots | 0 errors. Heatwave started at 20 s for 90 s; the hot generator lit a puddle twice, bots put out 2 of 3 fires. Host 62 / 134 kbps |
+| R4: `-event football -eventat 20`, host + 2 bots | 0 errors. Every building asked at once; the bots did not keep the street lit (no bonus). Host 39 / 106 kbps |
+| R5: `-event sabotage -eventat 40`, host + 2 bots | 0 errors. Neighbor warning, then a plugged cable was cut 8 s later. Host 56 / 140 kbps |
+| R6: `-spill -spillat 25 -breakdowns off`, host + 2 bots | 0 errors. The puddle was sparked 1.5 s later; a bot took the extinguisher and put it out. Host 62 / 139 kbps |
+
+**Known issue (older than this branch): a killed client takes the others with it.** On one PC, when a client process is killed (not when it leaves), Unity Transport on the host reports every connection as disconnected in the same update, and the other clients go back to the menu with "host left". It happens every time when the client dies about 45 s after joining and not when it dies about 25 s after joining; the Oct 25 playtest build of `main` (Prompt 09) does the same, so Prompt 10 did not cause it. A client that leaves (menu, `-duration`) is fine: R2 and Prompt 09's P2. To check before the playtests: two PCs, kill one client's process, see whether the third player stays. If it happens across PCs too, the next step is the Unity Transport settings (heartbeat / disconnect timeouts) or a newer transport.

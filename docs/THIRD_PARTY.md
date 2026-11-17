@@ -57,3 +57,13 @@ Prompt 04 (core loop: generator, fuel, cables) added **no packages**. The cable 
 
 Prompt 06 (readability) added **no packages and no downloaded assets**. The five status icons (moon, bulb, lightning bolt, angry face, arrow) are plain shapes drawn by `BuildingsSetup.GenerateIcons`
 (`Assets/_Project/Art/Icons/status_*.png`, white on transparent, tinted in the UI); they are ours and need no attribution. No emoji font is used. Key names in the controls card come from Unity's Input System.
+
+## Prompt 10 (Beta 0.1): downloaded assets
+
+Mirrors the third-party rows of `docs/ASSET_STATUS.md` (a test compares the two). No packages were added.
+
+| Name | License | Source | Used for |
+|---|---|---|---|
+| Kenney Impact Sounds 1.0 | CC0 1.0 | https://kenney.nl/assets/impact-sounds | 52 clips in `Assets/_Project/Audio/SFX/Kenney` (license text next to them) |
+| Poly Haven textures: Asphalt 02, Concrete Floor Worn 001, Corrugated Iron (1k, diffuse + normal) | CC0 1.0 | https://polyhaven.com/a/asphalt_02, https://polyhaven.com/a/concrete_floor_worn_001, https://polyhaven.com/a/corrugated_iron | road, pavements and corner fences of Street_01 (`Assets/_Project/Art/Textures/Street`) |
+| Poly Haven HDRI: Kloppenheim 02 (Pure Sky), 1k | CC0 1.0 | https://polyhaven.com/a/kloppenheim_02_puresky | the night sky of Street_01 |

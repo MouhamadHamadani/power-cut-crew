@@ -19,7 +19,9 @@
         "PowerCutCrew.Buildings",
         "PowerCutCrew.Shift",
         "PowerCutCrew.Breakdowns",
-        "PowerCutCrew.Economy"
+        "PowerCutCrew.Economy",
+        "PowerCutCrew.Audio",
+        "PowerCutCrew.Hazards"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

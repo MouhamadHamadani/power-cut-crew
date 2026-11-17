@@ -32,7 +32,12 @@
         "PowerCutCrew.Buildings",
         "PowerCutCrew.Shift",
         "PowerCutCrew.Breakdowns",
-        "PowerCutCrew.Economy"
+        "PowerCutCrew.Economy",
+        "PowerCutCrew.Audio",
+        "PowerCutCrew.Street",
+        "PowerCutCrew.Vfx",
+        "PowerCutCrew.Characters",
+        "PowerCutCrew.Hazards"
     ],
     "includePlatforms": [
         "Editor"

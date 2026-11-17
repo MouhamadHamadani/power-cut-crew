@@ -81,7 +81,24 @@ namespace PowerCutCrew.Buildings
         public bool Requesting => _running && Window == DemandWindow.Requesting;
 
         /// <summary>Amps it draws right now when powered: nothing while Quiet, the subscription while Requesting, 1.5 x during a spike.</summary>
-        public float Amps => Requesting ? Subscription * (Spiking ? _s.SpikeMultiplier : 1f) : 0f;
+        public float Amps => Requesting ? Subscription * (Spiking ? _s.SpikeMultiplier : 1f) * DemandScale : 0f;
+
+        /// <summary>A factor on what the building draws (not on what it pays for): later shifts of a run and a heatwave ask for more.</summary>
+        public float DemandScale { get; set; } = 1f;
+
+        /// <summary>Factors on how fast happiness falls in the dark: one for the shift's event (a football final doubles it), one for a fire next door.</summary>
+        public float FallScale { get; set; } = 1f;
+        public float FireFallScale { get; set; } = 1f;
+
+        /// <summary>Start requesting right now and keep it up for at least this long (the football final: everybody watches at once). True when a new request started.</summary>
+        public bool ForceRequest(float seconds)
+        {
+            if (!_running) { return false; }
+            bool started = Window != DemandWindow.Requesting;
+            if (started) { BeginRequest(); }
+            _windowLeft = Math.Max(_windowLeft, seconds);
+            return started;
+        }
 
         /// <summary>Seconds spent Requesting, and of those seconds how many were powered (the uptime numbers).</summary>
         public float RequestingSeconds { get; private set; }
@@ -156,7 +173,7 @@ namespace PowerCutCrew.Buildings
 
                 if (!Angry)
                 {
-                    Happiness = Math.Max(0f, Math.Min(100f, Happiness + (powered ? _s.HappinessRise : -_s.HappinessFall) * dt));
+                    Happiness = Math.Max(0f, Math.Min(100f, Happiness + (powered ? _s.HappinessRise : -_s.HappinessFall * FallScale * FireFallScale) * dt));
                     if (Happiness <= 0f)
                     {
                         Angry = true;

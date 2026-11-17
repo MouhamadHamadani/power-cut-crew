@@ -117,10 +117,13 @@ namespace PowerCutCrew.Net
             }
         }
 
+        /// <summary>The colour of a player slot (name tag, shirt, sleeves): four clearly different hues.</summary>
+        public static Color SlotColor(int slot) => Color.HSVToRGB((Mathf.Max(0, slot) * 0.23f + 0.05f) % 1f, 0.75f, 0.95f);
+
         private void ApplyLook()
         {
             int slot = Mathf.Max(0, _slot.Value);
-            Color color = Color.HSVToRGB((slot * 0.23f + 0.05f) % 1f, 0.75f, 0.95f);
+            Color color = SlotColor(slot);
             var block = new MaterialPropertyBlock();
             block.SetColor("_BaseColor", color);
             _bodyRenderer.SetPropertyBlock(block);

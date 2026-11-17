@@ -14,13 +14,20 @@ namespace PowerCutCrew.Editor
 
         public static void WindowsDevelopment()
         {
-            if (!BuildWindows()) { EditorApplication.Exit(1); }
+            if (!BuildWindows()) { Fail(); }
+        }
+
+        /// <summary>A failed build ends a batch run with exit code 1; in an open Editor it only logs (it must never close somebody's Editor).</summary>
+        private static void Fail()
+        {
+            UnityEngine.Debug.LogError("[Build] FAILED");
+            if (UnityEngine.Application.isBatchMode) { EditorApplication.Exit(1); }
         }
 
         /// <summary>A development build (as WindowsDevelopment) zipped for friends: Builds/PowerCutCrew-playtest-&lt;date&gt;.zip, without Logs and the Burst debug folder, with a README.txt.</summary>
         public static void PlaytestWindows()
         {
-            if (!BuildWindows()) { EditorApplication.Exit(1); return; }
+            if (!BuildWindows()) { Fail(); return; }
             string zip = $"Builds/PowerCutCrew-playtest-{DateTime.Now:yyyy-MM-dd}.zip";
             ZipBuild(OutputDir, zip, PlaytestReadme);
             Console.WriteLine($"[Build] playtest zip: {zip} ({new FileInfo(zip).Length / (1024 * 1024)} MB)");
@@ -37,6 +44,7 @@ namespace PowerCutCrew.Editor
                 {
                     "Assets/_Project/Scenes/Bootstrap.unity",
                     "Assets/_Project/Scenes/MainMenu.unity",
+                    "Assets/_Project/Scenes/Street_01.unity",
                     "Assets/_Project/Scenes/Street_Greybox.unity",
                 },
                 locationPathName = OutputDir + "/PowerCutCrew.exe",
@@ -49,6 +57,14 @@ namespace PowerCutCrew.Editor
                 File.Copy("steam_appid.txt", OutputDir + "/steam_appid.txt", true);
             }
             Console.WriteLine($"[Build] {report.summary.result}, {report.summary.totalErrors} errors, {report.summary.totalWarnings} warnings");
+            UnityEngine.Debug.Log($"[Build] {report.summary.result}, {report.summary.totalErrors} errors, {report.summary.totalWarnings} warnings, {report.summary.totalSize / (1024 * 1024)} MB");
+            foreach (var step in report.steps)
+            {
+                foreach (var m in step.messages)
+                {
+                    if (m.type == UnityEngine.LogType.Warning || m.type == UnityEngine.LogType.Error) { UnityEngine.Debug.Log($"[Build] {m.type} in {step.name}: {m.content}"); }
+                }
+            }
             return report.summary.result == BuildResult.Succeeded;
         }
 
@@ -78,10 +94,11 @@ namespace PowerCutCrew.Editor
         }
 
         public const string PlaytestReadme =
-@"POWER CUT CREW (playtest build)
-================================
+@"POWER CUT CREW - Beta 0.1 (playtest build)
+==========================================
 
 A co-op game about running the neighborhood generator during a blackout. 1 to 4 players. Failure is supposed to be funny.
+A run is five shifts that get harder. Fires, heatwaves, a football final and a rival crew are in this build.
 
 BEFORE YOU START
   - Steam must be running and you must be logged in. For Steam play, create a text file named steam_appid.txt next to PowerCutCrew.exe that contains only: 480
@@ -90,25 +107,31 @@ BEFORE YOU START
   - Unzip the whole folder first. Do not run the game from inside the zip.
 
 PLAY
-  1. Run PowerCutCrew.exe.
+  1. Run PowerCutCrew.exe. The main menu shows the version (Beta 0.1) in the bottom left corner.
   2. Alone: press 'Play solo'.
-  3. With friends: one person presses Play, then 'Host (Steam)'.
+  3. With friends over Steam: one person presses Play, then 'Host (Steam)'.
      The others join from Steam: right-click the host in the Steam friends list, 'Join Game'
      (or the host uses 'Invite to Game' and you accept).
-  4. In the street, walk to the clipboard and start the shift. Keep the lights on for as long as you can.
+     On the same network without Steam: one person presses Play, 'Host (Local)'; the others type the host's IP address and press 'Join'.
+  4. In the street, walk to the clipboard by the generator and start the shift. Keep the lights on for as long as you can.
 
 CONTROLS
   WASD move        Shift sprint     Ctrl crouch     Space jump
-  E or left click  use / grab / plug in             Q  drop        Right click  throw
-  H                help card        Esc  pause and settings         F8   'THAT WAS FUNNY' marker
+  E or left click  use / grab / plug in             Q  drop
+  Right click      throw; swing the wrench; hold it to spray the extinguisher
+  H                help card        Esc  pause and settings (volume, music, effects, mouse, language)
+  F8               'THAT WAS FUNNY' marker
+  F9               sound test (development builds only: plays every sound by name)
+  F1               network numbers (development builds only)
 
 THE F8 BUTTON
   Press F8 whenever something funny happens. It writes a note (time, shift time, your name, what just happened) into the Logs folder.
 
-WHEN YOU ARE DONE
-  Please send the whole 'Logs' folder (next to PowerCutCrew.exe) and answer the five questions you were sent.
+HOW TO REPORT
+  When you are done, send the whole 'Logs' folder (next to PowerCutCrew.exe) and answer the five questions you were sent.
   Where was the game confusing? What was the funniest moment? What was the most annoying moment?
   Was there a moment you wanted to quit? Would you play another round?
+  For a bug: what happened, where, the shift time on the clock, a screenshot if you can (Win+Shift+S), and press F8 right after it happens.
 
 Thank you for playing!
 ";

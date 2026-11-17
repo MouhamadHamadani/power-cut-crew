@@ -1,6 +1,6 @@
 # Power Cut Crew — Project Knowledge Base
 
-Updated Oct 17, 2026 · @Mouhamad
+Updated Nov 17, 2026 · @Mouhamad
 (Formerly working title "Generator Guys".)
 
 ## Overview
@@ -91,12 +91,13 @@ Systems:
 | Generator | Pull cord, fuel, load (amps), heat, overheat | Built (Prompts 01–04). Rated 10 A, 2 outlets |
 | Cables | Physics rope generator → building socket, plug / pop-out / snap | Built (Prompt 04) |
 | Buildings / subscribers | Demand windows, subscription amps, spikes, happiness, Angry, payment | Built (Prompt 05). 4 buildings: 5 + 5 + 5 + 10 A |
-| Fuel | Jerrycans, fuel drum; spills and fire later | Jerrycans + drum built; spills/fire not yet |
+| Fuel | Jerrycans, fuel drum; spills and fire | Built; spills, fire and the extinguisher **Proposed (Prompt 10)** |
 | Shift timer + score | Lobby → Countdown → Running → Summary, uptime, money, Angry count | Built (Prompt 05) |
 | Readability | Screen-space building markers, status icons, legend, controls card, first-shift tips | Built (Prompt 06) |
 | Breakdowns | Typed failures with a physical fix (3 types) | Built (Prompt 07): sputtering engine, broken fan belt, tripped breaker |
 | Economy / upgrades | Session wallet, upgrade shop between shifts, per-cable ratings, cable heat and melting | Built (Prompt 08) |
-| Events | Football final, wedding, heatwave, hospital, rival crew sabotage | Later |
+| Events | Football final, wedding, heatwave, hospital, rival crew sabotage | Heatwave, football final, rival crew **Proposed (Prompt 10)**; wedding and hospital later |
+| Run | Five shifts that get harder, then an end screen | **Proposed (Prompt 10)** |
 | Voice | Proximity voice chat | Later, optional |
 
 ### UI and readability (Prompt 06)
@@ -249,7 +250,18 @@ The loop:
 | 07 | Breakdowns (3 types) | Done (Oct 18-24): see `docs/prompts/prompt-07-breakdowns.md` |
 | 08 | Upgrades between shifts + per-cable ratings and melting | Done (Oct 24): see `docs/prompts/prompt-08-upgrades.md`; U1 host upload 119.6 avg / 323.1 peak kbps |
 | 09 | Playtest build: balance from income profiles, solo, pause / settings, F8 markers + recap, playtest zip | Done (Oct 25): EditMode 286 + PlayMode 28 green. Bot runs on `bad`: P2 host + 2 bots, 2 shifts of 240 s, one bot leaves at 300 s: run continues, verify OK, 0 errors, host upload 28.7 avg / 110.7 peak kbps (2 clients and 4-minute shifts, so not comparable with U1's 3 clients); P3 host quits with 2 clients: both back at the menu with "host left", 0 exceptions; P1 solo bot: see the solo decision |
+| 10 | Beta 0.1: audio (mixer, 68 cues, F9 sound test), Blender-scripted props, Street_01 (Beirut at night, overhead cables, mood lighting), VFX, crew bodies and hands, spills / fire / extinguisher, shift events, five-shift run, credits, test plan | Done (Nov 17): see the Prompt 10 report and `docs/BETA_TEST_PLAN.md` |
 | 06c | Play Solo NullReferenceException fix: `NetSession` only existed after the Bootstrap scene; now created on demand from `Resources/NetworkSession`, readable error + Arabic string, validation of the Play panel | Done (Oct 25): EditMode 286 + PlayMode 30 green, host + 3 bots `bad` clean |
+
+### Beta 0.1 (Prompt 10): Proposed, for Mouhamad to confirm
+
+Everything below is built and on by default; every number is in a tuning asset. Confirm, change or drop each one after the first playtests.
+
+- **Spills and fire** (`HazardTuning`). Pouring from more than 2.2 m from the tank cap spills part of the fuel (60 % at twice the distance); a nearly full can (60 %+) that lands faster than 4.2 m/s spills 12 % (more when faster). Fuel lies in puddles (radius 0.45 to 1.6 m, at most 12) that dry after 60 s. A spark within 1 m (breaker bang, plug popping out, a melting cable) or a generator over heat 90 within 1.2 m lights a puddle; fire walks to touching puddles after 1.5 s and burns out after 20 s. A fire within 2.5 m heats the generator by 2 a second; buildings within 7 m lose patience twice as fast; players in a fire stumble (45 % speed). **Nobody is ever hurt.** The extinguisher hangs by the crate: hold right click to spray (3 m ahead, 1.3 m wide), about 1.6 s puts a fire out, 6 s of charge, refilled at the red hook. The HUD shows a red FIRE bar while anything burns, and the legend has a fire row.
+- **Shift events** (`ShiftTuning`, `ShiftEventDirector`): one per shift at most, none on the first shift of a run, never the same twice in a row, seeded. Heatwave: demand x1.35 and generator cooling x0.8 for 90 s. Football final: for 60 s every building asks at once and loses patience twice as fast; at 90 % uptime during it the final pays a bonus of half what it earned. Rival crew: a neighbor shouts a warning, 8 s later a plugged cable is cut (or the breaker trips when nothing is plugged in). Banner (5 s) and stinger, then a chip while it lasts.
+- **The run**: 5 shifts; every shift the buildings draw 8 % more than in the first (they pay the same), every second shift one more building may ask at the same time; after the last shift the host opens the end-of-run screen (money, average uptime, breakdowns fixed, cables melted, fires put out, best and worst shift with their first F8 moment). "Play again" starts a new run in the same session (wallet and upgrades stay). Solo uses the solo preset on every shift.
+- **Economy against the run** (`BetaTests.AFiveShiftRunLeavesUpgradesForTheNextRun`): at the Average profile (540 a shift, +6 % per upgrade) the cheapest-first buyer has most but not all of the tree after a 5-shift run and finishes it in the second run (shift 6 to 10 of the session). Payment does not depend on the demand scale, so the run's harder shifts do not change income; **no price was changed**.
+- **Neighbors' voices**: grumble, shout, thanks, pay-up moods with mumble placeholders until real lines are recorded (`docs/MISSING_ASSETS.md`).
 
 ### Solo mode (Prompt 09)
 
@@ -305,3 +317,6 @@ Figures are third-party estimates as of October 2026; sources are listed in the 
 - [ ] Host "Save game" button for upgrades (later)
 - [x] Upgrade prices vs. shift income: set by the economy simulation (full tree in 7 shifts at 570 + 6 % per upgrade); re-check with real playtests, the bots earn little today
 - [ ] Who are the 3–5 friends for weekly playtests
+- [ ] Prompt 10 Proposed items: spills and fire, the three events, the five-shift run (see "Beta 0.1" above): keep, tune or drop?
+- [ ] AI-generated models (Meshy, Hunyuan, Tripo): allowed or not? Beta 0.1 uses only scripted models
+- [ ] Skinned characters: download Quaternius (or Kenney Mini Characters) by hand to replace the box-limb crew?

@@ -2,6 +2,7 @@ using System;
 using PowerCutCrew.Breakdowns;
 using PowerCutCrew.Buildings;
 using PowerCutCrew.Cables;
+using PowerCutCrew.Core;
 using PowerCutCrew.Economy;
 using PowerCutCrew.Net;
 using Unity.Netcode;
@@ -22,9 +23,15 @@ namespace PowerCutCrew.Shift
         public int BreakdownsFixed;
         public float AvgFixSeconds;
         public int CablesMelted;
+        public int FiresPutOut;
+        public byte Event;
+        public int Bonus;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
+            serializer.SerializeValue(ref FiresPutOut);
+            serializer.SerializeValue(ref Event);
+            serializer.SerializeValue(ref Bonus);
             serializer.SerializeValue(ref UptimePercent);
             serializer.SerializeValue(ref Money);
             serializer.SerializeValue(ref AngryBuildings);
@@ -40,7 +47,41 @@ namespace PowerCutCrew.Shift
         public bool Equals(ShiftSummaryData o)
         {
             return UptimePercent.Equals(o.UptimePercent) && Money == o.Money && AngryBuildings == o.AngryBuildings && Overheats == o.Overheats
-                && Snaps == o.Snaps && FailedPulls == o.FailedPulls && Verdict == o.Verdict && BreakdownsFixed == o.BreakdownsFixed && AvgFixSeconds.Equals(o.AvgFixSeconds) && CablesMelted == o.CablesMelted;
+                && Snaps == o.Snaps && FailedPulls == o.FailedPulls && Verdict == o.Verdict && BreakdownsFixed == o.BreakdownsFixed && AvgFixSeconds.Equals(o.AvgFixSeconds) && CablesMelted == o.CablesMelted
+                && FiresPutOut == o.FiresPutOut && Event == o.Event && Bonus == o.Bonus;
+        }
+    }
+
+    /// <summary>The numbers on the end-of-run screen, as a NetworkVariable (written once when the last shift of a run ends).</summary>
+    public struct RunSummaryData : INetworkSerializable, IEquatable<RunSummaryData>
+    {
+        public int Shifts, TotalMoney, BreakdownsFixed, CablesMelted, FiresPutOut;
+        public float AverageUptime, BestUptime, WorstUptime;
+        public byte BestShift, WorstShift;
+        /// <summary>Shift clock (seconds) of an F8 marker in the best / worst shift; negative when nobody pressed F8 in it.</summary>
+        public float BestMoment, WorstMoment;
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref Shifts);
+            serializer.SerializeValue(ref TotalMoney);
+            serializer.SerializeValue(ref BreakdownsFixed);
+            serializer.SerializeValue(ref CablesMelted);
+            serializer.SerializeValue(ref FiresPutOut);
+            serializer.SerializeValue(ref AverageUptime);
+            serializer.SerializeValue(ref BestUptime);
+            serializer.SerializeValue(ref WorstUptime);
+            serializer.SerializeValue(ref BestShift);
+            serializer.SerializeValue(ref WorstShift);
+            serializer.SerializeValue(ref BestMoment);
+            serializer.SerializeValue(ref WorstMoment);
+        }
+
+        public bool Equals(RunSummaryData o)
+        {
+            return Shifts == o.Shifts && TotalMoney == o.TotalMoney && BreakdownsFixed == o.BreakdownsFixed && CablesMelted == o.CablesMelted && FiresPutOut == o.FiresPutOut
+                && AverageUptime.Equals(o.AverageUptime) && BestUptime.Equals(o.BestUptime) && WorstUptime.Equals(o.WorstUptime) && BestShift == o.BestShift && WorstShift == o.WorstShift
+                && BestMoment.Equals(o.BestMoment) && WorstMoment.Equals(o.WorstMoment);
         }
     }
 
@@ -54,6 +95,21 @@ namespace PowerCutCrew.Shift
         /// <summary>The shift of this process (the host's when two network managers live in one process, as in tests).</summary>
         public static ShiftNet Instance { get; private set; }
 
+        /// <summary>Every machine: the shift went from one state to another.</summary>
+        public static event Action<ShiftState, ShiftState> StateChanged;
+
+        /// <summary>Every machine: the countdown shows a new number (3, 2, 1).</summary>
+        public static event Action<int> CountdownTick;
+
+        /// <summary>Every machine: the wallet grew by this much (a building paid).</summary>
+        public static event Action<int> MoneyEarned;
+
+        /// <summary>Every machine: the shift's event started (true) or ended (false).</summary>
+        public static event Action<ShiftEventKind, bool> EventChanged;
+
+        /// <summary>Every machine: the football final paid its bonus.</summary>
+        public static event Action<int> BonusPaid;
+
         [SerializeField] private ShiftHud _hudPrefab;
 
         private readonly NetworkVariable<byte> _state = new NetworkVariable<byte>((byte)ShiftState.Lobby);
@@ -63,8 +119,38 @@ namespace PowerCutCrew.Shift
         private readonly NetworkVariable<int> _shiftNumber = new NetworkVariable<int>(0);
         private readonly NetworkVariable<ShiftSummaryData> _summary = new NetworkVariable<ShiftSummaryData>();
 
+        private readonly NetworkVariable<byte> _eventKind = new NetworkVariable<byte>(0);
+        private readonly NetworkVariable<bool> _eventActive = new NetworkVariable<bool>(false);
+        private readonly NetworkVariable<byte> _runShift = new NetworkVariable<byte>(1);
+        private readonly NetworkVariable<byte> _runLength = new NetworkVariable<byte>(5);
+        private readonly NetworkVariable<bool> _runOver = new NetworkVariable<bool>(false);
+        private readonly NetworkVariable<bool> _runScreen = new NetworkVariable<bool>(false);
+        private readonly NetworkVariable<RunSummaryData> _runSummary = new NetworkVariable<RunSummaryData>();
+
         private ShiftModel _model;
         private BuildingDirector _director;
+        private RunModel _run;
+        private ShiftEventDirector _events;
+        private ShiftEventKind _lastEvent;
+        private readonly System.Collections.Generic.List<int> _runSessionShifts = new System.Collections.Generic.List<int>();
+        private int _bonusPaid;
+        private int _normalRequesting = -1;
+
+        /// <summary>The event of the current shift (None before it is announced) and whether it is on right now.</summary>
+        public ShiftEventKind EventKind => (ShiftEventKind)_eventKind.Value;
+        public bool EventActive => _eventActive.Value;
+
+        /// <summary>The shift of the run that is being played (1 to <see cref="RunLength"/>).</summary>
+        public int RunShift => _runShift.Value;
+        public int RunLength => _runLength.Value;
+
+        /// <summary>The last shift of the run is over: the end-of-run screen can be shown.</summary>
+        public bool RunOver => _runOver.Value;
+        public bool RunScreen => _runScreen.Value;
+        public RunSummaryData Run => _runSummary.Value;
+
+        /// <summary>Host: the event rules (tests and the bots look).</summary>
+        public ShiftEventDirector Events => _events;
         private float _moneyExact;   // what the buildings paid this shift
         private int _baseMelts;
         public readonly int[] MeltsByOutlet = new int[UpgradeId.CableSlots];
@@ -96,11 +182,25 @@ namespace PowerCutCrew.Shift
         public override void OnNetworkSpawn()
         {
             if (IsServer || Instance == null || !Instance.IsServer) { Instance = this; }
+            _state.OnValueChanged += (previous, now) =>
+            {
+                if (Instance != this) { return; }
+                StreetState.PowerCut = (ShiftState)now == ShiftState.Running;
+                StateChanged?.Invoke((ShiftState)previous, (ShiftState)now);
+            };
+            if (Instance == this) { StreetState.PowerCut = (ShiftState)_state.Value == ShiftState.Running; }
+            _countdown.OnValueChanged += (previous, now) => { if (Instance == this && now > 0) { CountdownTick?.Invoke(now); } };
+            _money.OnValueChanged += (previous, now) => { if (Instance == this && now > previous) { MoneyEarned?.Invoke(now - previous); } };
             if (IsServer)
             {
                 _model = new ShiftModel(ShiftTuning.Instance.Duration, ShiftTuning.Instance.CountdownSeconds);
                 _timeLeft.Value = _model.TimeLeft;
+                _run = new RunModel(ShiftTuning.Instance.ToRunSettings());
+                _events = new ShiftEventDirector(ShiftTuning.Instance.ToEventSettings(), LaunchArgs.Seed * 97 + 3);
+                _runLength.Value = (byte)_run.Length;
+                _runShift.Value = (byte)_run.ShiftInRun;
             }
+            _eventActive.OnValueChanged += (previous, now) => { if (Instance == this) { EventChanged?.Invoke(EventKind, now); } };
             if (IsServer)
             {
                 BreakdownNet.Started += OnBreakdownStarted;
@@ -117,7 +217,7 @@ namespace PowerCutCrew.Shift
         public override void OnNetworkDespawn()
         {
             if (IsServer) { BreakdownNet.Started -= OnBreakdownStarted; CableNet.Melted -= OnCableMelted; }
-            if (Instance == this) { Instance = null; }
+            if (Instance == this) { Instance = null; StreetState.PowerCut = false; }
             if (_hud != null) { Destroy(_hud.gameObject); }
         }
 
@@ -139,7 +239,25 @@ namespace PowerCutCrew.Shift
         {
             if (!IsServer || _model == null || _model.State != ShiftState.Summary) { return false; }
             if (Upgrades != null) { Upgrades.HostSetShop(false); }
+            if (_run.Finished)
+            {
+                // "Play again": a new run in the same session (the wallet and the upgrades are the session's and stay)
+                _run.Reset();
+                _runSessionShifts.Clear();
+                _lastEvent = ShiftEventKind.None;
+                _runOver.Value = false;
+                _runScreen.Value = false;
+                Debug.Log("[Run] a new run begins");
+            }
             ResetEverything();
+            return true;
+        }
+
+        /// <summary>Host: show everybody the end-of-run screen (only after the last shift of a run).</summary>
+        public bool HostShowRun()
+        {
+            if (!IsServer || !_runOver.Value) { return false; }
+            _runScreen.Value = true;
             return true;
         }
 
@@ -152,6 +270,10 @@ namespace PowerCutCrew.Shift
             }
             CoreLoopWorld.ResetStreet();
             if (BreakdownNet.Instance != null) { BreakdownNet.Instance.HostReset(); }
+            if (Hazards.HazardNet.Instance != null && Hazards.HazardNet.Instance.IsServer) { Hazards.HazardNet.Instance.HostReset(); }
+            StopEvent();
+            _eventKind.Value = 0;
+            _runShift.Value = (byte)_run.ShiftInRun;
             _model.Reset();
             _moneyExact = 0f;
             _summary.Value = default;
@@ -175,10 +297,13 @@ namespace PowerCutCrew.Shift
             if ((e & ShiftEvent.Started) != 0) { BeginShift(); }
             if (_model.State == ShiftState.Running && _director != null)
             {
+                Uptime(out float wantedBefore, out float poweredBefore);
                 float paid = _director.Tick(dt);
                 _moneyExact += paid;
                 if (Upgrades != null && Upgrades.Wallet != null) { Upgrades.Wallet.Earn(paid); }
                 TrackOverload();
+                Uptime(out float wantedAfter, out float poweredAfter);
+                TickEvent(dt, wantedAfter - wantedBefore, poweredAfter - poweredBefore, paid);
             }
             if ((e & ShiftEvent.Ended) != 0) { EndShift(); }
             PublishState(e != ShiftEvent.None);
@@ -189,10 +314,135 @@ namespace PowerCutCrew.Shift
         /// <summary>Host, doc screenshots: the shift ends at the next step (the summary, the shop).</summary>
         public void HostDevEndNow() => _forceEnd = true;
 
+        /// <summary>Host, doc screenshots: start this event right now.</summary>
+        public void HostDevEvent(ShiftEventKind kind)
+        {
+            if (IsServer && _events != null && _model.State == ShiftState.Running) { _events.Begin(kind, _model.TimeLeft + 1f, 0f); }
+        }
+
+        // ---------- host: the run and the shift's event ----------
+
+        private void Uptime(out float wanted, out float powered)
+        {
+            wanted = powered = 0f;
+            foreach (BuildingModel m in _director.Group.Models)
+            {
+                wanted += m.RequestingSeconds;
+                powered += m.PoweredRequestingSeconds;
+            }
+        }
+
+        private void ApplyScales()
+        {
+            float demand = _run.DemandScale(_run.ShiftInRun) * _events.DemandScale;
+            foreach (BuildingModel m in _director.Group.Models)
+            {
+                m.DemandScale = demand;
+                m.FallScale = _events.AngerScale;
+            }
+            Generator.GeneratorNet gen = Generator.GeneratorNet.Instance;
+            if (gen != null && gen.Model != null) { gen.Model.CoolingScale = _events.CoolingScale; }
+        }
+
+        private void TickEvent(float dt, float wanted, float powered, float paid)
+        {
+            EventStep step = _events.Tick(dt, wanted, powered, paid);
+            ApplyScales();
+            if (step.Started)
+            {
+                _eventKind.Value = (byte)_events.Kind;
+                _eventActive.Value = true;
+                NetMetrics.Count("events");
+                NetMetrics.Count("event_" + ShiftEventDirector.Name(_events.Kind));
+                Debug.Log($"[Event] {_events.Kind} starts at {_model.Duration - _model.TimeLeft:F0} s for {_events.TimeLeft:F0} s");
+                if (_events.Kind == ShiftEventKind.Football)
+                {
+                    // everybody watches the final: every building asks at once, however many usually may
+                    _normalRequesting = _director.Group.MaxRequesting;
+                    _director.Group.MaxRequesting = _director.Group.Count;
+                    foreach (BuildingModel m in _director.Group.Models) { m.ForceRequest(_events.TimeLeft); }
+                }
+                else if (_events.Kind == ShiftEventKind.Sabotage)
+                {
+                    // the warning: a neighbor saw somebody at the cables
+                    foreach (BuildingNet b in BuildingNet.All)
+                    {
+                        if (b != null && b.IsServer && b.IsSpawned && b.Model != null) { b.HostShowBubble(BubbleTrigger.Sabotage, _bubbleRng); break; }
+                    }
+                }
+            }
+            if (step.Strike) { Sabotage(); }
+            if (step.Bonus > 0f)
+            {
+                _moneyExact += step.Bonus;
+                _bonusPaid += Mathf.FloorToInt(step.Bonus);
+                if (Upgrades != null && Upgrades.Wallet != null) { Upgrades.Wallet.Earn(step.Bonus); }
+                NetMetrics.Count("footballBonus");
+                Debug.Log($"[Event] the final stayed lit ({_events.EventUptime:F0} % uptime): bonus {step.Bonus:F0}");
+                BonusRpc(Mathf.FloorToInt(step.Bonus));
+            }
+            if (step.Ended)
+            {
+                Debug.Log($"[Event] {_events.Kind} is over (uptime during it {_events.EventUptime:F0} %)");
+                StopEvent();
+            }
+        }
+
+        /// <summary>The rival crew strikes: a plugged cable is cut, or, when none is plugged in, the breaker trips.</summary>
+        private void Sabotage()
+        {
+            var plugged = new System.Collections.Generic.List<CableNet>();
+            foreach (CableNet c in CableNet.All)
+            {
+                if (c != null && c.IsServer && c.State == CableState.Plugged) { plugged.Add(c); }
+            }
+            if (plugged.Count > 0 && plugged[_bubbleRng.Next(plugged.Count)].HostCut())
+            {
+                NetMetrics.Count("sabotageCuts");
+                Debug.Log("[Event] sabotage: a cable was cut");
+                return;
+            }
+            BreakdownNet breakdowns = BreakdownNet.Instance;
+            bool tripped = breakdowns != null && breakdowns.IsServer && breakdowns.HostForce(BreakdownType.Breaker);
+            NetMetrics.Count(tripped ? "sabotageTrips" : "sabotageNothing");
+            Debug.Log(tripped ? "[Event] sabotage: the breaker was tripped" : "[Event] sabotage: nothing to cut and the breaker is already down");
+        }
+
+        private void StopEvent()
+        {
+            if (_events != null) { _events.Stop(); }
+            if (_eventActive.Value) { _eventActive.Value = false; }
+            if (_director != null)
+            {
+                if (_normalRequesting >= 0) { _director.Group.MaxRequesting = _normalRequesting; }
+                foreach (BuildingModel m in _director.Group.Models) { m.FallScale = 1f; }
+            }
+            _normalRequesting = -1;
+            Generator.GeneratorNet gen = Generator.GeneratorNet.Instance;
+            if (gen != null && gen.Model != null) { gen.Model.CoolingScale = 1f; }
+        }
+
+        [Rpc(SendTo.Everyone)]
+        private void BonusRpc(int amount)
+        {
+            if (Instance == this) { BonusPaid?.Invoke(amount); }
+        }
+
         private void BeginShift()
         {
-            _director = new BuildingDirector(LaunchArgs.Seed * 31 + 7);
+            int shiftInRun = _run.ShiftInRun;
+            _runShift.Value = (byte)shiftInRun;
+            _director = new BuildingDirector(LaunchArgs.Seed * 31 + 7 + (shiftInRun - 1) * 1013, _run.ExtraRequests(shiftInRun));
             _director.Begin();
+            ShiftEventKind forced = ShiftEventDirector.Parse(LaunchArgs.Get("-event"));
+            ShiftEventKind kind = _events.Pick(shiftInRun, _lastEvent, forced);
+            _events.Begin(kind, _model.Duration, forced != ShiftEventKind.None || LaunchArgs.Has("-eventat") ? LaunchArgs.GetFloat("-eventat", 20f) : -1f);
+            _lastEvent = kind;
+            _eventKind.Value = 0;   // a surprise until it starts
+            _bonusPaid = 0;
+            ApplyScales();
+            if (Hazards.HazardNet.Instance != null && Hazards.HazardNet.Instance.IsServer) { Hazards.HazardNet.Instance.HostBeginShift(); }
+            Debug.Log($"[Run] shift {shiftInRun} of {_run.Length}: demand x{_run.DemandScale(shiftInRun):F2}, {_director.Group.MaxRequesting} buildings may ask at once, event {kind}{(kind != ShiftEventKind.None ? $" at {_events.StartsAt:F0} s" : "")}");
             _bubbleRng = new System.Random(LaunchArgs.Seed * 71 + 5);
             if (BreakdownNet.Instance != null && BreakdownNet.Instance.IsServer) { BreakdownNet.Instance.HostBeginShift(); }
             _moneyExact = 0f;
@@ -243,13 +493,33 @@ namespace PowerCutCrew.Shift
                 Snaps = NetMetrics.GetCount("snaps") - _baseSnaps,
                 FailedPulls = NetMetrics.GetCount("pullsFail") - _baseFailedPulls,
                 Verdict = (byte)ShiftModel.Verdict(uptime, t.LovedFrom, t.GoodFrom, t.MehFrom),
+                FiresPutOut = Hazards.HazardNet.Instance != null && Hazards.HazardNet.Instance.IsServer ? Hazards.HazardNet.Instance.FiresPutOut : 0,
+                Event = (byte)_lastEvent,
+                Bonus = _bonusPaid,
             };
+            StopEvent();
             _summary.Value = summary;
+            _runSessionShifts.Add(_shiftsStarted);
+            if (_run.Add(summary.UptimePercent, summary.Money, summary.BreakdownsFixed, summary.CablesMelted, summary.FiresPutOut))
+            {
+                RunTotals totals = _run.Totals;
+                MomentRecorder moments = MomentRecorder.Instance;
+                _runSummary.Value = new RunSummaryData
+                {
+                    Shifts = totals.Shifts, TotalMoney = totals.TotalMoney, BreakdownsFixed = totals.BreakdownsFixed, CablesMelted = totals.CablesMelted, FiresPutOut = totals.FiresPutOut,
+                    AverageUptime = Mathf.Round(totals.AverageUptime * 10f) / 10f,
+                    BestShift = (byte)totals.BestShift, BestUptime = totals.BestUptime, WorstShift = (byte)totals.WorstShift, WorstUptime = totals.WorstUptime,
+                    BestMoment = moments != null ? moments.FirstMarkIn(_runSessionShifts[totals.BestShift - 1]) : -1f,
+                    WorstMoment = moments != null ? moments.FirstMarkIn(_runSessionShifts[totals.WorstShift - 1]) : -1f,
+                };
+                _runOver.Value = true;
+                Debug.Log($"[Run] over after {totals.Shifts} shifts: money {totals.TotalMoney}, average uptime {totals.AverageUptime:F1} %, breakdowns fixed {totals.BreakdownsFixed}, cables melted {totals.CablesMelted}, fires put out {totals.FiresPutOut}, best shift {totals.BestShift} ({totals.BestUptime:F1} %), worst shift {totals.WorstShift} ({totals.WorstUptime:F1} %)");
+            }
             NetMetrics.Sample("shiftUptimePct", summary.UptimePercent);
             NetMetrics.Sample("shiftMoney", summary.Money);
             NetMetrics.Sample("shiftAngry", summary.AngryBuildings);
             if (breakdowns != null) { breakdowns.HostEndShift(); }
-            Debug.Log($"[Shift] over: uptime {summary.UptimePercent:F1} %, money {summary.Money}, angry {summary.AngryBuildings}, overheats {summary.Overheats}, snaps {summary.Snaps}, failed pulls {summary.FailedPulls}, breakdowns fixed {summary.BreakdownsFixed} (average fix {summary.AvgFixSeconds:F1} s), cables melted {summary.CablesMelted}, wallet {(Upgrades != null && Upgrades.Wallet != null ? Upgrades.Wallet.Shown : 0)}");
+            Debug.Log($"[Shift] over: uptime {summary.UptimePercent:F1} %, money {summary.Money}, angry {summary.AngryBuildings}, overheats {summary.Overheats}, snaps {summary.Snaps}, failed pulls {summary.FailedPulls}, breakdowns fixed {summary.BreakdownsFixed} (average fix {summary.AvgFixSeconds:F1} s), cables melted {summary.CablesMelted}, fires put out {summary.FiresPutOut}, event {(ShiftEventKind)summary.Event}, bonus {summary.Bonus}, wallet {(Upgrades != null && Upgrades.Wallet != null ? Upgrades.Wallet.Shown : 0)}");
             if (_director != null) { _director.End(); _director = null; }
         }
 

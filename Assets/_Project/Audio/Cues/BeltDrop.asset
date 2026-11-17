@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0105e616ce3356f4685fb8dec797fa47, type: 3}
+  m_Name: BeltDrop
+  m_EditorClassIdentifier: PowerCutCrew.Audio::PowerCutCrew.Audio.SoundCue
+  Clips:
+  - {fileID: 8300000, guid: 51beb32ca07f7f1439ccb2f458a24c22, type: 3}
+  - {fileID: 8300000, guid: 699d8e59b61483541851f4c5d09cf234, type: 3}
+  - {fileID: 8300000, guid: 7f816a32d55533543b61394eaf634db1, type: 3}
+  Bus: 2
+  Spatial: 1
+  Loop: 0
+  DucksMusic: 0
+  Volume: 0.8
+  VolumeJitter: 0.08
+  PitchJitter: 0.08
+  MinInterval: -1
+  Source: Kenney Impact Sounds (CC0)
+  Placeholder: 0

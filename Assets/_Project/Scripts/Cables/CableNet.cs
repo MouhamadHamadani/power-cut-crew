@@ -197,6 +197,12 @@ namespace PowerCutCrew.Cables
             All.Add(this);
             // a plugged plug must not block the look-ray: the socket behind it is what you interact with to unplug
             _state.OnValueChanged += (previous, now) => _item.SetRaycastable((CableState)now != CableState.Plugged);
+            _state.OnValueChanged += (previous, now) => StateSound((CableState)previous, (CableState)now);
+            _heat.OnValueChanged += (previous, now) =>
+            {
+                float smoke = CableTuning.Instance.SmokeHeat;
+                if (previous < smoke && now >= smoke && now < 100 && Speaks) { Sound?.Invoke(CableSound.Sizzle, transform.position); }
+            };
             if ((CableState)_state.Value == CableState.Plugged) { _item.SetRaycastable(false); }
             // metric: how far the plug in the holder's hand (local copy) is from the socket when the host confirms the plug-in
             _socket.OnValueChanged += (previous, now) =>
@@ -213,6 +219,21 @@ namespace PowerCutCrew.Cables
                     if (rb != null) { rb.isKinematic = true; }
                 }
             }
+        }
+
+        /// <summary>The copy that makes the sounds in this process (the host's when two network managers share it, as in tests).</summary>
+        private bool Speaks => IsServer || NetworkManager == null || !NetworkManager.IsServer;
+
+        private float _snapSoundAt;
+
+        /// <summary>Every machine: what a change of state sounds like (plug in, unplug, pop-out; a snap is told from a melt a moment later).</summary>
+        private void StateSound(CableState previous, CableState now)
+        {
+            if (!Speaks) { return; }
+            if (now == CableState.Plugged) { Sound?.Invoke(CableSound.PlugIn, transform.position); }
+            else if (previous == CableState.Plugged && now == CableState.Held) { Sound?.Invoke(CableSound.PlugOut, transform.position); }
+            else if (previous == CableState.Plugged && now == CableState.Loose) { Sound?.Invoke(CableSound.PopOut, transform.position); }
+            else if (now == CableState.Snapped) { _snapSoundAt = Time.time + 0.25f; }
         }
 
         /// <summary>Players walk through cables: their kinematic push capsule would fling the light rope and pop the plug out of its socket.</summary>
@@ -485,11 +506,19 @@ namespace PowerCutCrew.Cables
         }
 
         /// <summary>Host: too many amps for too long. The snap path runs with another reason: the generator end of the rope drops, the plug stays in its socket (dead, no longer blocking it), the building goes dark, and the usual timers bring a fresh cable.</summary>
-        private void HostOnMelted()
+        /// <summary>Host: somebody cut this plugged cable (the rival crew). It drops like a melted one, but it is a snap, not a melt: nothing was overloaded.</summary>
+        public bool HostCut()
+        {
+            if (!IsServer || _model == null || _model.State != CableState.Plugged) { return false; }
+            HostOnMelted(true);
+            return true;
+        }
+
+        private void HostOnMelted(bool cut = false)
         {
             int socketId = _model.SocketId;
             if (!_model.Melt()) { return; }
-            _melted = true;
+            _melted = !cut;
             ulong holder = _item.HolderClientId;
             if (_joints[1] != null) { Destroy(_joints[1]); _joints[1] = null; }
             _item.ServerSetLocked(true);
@@ -498,6 +527,13 @@ namespace PowerCutCrew.Cables
             foreach (Collider c in GetComponents<Collider>()) { c.enabled = false; }
             _snapIndex.Value = 1;
             PublishState();
+            if (cut)
+            {
+                NetMetrics.Count("cablesCut");
+                NetMetrics.Count("snaps");
+                Debug.Log($"[Cable] outlet {Outlet} CUT (sabotage), plug stays in the socket");
+                return;
+            }
             _heat.Value = 100;
             NetMetrics.Count("cablesMelted");
             NetMetrics.Count("cableMelted_outlet" + Outlet);
@@ -509,6 +545,7 @@ namespace PowerCutCrew.Cables
         [Rpc(SendTo.Everyone)]
         private void MeltedRpc()
         {
+            _melted = true;
             Sound?.Invoke(CableSound.Pop, transform.position);
             EnsureFx();
             EmitFx(_sparks, transform.position, 40);
@@ -879,7 +916,16 @@ namespace PowerCutCrew.Cables
             {
                 _shownTier = tier;
                 _tube = new CableTubeMesh(t.TubeSides, t.TubeRadius * t.TierRadius[Mathf.Clamp(tier, 0, t.TierRadius.Length - 1)], _tubeLongest);
-                if (_plugTierMaterials != null && tier < _plugTierMaterials.Length && _plugTierMaterials[tier] != null && _item.VisualRoot != null)
+                if (_item.VisualRoot != null && _item.VisualRoot.Find("PlugTier0") != null)
+                {
+                    // the plug models: one child per tier (white thin, orange, thick black); a copy in the hand is made from the visual, so it shows the same one
+                    for (int i = 0; i < t.TierColors.Length; i++)
+                    {
+                        Transform art = _item.VisualRoot.Find("PlugTier" + i);
+                        if (art != null && art.gameObject.activeSelf != (i == tier)) { art.gameObject.SetActive(i == tier); }
+                    }
+                }
+                else if (_plugTierMaterials != null && tier < _plugTierMaterials.Length && _plugTierMaterials[tier] != null && _item.VisualRoot != null)
                 {
                     foreach (Renderer r in _item.VisualRoot.GetComponentsInChildren<Renderer>()) { r.sharedMaterial = _plugTierMaterials[tier]; }
                 }
@@ -897,13 +943,20 @@ namespace PowerCutCrew.Cables
             _tubeMaterial.SetColor("_BaseColor", color);
             _tubeMaterial.color = color;
             bool glowing = heat >= t.GlowHeat;
-            if (glowing) { _tubeMaterial.EnableKeyword("_EMISSION"); } else { _tubeMaterial.DisableKeyword("_EMISSION"); }
-            _tubeMaterial.SetColor("_EmissionColor", glowing ? hot * (1f + 2.5f * g) : Color.black);
+            // a cold cable still glows a little: playable cables must stand out from the street's dead overhead wires
+            Color idle = Color.Lerp(baseColor, new Color(1f, 0.79f, 0.24f), 0.5f) * t.IdleGlow;
+            if (glowing || t.IdleGlow > 0f) { _tubeMaterial.EnableKeyword("_EMISSION"); } else { _tubeMaterial.DisableKeyword("_EMISSION"); }
+            _tubeMaterial.SetColor("_EmissionColor", glowing ? hot * (1f + 2.5f * g) : idle);
             if (heat >= t.SmokeHeat) { EnsureFx(); }
         }
 
         private void Update()
         {
+            if (_snapSoundAt > 0f && Time.time >= _snapSoundAt)
+            {
+                _snapSoundAt = 0f;
+                if (!_melted) { Sound?.Invoke(CableSound.Snap, transform.position); }   // a melt already made its pop
+            }
             if (_smoke == null || _bodies == null) { return; }
             bool smoking = Heat >= CableTuning.Instance.SmokeHeat && State != CableState.Snapped;
             ParticleSystem.EmissionModule se = _smoke.emission, pe = _sparks.emission;
@@ -1001,7 +1054,7 @@ namespace PowerCutCrew.Cables
     }
 
     /// <summary>What a cable sounds like (no sounds in the project yet: <see cref="CableNet.Sound"/> is where audio plugs in).</summary>
-    public enum CableSound : byte { Creak, Pop }
+    public enum CableSound : byte { Creak, Pop, PlugIn, PlugOut, PopOut, Snap, Sizzle }
 
     /// <summary>Forwards collisions of a rope segment to its cable (host diagnostics).</summary>
     public class CableContact : MonoBehaviour

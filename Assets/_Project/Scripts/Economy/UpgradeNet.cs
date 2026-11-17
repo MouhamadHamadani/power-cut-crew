@@ -80,6 +80,9 @@ namespace PowerCutCrew.Economy
         /// <summary>Host: somebody bought this upgrade (id, new level).</summary>
         public static event Action<int, int> Bought;
 
+        /// <summary>Every machine: an upgrade was bought (the levels changed during the session).</summary>
+        public static event Action Upgraded;
+
         /// <summary>Everybody who asked: a request came back refused.</summary>
         public static event Action<PurchaseResult> Refused;
 
@@ -133,7 +136,7 @@ namespace PowerCutCrew.Economy
             else
             {
                 Pull();
-                _levels.OnValueChanged += (previous, now) => { Pull(); };
+                _levels.OnValueChanged += (previous, now) => { Pull(); if (Instance == this) { Upgraded?.Invoke(); } };
             }
         }
 
@@ -197,6 +200,7 @@ namespace PowerCutCrew.Economy
             NetMetrics.Count("upgrade_" + UpgradeId.Name(id));
             Debug.Log($"[Upgrades] bought {UpgradeId.Name(id)} level {_model.Level(id)} for {price}: wallet {_wallet.Shown}, outlets {_model.OutletCount}, rating {_model.RatedAmps:F0} A, tank {_model.TankCapacity:F0}, fan x{_model.CoolingFactor:F2}, cables {_model.CableAmps(0):F0}/{_model.CableAmps(1):F0}/{_model.CableAmps(2):F0}/{_model.CableAmps(3):F0} A");
             Bought?.Invoke(id, _model.Level(id));
+            Upgraded?.Invoke();
             return PurchaseResult.Ok;
         }
 

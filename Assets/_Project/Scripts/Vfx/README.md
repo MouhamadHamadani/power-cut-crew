@@ -1,0 +1,8 @@
+# PowerCutCrew.Vfx
+
+Particle effects on every machine, never networked: `VfxDirector` asks for them from the same hooks and replicated state the sound uses. Nothing references this assembly except the editor setup and the tests; it starts itself (`VfxManager.Create`).
+
+- `VfxManager`: one pool per effect; one-shots return to the pool when their particles are gone, loops are kept per id and key (two cables, two cans). Every effect reserves its worst case with `VfxBudget` before it plays: at most 60 particles per effect and 600 on the street (`VfxLibrary.MaxPerSystem` / `MaxLive`); when it is full the oldest one-shot stops. In batch mode nothing plays.
+- `VfxDirector`: exhaust while the generator runs (more under load) and a puff when it starts, cough puff and sparks, belt smoke, breaker sparks and a blue arc, shimmer over a warm cable, smoke when it starts to smoke, drips and sparks when it melts, sparks when it snaps or pops out, a small spark on plug-in and wrench hits, the pour stream and drips at the drum, coins when a building pays, a burst when an upgrade is bought. Fire, fuel splashes and the extinguisher spray are played by the hazards (slice G).
+- The generator also trembles a little while it runs (`BreakdownVisuals`), buildings flicker through `BuildingDress`, and lit lamps have a camera-facing halo (`Core.Billboard`, switched by the socket and by `StreetMood`).
+- Prefabs (`Prefabs/VFX`, one per `VfxId`) and their materials are built by `Editor/VfxSetup.Run` (menu **Power Cut Crew > Setup > Build VFX**) from the sprites `tools/vfx/sprites.py` writes into `Art/Textures/Vfx`.

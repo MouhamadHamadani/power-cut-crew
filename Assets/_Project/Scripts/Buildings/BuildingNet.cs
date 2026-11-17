@@ -8,7 +8,7 @@ using UnityEngine;
 namespace PowerCutCrew.Buildings
 {
     /// <summary>What a neighbor shouts about.</summary>
-    public enum BubbleTrigger : byte { Request = 0, Unpowered = 1, Spike = 2, Angry = 3, Sputter = 4, Belt = 5, Breaker = 6, Melt = 7 }
+    public enum BubbleTrigger : byte { Request = 0, Unpowered = 1, Spike = 2, Angry = 3, Sputter = 4, Belt = 5, Breaker = 6, Melt = 7, Sabotage = 8 }
 
     /// <summary>How a marker looks: a building's four moods, or a generator breakdown (the shift puts these on the generator).</summary>
     public enum MarkerState : byte { Quiet = 0, Powered = 1, Unpowered = 2, Angry = 3, Breakdown = 4 }
@@ -22,6 +22,26 @@ namespace PowerCutCrew.Buildings
     {
         public static readonly List<BuildingNet> All = new List<BuildingNet>();
         public const int LinesPerTrigger = 4;
+
+        /// <summary>Every machine: a building turned Angry.</summary>
+        public static event System.Action<BuildingNet> BecameAngry;
+
+        /// <summary>Every machine: a neighbor says a line.</summary>
+        public static event System.Action<BuildingNet, BubbleTrigger> BubbleShown;
+
+        /// <summary>Every machine: a request window ended and the building was not Angry (it paid).</summary>
+        public static event System.Action<BuildingNet> RequestPaid;
+
+        /// <summary>The copy that counts in this process (the host's when two network managers live in one process, as in tests).</summary>
+        private bool Primary
+        {
+            get
+            {
+                if (IsServer) { return true; }
+                foreach (BuildingNet b in All) { if (b != this && b.Index == Index && b.IsServer) { return false; } }
+                return true;
+            }
+        }
 
         [SerializeField] private BuildingMarker _marker;
         [SerializeField] private BuildingBubble _bubble;
@@ -108,6 +128,7 @@ namespace PowerCutCrew.Buildings
                 case BubbleTrigger.Belt: return "belt";
                 case BubbleTrigger.Breaker: return "breaker";
                 case BubbleTrigger.Melt: return "melt";
+                case BubbleTrigger.Sabotage: return "sabotage";
                 default: return "angry";
             }
         }
@@ -121,6 +142,12 @@ namespace PowerCutCrew.Buildings
             _litKnown = false;
             ApplyLayout();
             _index.OnValueChanged += (previous, now) => ApplyLayout();
+            _angry.OnValueChanged += (previous, now) => { if (now && Primary) { BecameAngry?.Invoke(this); } };
+            _bubbleId.OnValueChanged += (previous, now) => { if (now != 0 && Primary) { BubbleShown?.Invoke(this, (BubbleTrigger)_bubbleTrigger.Value); } };
+            _window.OnValueChanged += (previous, now) =>
+            {
+                if ((DemandWindow)previous == DemandWindow.Requesting && (DemandWindow)now == DemandWindow.Quiet && !Angry && Primary) { RequestPaid?.Invoke(this); }
+            };
         }
 
         /// <summary>A mixed skyline: the body is as tall as its tuning entry says, only the window rows that fit are there, the marker and bubble sit above the roof.</summary>
@@ -205,9 +232,28 @@ namespace PowerCutCrew.Buildings
 
         // ---------- everybody: what it looks like ----------
 
+        private bool _socketArtShown;
+        private BuildingDress _dress;
+
+        /// <summary>The dressed street has its own building here: the grey box and its windows make room (the collider stays).</summary>
+        private void UseDress()
+        {
+            if (_dress != null || Index < 0) { return; }
+            _dress = BuildingDress.For(Index);
+            if (_dress == null) { return; }
+            if (_body != null && _body.TryGetComponent(out Renderer body)) { body.enabled = false; }
+            foreach (Renderer r in _windows) { if (r != null) { r.enabled = false; } }
+        }
+
         private void Update()
         {
             if (!IsSpawned) { return; }
+            UseDress();
+            if (!_socketArtShown && Index >= 0)
+            {
+                PowerSocket socket = Socket;
+                if (socket != null) { socket.ShowAmps(SubscriptionAmps); _socketArtShown = true; }
+            }
             bool powered = Powered;
             if (!_litKnown || powered != _lit)
             {

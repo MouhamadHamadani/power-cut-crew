@@ -14,8 +14,17 @@ namespace PowerCutCrew.Fuel
     {
         private readonly NetworkVariable<float> _fuel = new NetworkVariable<float>(0f);
 
+        public static readonly System.Collections.Generic.List<FuelCan> All = new System.Collections.Generic.List<FuelCan>();
+
         private FuelContainer _container;
         private NetworkPhysicsItem _item;
+        private float _lastAmount = -1f, _pouringUntil, _fillingUntil;
+
+        /// <summary>Every machine: fuel is leaving this can right now (it is being poured), read from the synced amount.</summary>
+        public bool Pouring => Time.time < _pouringUntil;
+
+        /// <summary>Every machine: fuel is going into this can right now (at the drum).</summary>
+        public bool Filling => Time.time < _fillingUntil;
         private float _nextSync;
         private bool _dirty;
         private float _shownFill = -1f;
@@ -38,7 +47,10 @@ namespace PowerCutCrew.Fuel
         public override void OnNetworkSpawn()
         {
             if (IsServer) { _container = new FuelContainer(Capacity, _fuel.Value); }
+            All.Add(this);
         }
+
+        public override void OnNetworkDespawn() => All.Remove(this);
 
         /// <summary>Host: set the fuel (scene placement: full or empty).</summary>
         public void HostSet(float amount)
@@ -84,6 +96,15 @@ namespace PowerCutCrew.Fuel
 
         private void LateUpdate()
         {
+            float amount = Amount;
+            if (_lastAmount >= 0f && IsSpawned)
+            {
+                // a flow shows as a run of small steps; a reset between shifts is one big jump and is not a flow
+                float step = amount - _lastAmount;
+                if (step < -0.001f && step > -3f) { _pouringUntil = Time.time + 0.45f; }
+                else if (step > 0.001f && step < 3f) { _fillingUntil = Time.time + 0.45f; }
+            }
+            _lastAmount = amount;
             float fill = Capacity > 0f ? Mathf.Clamp01(Amount / Capacity) : 0f;
             GameObject copy = _item.HeldCopy;
             if (Mathf.Approximately(fill, _shownFill) && copy == _shownCopy) { return; }
@@ -93,12 +114,23 @@ namespace PowerCutCrew.Fuel
             if (copy != null) { ApplyBar(copy.transform, fill); }
         }
 
-        /// <summary>The bar is a child named FuelBar of the visual: scaled in height and tinted from grey (empty) to orange (full).</summary>
+        /// <summary>The bar is a child named FuelBar of the visual (grey box), or one per sight strip under "Gauges" (the jerrycan model): scaled in height and tinted from grey (empty) to orange (full).</summary>
         private static void ApplyBar(Transform visualRoot, float fill)
         {
             if (visualRoot == null) { return; }
-            Transform bar = visualRoot.Find("FuelBar");
-            if (bar == null) { return; }
+            Transform single = visualRoot.Find("FuelBar");
+            if (single != null) { ApplyOne(single, fill); return; }
+            Transform gauges = visualRoot.Find("Gauges");
+            if (gauges == null) { return; }
+            foreach (Transform gauge in gauges)
+            {
+                Transform bar = gauge.Find("FuelBar");
+                if (bar != null) { ApplyOne(bar, fill); }
+            }
+        }
+
+        private static void ApplyOne(Transform bar, float fill)
+        {
             Vector3 s = bar.localScale;
             bar.localScale = new Vector3(s.x, Mathf.Max(0.001f, 0.9f * fill), s.z);
             bar.localPosition = new Vector3(bar.localPosition.x, -0.45f + 0.45f * fill, bar.localPosition.z);

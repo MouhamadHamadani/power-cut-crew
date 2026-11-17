@@ -1,0 +1,158 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 250bced226096da4285afbd7d88d65f7, type: 3}
+  m_Name: SoundLibrary
+  m_EditorClassIdentifier: PowerCutCrew.Audio::PowerCutCrew.Audio.SoundLibrary
+  Entries:
+  - Id: 1
+    Cue: {fileID: 11400000, guid: 01f633cb860e0cb4c8f108216b087e88, type: 2}
+  - Id: 2
+    Cue: {fileID: 11400000, guid: b91a800cf49e0354c9e079fc98821b68, type: 2}
+  - Id: 3
+    Cue: {fileID: 11400000, guid: 006f7b910370c4c4e8a4637f259e9292, type: 2}
+  - Id: 4
+    Cue: {fileID: 11400000, guid: ff6cb2adb6959d34b9ead42c0c08435e, type: 2}
+  - Id: 5
+    Cue: {fileID: 11400000, guid: 61177d7d50ef346428a1611c23f8bf25, type: 2}
+  - Id: 6
+    Cue: {fileID: 11400000, guid: 334acc0f944fcef4f977c591ec12be0f, type: 2}
+  - Id: 7
+    Cue: {fileID: 11400000, guid: 9bc4a1a7e9c9e0541b50f31c548ac33f, type: 2}
+  - Id: 8
+    Cue: {fileID: 11400000, guid: bf11872ab64776347afe22bcaa6b52a1, type: 2}
+  - Id: 9
+    Cue: {fileID: 11400000, guid: 81e8ff51678a81a4f96be89ae07e63b7, type: 2}
+  - Id: 10
+    Cue: {fileID: 11400000, guid: c5c5f55dbcf86d14e9a941c425c18aaf, type: 2}
+  - Id: 11
+    Cue: {fileID: 11400000, guid: 12882ed50ef8591408c42dda3964935f, type: 2}
+  - Id: 12
+    Cue: {fileID: 11400000, guid: 815975e55b939f44192b8e183c61e437, type: 2}
+  - Id: 13
+    Cue: {fileID: 11400000, guid: deb050dbc92154f47adf8933ac2b5f40, type: 2}
+  - Id: 14
+    Cue: {fileID: 11400000, guid: 132303d81959ae54cb6b25538b1fc638, type: 2}
+  - Id: 15
+    Cue: {fileID: 11400000, guid: 609fb390279d7bd4aafbc489dbfa8760, type: 2}
+  - Id: 16
+    Cue: {fileID: 11400000, guid: 2be2f559051c866479e35d0ef18a01af, type: 2}
+  - Id: 17
+    Cue: {fileID: 11400000, guid: 52da47727e61f75429beef57851937c7, type: 2}
+  - Id: 18
+    Cue: {fileID: 11400000, guid: d2f25614a873b1b46b518b1d79e0c8f2, type: 2}
+  - Id: 19
+    Cue: {fileID: 11400000, guid: 41894c5ff1f19bb4297ad387ee049183, type: 2}
+  - Id: 20
+    Cue: {fileID: 11400000, guid: 6c11d1efcfdac8b4b98131672d86252b, type: 2}
+  - Id: 21
+    Cue: {fileID: 11400000, guid: fca47cdaaa01dba44bacf47951e7be95, type: 2}
+  - Id: 22
+    Cue: {fileID: 11400000, guid: 8d3999dbbb8b6d641bd92201774613ec, type: 2}
+  - Id: 23
+    Cue: {fileID: 11400000, guid: ea7c813862fd99147b127c0bb718e8ed, type: 2}
+  - Id: 24
+    Cue: {fileID: 11400000, guid: aecf2c675719bf84283b63cbba631d52, type: 2}
+  - Id: 25
+    Cue: {fileID: 11400000, guid: 6357085a0390c31478a32880cb47b91b, type: 2}
+  - Id: 26
+    Cue: {fileID: 11400000, guid: ff846d2cf5292a9438ccbde0e60dd61d, type: 2}
+  - Id: 27
+    Cue: {fileID: 11400000, guid: 050f893aa09f19e4e91f18b5d2607864, type: 2}
+  - Id: 28
+    Cue: {fileID: 11400000, guid: ac065ef07f77b5b4c95b699adce3597a, type: 2}
+  - Id: 29
+    Cue: {fileID: 11400000, guid: ed7bdf6252a4dfd44867a177e6b88faa, type: 2}
+  - Id: 30
+    Cue: {fileID: 11400000, guid: 9de86f4de55f0864eac8e0cd18848b4c, type: 2}
+  - Id: 31
+    Cue: {fileID: 11400000, guid: 5c1f2a0adbd1be347b014d48bf0ccd40, type: 2}
+  - Id: 32
+    Cue: {fileID: 11400000, guid: a56cf844c7eeb8e46b63220bfac1c50c, type: 2}
+  - Id: 33
+    Cue: {fileID: 11400000, guid: 18794aef4ea5dc847b47eb02a79d3c19, type: 2}
+  - Id: 34
+    Cue: {fileID: 11400000, guid: 9b45d1ef1c10e104b9035ca520b4897c, type: 2}
+  - Id: 35
+    Cue: {fileID: 11400000, guid: c0cb8dff45206334eaae55cd8e3f87f6, type: 2}
+  - Id: 36
+    Cue: {fileID: 11400000, guid: 310b5a2c2cb757b46a14cc22c4778010, type: 2}
+  - Id: 37
+    Cue: {fileID: 11400000, guid: 8fc2933dc3839984dbc3983a37efca79, type: 2}
+  - Id: 38
+    Cue: {fileID: 11400000, guid: 407a7b1085c5e4b409db0bd7cf73d701, type: 2}
+  - Id: 39
+    Cue: {fileID: 11400000, guid: bc77c265b44e6c64b9d331bbedbf261c, type: 2}
+  - Id: 40
+    Cue: {fileID: 11400000, guid: 7f39d7b62afc01045966b783ca3ede59, type: 2}
+  - Id: 41
+    Cue: {fileID: 11400000, guid: 75770470a5a65164f9f5f0007a3e4905, type: 2}
+  - Id: 42
+    Cue: {fileID: 11400000, guid: 355be916f2bacf642a583fde0c466659, type: 2}
+  - Id: 43
+    Cue: {fileID: 11400000, guid: 853fd077aabcef743ad93bcad97901f5, type: 2}
+  - Id: 44
+    Cue: {fileID: 11400000, guid: 368c3c483f209bf42b6a8696f3df7aa7, type: 2}
+  - Id: 45
+    Cue: {fileID: 11400000, guid: 569261b12c290714ab6097cd2e4ec93e, type: 2}
+  - Id: 46
+    Cue: {fileID: 11400000, guid: 6812a628f8134d848992daa73e91c695, type: 2}
+  - Id: 47
+    Cue: {fileID: 11400000, guid: 3877582ffdd0823438fa3e6329a71a82, type: 2}
+  - Id: 48
+    Cue: {fileID: 11400000, guid: 6e7bff383c8d4c9459dcd5fb6b3b06aa, type: 2}
+  - Id: 49
+    Cue: {fileID: 11400000, guid: 9642046b93d7682459163541d87ae116, type: 2}
+  - Id: 50
+    Cue: {fileID: 11400000, guid: 6d88fb291a90e734083d22e985c8fcaf, type: 2}
+  - Id: 51
+    Cue: {fileID: 11400000, guid: 2e8c3cf97b3542144b7940cee765c748, type: 2}
+  - Id: 52
+    Cue: {fileID: 11400000, guid: 46b1090c91a46994a95fdd0736e2b890, type: 2}
+  - Id: 53
+    Cue: {fileID: 11400000, guid: 6b79a4f7a7348da4cb5fba73166ded89, type: 2}
+  - Id: 54
+    Cue: {fileID: 11400000, guid: 4dc79ce9958626d449e9cde556081e1d, type: 2}
+  - Id: 55
+    Cue: {fileID: 11400000, guid: b2aeba266cbd2a943891a44c1a4b37ab, type: 2}
+  - Id: 56
+    Cue: {fileID: 11400000, guid: a3199bf103215664d88c6a6355f2120a, type: 2}
+  - Id: 57
+    Cue: {fileID: 11400000, guid: 08f2082f1fe79df4ebd3480a791cb9e6, type: 2}
+  - Id: 58
+    Cue: {fileID: 11400000, guid: e6adc33e9bdc1394e99b34727ab3de22, type: 2}
+  - Id: 59
+    Cue: {fileID: 11400000, guid: 455ea6b1783be544d8d46d5f18f915ce, type: 2}
+  - Id: 60
+    Cue: {fileID: 11400000, guid: 5bf07e57208d7fe4d86250d8d74bf1f5, type: 2}
+  - Id: 61
+    Cue: {fileID: 11400000, guid: 6d7753dc32c05b147beb5407b081ba05, type: 2}
+  - Id: 62
+    Cue: {fileID: 11400000, guid: 144973869752ba54fbd3c02d7fd580bf, type: 2}
+  - Id: 63
+    Cue: {fileID: 11400000, guid: 5b5a532c832ac9640b835f31dfdcb534, type: 2}
+  - Id: 64
+    Cue: {fileID: 11400000, guid: 7cc0dfeff9ebe8b488a1255ed93b0a53, type: 2}
+  - Id: 65
+    Cue: {fileID: 11400000, guid: ebe9a7a9a0e8cda4cbe4622f9ad73371, type: 2}
+  - Id: 66
+    Cue: {fileID: 11400000, guid: 5c2e16987fffdc24e80830630667bec3, type: 2}
+  - Id: 67
+    Cue: {fileID: 11400000, guid: 7dd5bb03aa7a71c4b852d832c42d45a3, type: 2}
+  - Id: 68
+    Cue: {fileID: 11400000, guid: 26f91059b743b284ab7191e974fa56fd, type: 2}
+  Mixer: {fileID: 24100000, guid: f6324cc5c591b35408e04c9e797febe5, type: 2}
+  Groups:
+  - {fileID: 24300002, guid: f6324cc5c591b35408e04c9e797febe5, type: 2}
+  - {fileID: 3584981051633167522, guid: f6324cc5c591b35408e04c9e797febe5, type: 2}
+  - {fileID: -301264256559936254, guid: f6324cc5c591b35408e04c9e797febe5, type: 2}
+  - {fileID: -4171690918587794861, guid: f6324cc5c591b35408e04c9e797febe5, type: 2}
+  - {fileID: -6018904121261836397, guid: f6324cc5c591b35408e04c9e797febe5, type: 2}

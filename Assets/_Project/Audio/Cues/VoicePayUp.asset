@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0105e616ce3356f4685fb8dec797fa47, type: 3}
+  m_Name: VoicePayUp
+  m_EditorClassIdentifier: PowerCutCrew.Audio::PowerCutCrew.Audio.SoundCue
+  Clips:
+  - {fileID: 8300000, guid: 27450acd494f0b94e8332ec0814a78c4, type: 3}
+  - {fileID: 8300000, guid: a4341c6390826964ca311bec3b64eca9, type: 3}
+  - {fileID: 8300000, guid: 54f058ac65c2a2241b252ccd04413f9e, type: 3}
+  Bus: 4
+  Spatial: 1
+  Loop: 0
+  DucksMusic: 1
+  Volume: 1
+  VolumeJitter: 0.08
+  PitchJitter: 0.06
+  MinInterval: 4
+  Source: tools/audio-synth/synth.py (ours)
+  Placeholder: 1

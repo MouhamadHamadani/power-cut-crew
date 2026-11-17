@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca58ee7ff017ef9438bd7e8638cbe598, type: 3}
+  m_Name: VfxLibrary
+  m_EditorClassIdentifier: PowerCutCrew.Vfx::PowerCutCrew.Vfx.VfxLibrary
+  Entries:
+  - Id: 1
+    Prefab: {fileID: 793332477503956702, guid: 81128bc7213c9854ca537bb3941295a2, type: 3}
+  - Id: 2
+    Prefab: {fileID: 3856309283400646050, guid: 4537832967841de479d961c103381034, type: 3}
+  - Id: 3
+    Prefab: {fileID: 9061735387813788573, guid: 687401e6a14812e47baa962b195770fe, type: 3}
+  - Id: 4
+    Prefab: {fileID: 7611582710690719977, guid: 9d16201bb68d5624c83686a64e909814, type: 3}
+  - Id: 5
+    Prefab: {fileID: 2144493285507707587, guid: 2f3988f54f61ffa48a815ca8bf1b1b1c, type: 3}
+  - Id: 6
+    Prefab: {fileID: 8770185217263298714, guid: 00be1a3774dd7c5438e4f5a3c4e5d2c0, type: 3}
+  - Id: 7
+    Prefab: {fileID: 6042374766794631783, guid: afc3ee54a9b795440b51fe554a20c5f5, type: 3}
+  - Id: 8
+    Prefab: {fileID: 2100751099411061427, guid: 2062c57f70eb22e47a6794ac45a14d17, type: 3}
+  - Id: 9
+    Prefab: {fileID: 1271883970732910053, guid: d877199ef6b99ce4cbdadb575544a626, type: 3}
+  - Id: 10
+    Prefab: {fileID: 6092684884858950051, guid: 7615027390fcb5e4b90c911ec5fea115, type: 3}
+  - Id: 11
+    Prefab: {fileID: 1714310009985603517, guid: 71c70e2f5cc662c41a1e0925d3dff95c, type: 3}
+  - Id: 12
+    Prefab: {fileID: 7355448873637140942, guid: 147a39fdd45c41340b083c47eeb2c918, type: 3}
+  - Id: 13
+    Prefab: {fileID: 2670351848452034639, guid: 6f6ce0cbb7b343144a59be3833ec4ac7, type: 3}
+  - Id: 14
+    Prefab: {fileID: 2783380844242709362, guid: b32aca941526101468b230c0d969e352, type: 3}
+  - Id: 15
+    Prefab: {fileID: 5386569077801868799, guid: 01f928440a6d2af4e95c7b04b8369183, type: 3}
+  - Id: 16
+    Prefab: {fileID: 7674863305882595167, guid: b3c66e537e24c444e9de0f250a54efbf, type: 3}
+  - Id: 17
+    Prefab: {fileID: 8641515066355141247, guid: 6883d6f6830ed3042be38394f91377be, type: 3}
+  - Id: 18
+    Prefab: {fileID: 9022480338863387391, guid: fd11aad4a3bf4804d96d8e761f3e0703, type: 3}
+  - Id: 19
+    Prefab: {fileID: 1860003053381804819, guid: d5939ad42da6e2a499aaec1c52920fc1, type: 3}
+  - Id: 20
+    Prefab: {fileID: 1640264986313837346, guid: 48ca8f7af63bec346896e8f296b77cd6, type: 3}
+  - Id: 21
+    Prefab: {fileID: 5738540905080851039, guid: b35e442ebd8358744a8aab7d18cc8528, type: 3}
+  MaxPerSystem: 60
+  MaxLive: 600

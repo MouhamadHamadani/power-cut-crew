@@ -14,6 +14,7 @@ namespace PowerCutCrew.Net
         public bool InteractHeld;   // E held (hold interactions: pour, fill)
         public bool Drop;           // Q pressed this frame
         public bool Throw;          // RMB pressed this frame
+        public bool UseHeld;        // RMB held (an item that works while it is held down: the extinguisher)
     }
 
     public interface IPlayerInput
@@ -72,6 +73,7 @@ namespace PowerCutCrew.Net
                 InteractHeld = p.Interact.IsPressed(),
                 Drop = p.Drop.WasPressedThisFrame(),
                 Throw = p.UseHit.WasPressedThisFrame(),
+                UseHeld = p.UseHit.IsPressed(),
             };
         }
 
