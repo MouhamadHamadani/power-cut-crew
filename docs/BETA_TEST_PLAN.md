@@ -208,6 +208,7 @@ Each screen in English and in Arabic, with the mouse, the keyboard (arrows, Ente
 | Any | Esc or gamepad East goes back one screen; no text smaller than the controls card; every Arabic word is in one weight (no thin letters mid-word) |
 | Pause (in a game) | Same look; Resume / Settings / Leave session |
 | Start a game | The menu street unloads before the session starts; no error in the log |
+| Back to the menu (regression: no cursor after leaving) | Play solo; leave three ways: Pause > Leave session, from the shift summary (Pause > Leave while the summary shows), and as a client when the host quits. Each time the menu shows a free, visible cursor and Play, Settings and Credits take a mouse click at once (`ReturnToMenuCursorTests`) |
 
 ## Known issues (Prompt 12)
 

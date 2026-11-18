@@ -37,6 +37,8 @@ namespace PowerCutCrew.UI
         public SettingsPanel Settings => _settings;
         public CreditsPanel Credits => _credits;
 
+        private void OnEnable() => PowerCutCrew.Net.HumanInput.ResetForMenu();   // back from a session: the cursor must be free (it stayed locked after Pause > Leave)
+
         private void Start()
         {
             if (_version != null)

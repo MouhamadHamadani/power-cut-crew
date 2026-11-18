@@ -31,6 +31,7 @@ namespace PowerCutCrew.UI
         {
             if (_scroll != null) { _scroll.verticalNormalizedPosition = 1f; }
             _waitUntil = Time.unscaledTime + 1.5f;
+            PowerCutCrew.Net.HumanInput.ResetForMenu();   // the credits are a menu screen: the cursor is free
         }
 
         public void Close()

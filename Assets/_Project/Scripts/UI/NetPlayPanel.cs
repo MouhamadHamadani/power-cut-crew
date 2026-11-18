@@ -67,6 +67,7 @@ namespace PowerCutCrew.UI
 
         public void Open()
         {
+            HumanInput.ResetForMenu();
             if (_panel != null) { _panel.SetActive(true); }
             if (_mainButtons != null) { _mainButtons.SetActive(false); }
             Say(null);

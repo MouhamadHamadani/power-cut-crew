@@ -1,5 +1,6 @@
 using PowerCutCrew.Core;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace PowerCutCrew.Net
 {
@@ -42,18 +43,52 @@ namespace PowerCutCrew.Net
         }
 
         private static bool _uiCapture, _pauseOpen;
+        private static int _live;   // local human players right now
 
+        private const string GameplayScenePrefix = "Street_";
+
+        /// <summary>
+        /// The cursor is locked only while a street is the active scene and a local human player is in it, and no menu holds the mouse. Everywhere else (the
+        /// main menu after leaving a session, credits, lobby) it is free: the menu used to stay locked and unclickable after Pause > Leave.
+        /// </summary>
         private static void ApplyCursor()
         {
-            bool free = _uiCapture || _pauseOpen;
+            bool playing = _live > 0 && InGameplayScene();
+            bool free = !playing || _uiCapture || _pauseOpen;
             Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = free;
+        }
+
+        private static bool InGameplayScene() => SceneManager.GetActiveScene().name.StartsWith(GameplayScenePrefix);
+
+        /// <summary>A menu is showing: nothing captured, nothing paused, the cursor free and visible.</summary>
+        public static void ResetForMenu()
+        {
+            _uiCapture = false;
+            _pauseOpen = false;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Hook()
+        {
+            _live = 0;
+            _uiCapture = _pauseOpen = false;
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (!scene.name.StartsWith(GameplayScenePrefix) && !InGameplayScene()) { ResetForMenu(); }
         }
 
         public HumanInput()
         {
             _controls.Player.Enable();
-            Cursor.lockState = CursorLockMode.Locked;
+            _live++;
+            ApplyCursor();
         }
 
         public PlayerFrame Read(PlayerController player, float deltaTime)
@@ -80,6 +115,8 @@ namespace PowerCutCrew.Net
         public void Dispose()
         {
             _controls.Dispose();
+            _live = Mathf.Max(0, _live - 1);
+            ApplyCursor();
         }
     }
 }
