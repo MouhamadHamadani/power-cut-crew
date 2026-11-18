@@ -34,6 +34,45 @@ namespace PowerCutCrew.Editor
             Capture("street_edit_generator", new Vector3(3.5f, 1.7f, 4.5f), new Vector3(8.6f, 3f, 8.6f), 70f, 1280, 720);
         }
 
+        /// <summary>
+        /// Each plug with its socket (the socket prefab showing that tier): unity_plug_&lt;tier&gt;_beside.png with the plug a hand's width in front of the socket,
+        /// unity_plug_&lt;tier&gt;_in.png with it at the socket's SeatedPose, where the game puts a plugged-in cable. Checks that two prongs meet two holes.
+        /// </summary>
+        public static void Plugs()
+        {
+            string[] tiers = { "5a", "10a", "20a" };
+            for (int i = 0; i < tiers.Length; i++)
+            {
+                foreach (bool plugged in new[] { false, true })
+                {
+                    Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                    var socket = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "CoreLoop/PowerSocket.prefab"), scene);
+                    Transform plate = socket.transform.Find("Plate");
+                    for (int t = 0; t < tiers.Length; t++) { plate.Find("SocketTier" + t).gameObject.SetActive(t == i); }
+                    foreach (Canvas c in socket.GetComponentsInChildren<Canvas>(true)) { c.gameObject.SetActive(false); }
+                    var power = socket.GetComponent<PowerCutCrew.Cables.PowerSocket>();
+                    Pose seat = power.SeatedPose;
+                    var plug = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Art/Models/Props/plug_{tiers[i]}.fbx"), scene);
+                    Vector3 eye = power.PlugPoint.position + power.PlugPoint.forward * (plugged ? 0.55f : 1.0f) + power.PlugPoint.right * (plugged ? 0.38f : 0.15f) + Vector3.up * 0.12f;
+                    if (plugged) { plug.transform.SetPositionAndRotation(seat.position, seat.rotation); }
+                    else
+                    {
+                        // beside the socket, its prongs turned to the camera: pins and holes side by side
+                        Vector3 at = power.PlugPoint.position + power.PlugPoint.right * 0.3f + power.PlugPoint.forward * 0.1f;
+                        plug.transform.SetPositionAndRotation(at, Quaternion.LookRotation(eye - at, Vector3.up));
+                    }
+                    var sun = new GameObject("Sun").AddComponent<Light>();
+                    sun.type = LightType.Directional;
+                    sun.intensity = 1.3f;
+                    sun.transform.rotation = Quaternion.LookRotation(-power.PlugPoint.forward + Vector3.down * 0.6f + power.PlugPoint.right * 0.4f);
+                    RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+                    RenderSettings.ambientLight = new Color(0.45f, 0.48f, 0.55f);
+                    Vector3 look = power.PlugPoint.position + power.PlugPoint.forward * 0.1f + (plugged ? Vector3.zero : power.PlugPoint.right * 0.15f);
+                    Capture($"unity_plug_{tiers[i]}_{(plugged ? "in" : "beside")}", eye, look, 40f, 640, 480);
+                }
+            }
+        }
+
         /// <summary>Each entry is "path", "path@x,y,z" or "path@x,y,z@yaw".</summary>
         public static void Shoot(string file, Vector3 eye, Vector3 lookAt, params string[] prefabs)
         {

@@ -166,6 +166,42 @@ def cable_reel():
     return m
 
 
+# Two prongs per plug, side by side on x (Prompt 12 fix): 5 A flat blades, 10 A and 20 A round pins. Each socket has two holes of the same shape at the same
+# place, HOLE_CLEARANCE bigger on every side, so a plug visibly fits its socket. Pins and holes are their own parts (Pin_L / Pin_R, Hole_L / Hole_R).
+PIN_Z = {"blade": 0.1, "round": 0.105}   # the centre of each pin, which sticks out of the plug face along +z (5 A as it always was)
+PIN_LENGTH = 0.07
+HOLE_CLEARANCE = 0.002
+PRONGS = {
+    # tier: (shape, half spacing on x, size): blade size is (width x, height y); a round pin's size is its radius
+    "5a": ("blade", 0.026, (0.014, 0.045)),
+    "10a": ("round", 0.026 * 0.075 / 0.05, 0.013),    # the 5 A spacing scaled to the body: 0.026 of a 0.05 half width
+    "20a": ("round", 0.026 * 0.095 / 0.05, 0.016),
+}
+
+
+def _pins(m, tier):
+    shape, x, size = PRONGS[tier]
+    for side, sx in (("L", -1), ("R", 1)):
+        pin = m.part("Pin_" + side)
+        if shape == "blade":
+            pin.box((size[0], size[1], PIN_LENGTH), (sx * x, 0, PIN_Z[shape]), "steel_light")
+        else:
+            pin.cyl(size, PIN_LENGTH, (sx * x, 0, PIN_Z[shape]), "steel_light", axis="z", segs=8)
+
+
+def _holes(m, tier, face_z):
+    """Two dark holes whose front sits 1 mm in front of the socket face at face_z (a dark inset, like the 5 A slots always were)."""
+    shape, x, size = PRONGS[tier]
+    depth = 0.006
+    z = face_z + 0.001 - depth / 2
+    for side, sx in (("L", -1), ("R", 1)):
+        hole = m.part("Hole_" + side)
+        if shape == "blade":
+            hole.box((size[0] + 2 * HOLE_CLEARANCE, size[1] + 2 * HOLE_CLEARANCE, depth), (sx * x, 0, z), "night")
+        else:
+            hole.cyl(size + HOLE_CLEARANCE, depth, (sx * x, 0, z), "night", axis="z", segs=8)
+
+
 def _plug_back(m, radius, color):
     m.cyl(radius, 0.07, (0, 0, -0.125), color, axis="z", segs=8, radius2=radius * 0.55, rot=(-90, 0, 0))
 
@@ -175,8 +211,7 @@ def plug_5a():
     m = Model("plug_5a")
     m.box((0.1, 0.1, 0.17), (0, 0, -0.015), "white", bevel=0.015)
     _plug_back(m, 0.04, "white")
-    for sx in (-1, 1):
-        m.box((0.014, 0.045, 0.07), (sx * 0.026, 0, 0.1), "steel_light")
+    _pins(m, "5a")
     return m
 
 
@@ -186,10 +221,7 @@ def plug_10a():
     m.cyl(0.075, 0.18, (0, 0, -0.01), "plug_orange", axis="z", segs=10)
     m.cyl(0.085, 0.035, (0, 0, 0.05), "cream", axis="z", segs=10)
     _plug_back(m, 0.055, "plug_orange")
-    import math
-    for i in range(3):
-        a = math.radians(90 + i * 120)
-        m.cyl(0.013, 0.07, (0.035 * math.cos(a), 0.035 * math.sin(a), 0.105), "steel_light", axis="z", segs=6)
+    _pins(m, "10a")
     return m
 
 
@@ -201,10 +233,7 @@ def plug_20a():
     m.cyl(0.1, 0.02, (0, 0, -0.09), "steel_dark", axis="z", segs=10)
     _plug_back(m, 0.07, "cable_black")
     m.box((0.03, 0.05, 0.14), (0, 0.105, -0.01), "steel_dark", bevel=0.008)
-    import math
-    for i in range(4):
-        a = math.radians(45 + i * 90)
-        m.cyl(0.016, 0.07, (0.045 * math.cos(a), 0.045 * math.sin(a), 0.105), "steel_light", axis="z", segs=6)
+    _pins(m, "20a")
     return m
 
 
@@ -223,8 +252,7 @@ def socket_5a():
     m = Model("socket_5a")
     _socket_base(m)
     m.box((0.22, 0.22, 0.05), (0, 0, 0.005), "white", bevel=0.015)
-    for sx in (-1, 1):
-        m.box((0.02, 0.06, 0.012), (sx * 0.026, 0, 0.032), "night")
+    _holes(m, "5a", 0.03)
     m.box((0.3, 0.07, 0.02), (0, 0.2, 0), "white")
     return m
 
@@ -233,7 +261,8 @@ def socket_10a():
     m = Model("socket_10a")
     _socket_base(m)
     m.cyl(0.115, 0.06, (0, 0, 0.01), "plug_orange", axis="z", segs=12)
-    m.cyl(0.085, 0.012, (0, 0, 0.042), "night", axis="z", segs=12)
+    m.cyl(0.085, 0.012, (0, 0, 0.042), "cream", axis="z", segs=12)
+    _holes(m, "10a", 0.048)
     m.box((0.3, 0.07, 0.02), (0, 0.2, 0), "plug_orange")
     return m
 
@@ -243,7 +272,8 @@ def socket_20a():
     _socket_base(m)
     m.cyl(0.15, 0.07, (0, 0, 0.012), "cable_black", axis="z", segs=12)
     m.cyl(0.16, 0.02, (0, 0, -0.005), "lamp", axis="z", segs=12)
-    m.cyl(0.105, 0.012, (0, 0, 0.05), "steel_dark", axis="z", segs=12)
+    m.cyl(0.105, 0.012, (0, 0, 0.05), "steel", axis="z", segs=12)
+    _holes(m, "20a", 0.056)
     m.box((0.3, 0.07, 0.02), (0, 0.2, 0), "lamp")
     return m
 
