@@ -21,20 +21,18 @@ namespace PowerCutCrew.UI
             Directory.CreateDirectory(dir);
             yield return LocalizationSettings.InitializationOperation;
             SetLocale("en");   // a language saved by an earlier run must not decide the English shot
-            if (kind == "playpanel")
-            {
-                NetPlayPanel panel = null;
-                while (panel == null) { panel = FindFirstObjectByType<NetPlayPanel>(FindObjectsInactive.Include); yield return null; }
-                yield return new WaitForSeconds(0.5f);
-                panel.Open();
-            }
-            else if (kind == "menu" || kind == "menusettings" || kind == "credits")
+            if (kind == "menu" || kind == "menusettings" || kind == "credits" || kind == "playpanel")
             {
                 MainMenuController menu = null;
                 while (menu == null) { menu = FindFirstObjectByType<MainMenuController>(); yield return null; }
-                yield return new WaitForSeconds(0.5f);
+                // the live street behind the menu (Prompt 12): wait for it, and for the logo to settle
+                float until = Time.realtimeSinceStartup + 15f;
+                while (!UnityEngine.SceneManagement.SceneManager.GetSceneByName(MainMenuController.BackdropScene).isLoaded && Time.realtimeSinceStartup < until) { yield return null; }
+                yield return new WaitForSeconds(2.5f);
                 if (kind == "menusettings") { menu.OpenSettings(); }
                 if (kind == "credits") { menu.OpenCredits(); }
+                if (kind == "playpanel") { menu.OpenPlay(); }
+                yield return new WaitForSeconds(1.2f);   // the camera moves to the screen's shot
             }
             else
             {
@@ -63,7 +61,7 @@ namespace PowerCutCrew.UI
 
         private IEnumerator Shoot(string dir, string kind, string locale)
         {
-            yield return new WaitForSeconds(0.8f);
+            yield return new WaitForSeconds(1.2f);
             ScreenCapture.CaptureScreenshot(Path.Combine(dir, $"{kind}_{locale}.png"));
             yield return new WaitForSeconds(0.5f);
         }

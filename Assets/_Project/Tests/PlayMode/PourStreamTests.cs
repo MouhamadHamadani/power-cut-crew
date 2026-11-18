@@ -71,6 +71,7 @@ namespace PowerCutCrew.Tests.PlayMode
         [UnityTest]
         public IEnumerator TheStreamOnlyFlowsWhileACanPours_AndGoesFromTheSpoutToWhereItLands()
         {
+            TestScenes.Remember();
             SceneManager.LoadScene("Bootstrap");
             yield return Until(() => SceneManager.GetActiveScene().name == "MainMenu", 10f, "the main menu");
             NetSession.EnsureExists().StartHost(ConnectionMode.Local, true);
@@ -106,18 +107,7 @@ namespace PowerCutCrew.Tests.PlayMode
         [UnityTearDown]
         public IEnumerator LeaveAnEmptyScene()
         {
-            if (NetSession.Instance != null) { NetSession.Instance.Shutdown(); }
-            yield return null;
-            Scene empty = SceneManager.CreateScene("EmptyAfterPourTest");
-            SceneManager.SetActiveScene(empty);
-            for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
-            {
-                Scene scene = SceneManager.GetSceneAt(i);
-                if (scene != empty) { yield return SceneManager.UnloadSceneAsync(scene); }
-            }
-            foreach (var nm in Object.FindObjectsByType<Unity.Netcode.NetworkManager>(FindObjectsSortMode.None)) { Object.Destroy(nm.gameObject); }
-            if (NetSession.Instance != null) { Object.Destroy(NetSession.Instance.gameObject); }
-            yield return null;
+            yield return TestScenes.Restore();
         }
     }
 }

@@ -185,7 +185,44 @@ namespace PowerCutCrew.Net
             if (Mode == ConnectionMode.Local) { ApplyNetSim(LaunchArgs.NetSim); }
         }
 
-        private void BeginHost()
+        /// <summary>
+        /// The game starts from one scene: anything loaded beside the active scene (the main menu's live street, MenuBackdrop) is unloaded first. Netcode treats extra
+        /// scenes as its own additive scenes when it loads the street and threw while unloading one it never loaded (Prompt 12). Runs at once when there is none.
+        /// </summary>
+        private void AfterExtraScenesAreGone(System.Action start)
+        {
+            Scene active = SceneManager.GetActiveScene();
+            var extra = new System.Collections.Generic.List<Scene>();
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                Scene s = SceneManager.GetSceneAt(i);
+                if (s != active && s.buildIndex >= 0) { extra.Add(s); }   // loaded, or still loading
+            }
+            if (extra.Count == 0) { start(); return; }
+            StartCoroutine(UnloadThen(extra, start));
+        }
+
+        private static IEnumerator UnloadThen(System.Collections.Generic.List<Scene> scenes, System.Action start)
+        {
+            foreach (Scene s in scenes)
+            {
+                string name = s.name;
+                float until = Time.realtimeSinceStartup + 10f;
+                while (!SceneManager.GetSceneByName(name).isLoaded && SceneManager.GetSceneByName(name).IsValid() && Time.realtimeSinceStartup < until) { yield return null; }   // a scene still loading
+                Scene now = SceneManager.GetSceneByName(name);
+                if (!now.IsValid() || !now.isLoaded) { continue; }
+                Debug.Log($"[Net] unloading {name} before the session starts");
+                AsyncOperation op = SceneManager.UnloadSceneAsync(now);
+                if (op != null) { yield return op; }
+            }
+            start();
+        }
+
+        private void BeginHost() => AfterExtraScenesAreGone(BeginHostNow);
+
+        private void BeginClient() => AfterExtraScenesAreGone(BeginClientNow);
+
+        private void BeginHostNow()
         {
             PrepareTransport();
             if (Mode == ConnectionMode.Local) { _udp.SetConnectionData("127.0.0.1", NetTuning.Instance.Port, "0.0.0.0"); }
@@ -194,7 +231,7 @@ namespace PowerCutCrew.Net
             if (!_nm.StartHost()) { Raise("net.error.connect_failed"); }
         }
 
-        private void BeginClient()
+        private void BeginClientNow()
         {
             PrepareTransport();
             NetworkPhysicsItem.ResetStatics();

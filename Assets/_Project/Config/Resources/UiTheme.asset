@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92ffad1f31e078e49943d9c3e9a290b3, type: 3}
+  m_Name: UiTheme
+  m_EditorClassIdentifier: PowerCutCrew.UI::PowerCutCrew.UI.UiTheme
+  Night: {r: 0.05882353, g: 0.08627451, b: 0.1882353, a: 1}
+  Lamp: {r: 1, g: 0.7882353, b: 0.23529412, a: 1}
+  LampWarm: {r: 1, g: 0.6901961, b: 0.1254902, a: 1}
+  LampPale: {r: 0.9607843, g: 0.9019608, b: 0.3882353, a: 1}
+  Extrude: {r: 0.7607843, g: 0.4, b: 0.101960786, a: 1}
+  Cream: {r: 1, g: 0.95686275, b: 0.8627451, a: 1}
+  Cable: {r: 0.019607844, g: 0.02745098, b: 0.05882353, a: 1}
+  Spark: {r: 1, g: 0.3019608, b: 0.23921569, a: 1}
+  GreyDark: {r: 0.10980392, g: 0.14509805, b: 0.2784314, a: 1}
+  GreyMid: {r: 0.22745098, g: 0.2627451, b: 0.4, a: 1}
+  GreyLight: {r: 0.7882353, g: 0.80784315, b: 0.8666667, a: 1}
+  BulbShade: {r: 0.7019608, g: 0.4392157, b: 0.05490196, a: 1}
+  Scrim: {r: 0.06, g: 0.09, b: 0.19, a: 0.86}
+  HeaderEnglish: {fileID: 11400000, guid: 370edc07ba225a248b9a6b421af474dd, type: 2}
+  HeaderArabic: {fileID: 11400000, guid: 03b9914dca107e04bae3c947e619db06, type: 2}
+  BodyEnglish: {fileID: 11400000, guid: 749602a55a6c58b4b907f52ef083d70c, type: 2}
+  BodyArabic: {fileID: 11400000, guid: 6863902bbce0e694f9b27cc7891e497b, type: 2}
+  Round: {fileID: 21300000, guid: 36f8e3a36662f984aafaf99d3f4393df, type: 3}
+  RoundBorder: {fileID: 21300000, guid: 5c1daef356b90264db24aac7a7cbed04, type: 3}
+  Shade: {fileID: 21300000, guid: fdf93e363d1981849a0ab9ed24d4e83c, type: 3}
+  Track: {fileID: 21300000, guid: 1f7892570ad97cf49b5272389e7c8ce7, type: 3}
+  Plug: {fileID: 21300000, guid: 3dd54efd90863864da9e8ca7f67d6bb1, type: 3}
+  Bulb: {fileID: 21300000, guid: 0cc2450ad69fd8143a8eca66a5073f4d, type: 3}
+  Divider: {fileID: 21300000, guid: e056385356308b242ba909cfec6e14d7, type: 3}
+  Knob: {fileID: 21300000, guid: 06cd50f0bdeaf8e47b12b425af3ccd87, type: 3}
+  SparkEnd: {fileID: 21300000, guid: ac1e099b42ff917489c253ec98f40a77, type: 3}
+  LogoMain: {fileID: 21300000, guid: 7b18a3220ad3dc4479b8c444a53bfbe9, type: 3}
+  LogoSwag: {fileID: 21300000, guid: ed40f6e9ad70520499732b94df337f58, type: 3}
+  LogoBulb: {fileID: 21300000, guid: e1e5cea1d0d353a42a5bf93154f7420c, type: 3}
+  LogoText: {fileID: 21300000, guid: b0fd923bb3df1084a88ff20cf6a4e69f, type: 3}
+  LogoSpark: {fileID: 21300000, guid: 8f43ec6172d9ac743b8bc0669a340ead, type: 3}
+  LogoIcon: {fileID: 21300000, guid: ff539f053a2c7b74eb0da90372342194, type: 3}
+  ExtrudeOffset: 7
+  CornerRadius: 18
+  HoverLift: 2
+  PressDepth: 4
+  DisabledAlpha: 0.45
+  StateSeconds: 0.08
+  HoverSound: UiHover
+  ClickSound: UiClick
+  BackSound: UiBack
+  ErrorSound: SummaryBad
+  SizzleSound: CableSizzle

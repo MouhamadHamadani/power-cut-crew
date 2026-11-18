@@ -183,10 +183,38 @@ Play in the Editor and in the playtest build, solo on Street_01, once in English
 | 4 | Crew bodies assembled wrong | Play with a friend (or `-client 127.0.0.1 -bot`); look at them standing, walking, carrying, pulling the cord, hitting with the wrench | Head on top, arms hanging at the sides (forward when carrying), feet under the body, legs swinging from the hips |
 | 5 | Half neighbors stuck to buildings | Look at each of the four buildings from the generator and from close, lit and in the blackout | Whole people (legs and shoes) standing on a roof behind the parapet or on a balcony slab; none in a wall, none floating, none without legs; they lean, wave when the power comes and shake a fist when Angry |
 
-## Known issues (Prompt 11)
+## 19. Regression checklist: the orange ribbon, for real (Prompt 12)
+
+Play solo on Street_01, at night and with the street lit. F10 (development build) shows the effects census: every live loop and line with its owner, width and material.
+
+| # | Do | Must see |
+|---|---|---|
+| 1 | Carry a full can around without pouring; bump it into the generator, drop it from chest height | No stream at all. The census shows no `PourStream` line |
+| 2 | Hold E at the tank cap from 0.5 m, 2 m and 6 m | The can tips over (about 100 degrees) and a thin (2-3 cm) amber stream runs from the spout into the cap (close) or arcs to the ground (far, part of it spills) with a small splash. No saw teeth, no flicker, no orange band across the street |
+| 3 | Let go of E | The can tips back and the stream is gone within a fifth of a second |
+| 4 | Drop a can while pouring; leave to the menu while pouring | The stream stops at once; nothing stays standing where the can was |
+| 5 | `-spill`: let the spark light the puddle | The fire is a low patch on the puddle, never a ribbon |
+
+## 20. Menu checklist (Prompt 12)
+
+Each screen in English and in Arabic, with the mouse, the keyboard (arrows, Enter, Esc) and a gamepad (stick / d-pad, South, East).
+
+| Screen | Must see |
+|---|---|
+| Title | The street lives behind the menu (the motor trembles and smokes, neighbors move, the mains come and go); the logo sways, its bulb pulses and flickers now and then; the button column is on the right in English and on the left in Arabic, the logo opposite; the focused button shows the bulb beside it and its icon sits at the start of the reading direction |
+| Play | Play solo / Host / Join / Steam work as before (no networking change); the camera moves to the crew |
+| Settings | The camera orbits the motor; sliders move with the arrows and show Arabic digits in Arabic (and fill right to left); toggles flip with Enter; language and resolution cycle; Reduce motion stops the logo, the camera moves and the header wobble |
+| Credits | Scrolls by itself, the wheel takes over; Back returns |
+| Any | Esc or gamepad East goes back one screen; no text smaller than the controls card; every Arabic word is in one weight (no thin letters mid-word) |
+| Pause (in a game) | Same look; Resume / Settings / Leave session |
+| Start a game | The menu street unloads before the session starts; no error in the log |
+
+## Known issues (Prompt 12)
 
 - A **killed** client process makes Unity Transport drop every connection on the host on one PC (Prompt 10, older than Beta 0.1); a client that leaves normally is fine. Check across two PCs.
-- The pour stream is drawn from the can as it is held: the can does not tilt while pouring, so the stream leaves the spout sideways rather than out of a tipped can.
+- Unity Personal keeps "Made with Unity" on the splash; our logo is shown with it on the night-blue background.
+- The settings panel sits on a translucent scrim, not a real blur.
+- The HUD keeps its Prompt 06 look (the restyle was a stretch goal).
 - The bots play weakly on the dressed street (low uptime); they still exercise every system.
 
 ## Bug report template

@@ -935,6 +935,30 @@ MonoBehaviour:
     m_Key: up.locked_first
     m_Metadata:
       m_Items: []
+  - m_Id: 13742774380277760
+    m_Key: set.reduce_motion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13742774720016384
+    m_Key: set.section.sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13742774720016385
+    m_Key: set.section.controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13742774720016386
+    m_Key: set.section.screen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13742774720016387
+    m_Key: menu.tagline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13742774720016388
+    m_Key: menu.solo_hint
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

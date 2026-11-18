@@ -44,6 +44,7 @@ namespace PowerCutCrew.Editor
                 {
                     "Assets/_Project/Scenes/Bootstrap.unity",
                     "Assets/_Project/Scenes/MainMenu.unity",
+                    "Assets/_Project/Scenes/MenuBackdrop.unity",   // the live street behind the main menu (Prompt 12)
                     "Assets/_Project/Scenes/Street_01.unity",
                     "Assets/_Project/Scenes/Street_Greybox.unity",
                 },

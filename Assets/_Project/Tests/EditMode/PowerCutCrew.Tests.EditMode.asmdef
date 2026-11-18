@@ -27,7 +27,11 @@
         "PowerCutCrew.Vfx",
         "PowerCutCrew.Characters",
         "PowerCutCrew.Hazards",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "PowerCutCrew.Menu",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.ugui",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor"

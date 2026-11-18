@@ -313,7 +313,7 @@ namespace PowerCutCrew.Tests.EditMode
                 if (row.ThirdParty) { StringAssert.Contains(BuildingsSetup.CreditName(row.Name), list, row.Name); }
             }
             var panel = AssetDatabase.LoadAssetAtPath<GameObject>(BuildingsSetup.CreditsPath);
-            Assert.AreEqual(list, panel.transform.Find("Backdrop/Card/List").GetComponent<TMPro.TextMeshProUGUI>().text, "the credits page is out of date: run BuildingsSetup.RunBeta");
+            Assert.AreEqual(list, System.Array.Find(panel.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true), t => t.name == "List").text, "the credits page is out of date: run BuildingsSetup.RunBeta");
             foreach (string locale in new[] { "en", "ar" })
             {
                 string[] guids = AssetDatabase.FindAssets($"UI_{locale} t:StringTable");

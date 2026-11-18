@@ -13,6 +13,11 @@ namespace PowerCutCrew.UI
         [SerializeField] private TMP_InputField _address;
         [SerializeField] private LocalizedRtlText _message;
 
+        /// <summary>The panel opened (Play, or an error to show) / closed (Back): the main menu moves its camera and focus (Prompt 12). No networking here.</summary>
+        public event System.Action Opened, Closed;
+
+        public bool IsOpen => _panel != null && _panel.activeSelf;
+
         private void Awake()
         {
             // a missing reference is named here instead of showing up later as a bare NullReferenceException
@@ -65,6 +70,7 @@ namespace PowerCutCrew.UI
             if (_panel != null) { _panel.SetActive(true); }
             if (_mainButtons != null) { _mainButtons.SetActive(false); }
             Say(null);
+            Opened?.Invoke();
         }
 
         public void Back()
@@ -72,6 +78,7 @@ namespace PowerCutCrew.UI
             if (_panel != null) { _panel.SetActive(false); }
             if (_mainButtons != null) { _mainButtons.SetActive(true); }
             Say(null);
+            Closed?.Invoke();
         }
 
         public void HostLocal()
@@ -108,9 +115,12 @@ namespace PowerCutCrew.UI
 
         private void ShowError(string key)
         {
+            bool was = IsOpen;
             if (_panel != null) { _panel.SetActive(true); }
             if (_mainButtons != null) { _mainButtons.SetActive(false); }
             Say(key);
+            if (!was) { Opened?.Invoke(); }
+            ThemedUi.Play(UiTheme.Instance.ErrorSound);
         }
     }
 }
