@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Power Cut Crew icon</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 512px; height: 512px; border-radius: 104px; overflow: hidden; background: #0F1630">
+<svg role="img" aria-label="Power Cut Crew icon: a knotted cable holding a glowing bulb" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+<radialGradient id="iglow" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="{{accent}}" stop-opacity="0.6"></stop>
+<stop offset="100%" stop-color="{{accent}}" stop-opacity="0"></stop>
+</radialGradient>
+</defs>
+<path d="M-10 118 C 90 200, 170 230, 236 196 C 300 160, 330 230, 280 250 C 230 270, 196 214, 250 182 C 300 152, 360 150, 418 116" fill="none" stroke="#05070F" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M418 116 L438 102 M418 116 L442 120 M418 116 L434 136" stroke="#C2661A" stroke-width="6" stroke-linecap="round"></path>
+<path d="M452 64 L468 96 L454 100 L476 140" fill="none" stroke="#FF4D3D" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M480 84 L496 74 M484 112 L502 116" stroke="#FF4D3D" stroke-width="7" stroke-linecap="round"></path>
+<path d="M262 256 C 256 276, 268 290, 262 310" fill="none" stroke="#05070F" stroke-width="12" stroke-linecap="round"></path>
+<circle cx="262" cy="378" r="120" fill="url(#iglow)"></circle>
+<rect x="238" y="302" width="48" height="34" rx="6" fill="#3A4366"></rect>
+<circle cx="262" cy="380" r="50" fill="{{accent}}"></circle>
+<path d="M244 378 L252 360 L262 382 L272 360 L280 378" fill="none" stroke="#B3700E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FFC93C","options":["#FFC93C","#FFB020","#F5E663"]},"$preview":{"width":512,"height":512}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#FFC93C' };
+}
+}
+</script>
+</body>
+</html>

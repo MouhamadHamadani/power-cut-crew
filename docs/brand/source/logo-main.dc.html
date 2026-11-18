@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Power Cut Crew logo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&amp;family=Lalezar&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFC93C}a:hover{color:#FFE08A}
+</style>
+</helmet>
+<div style="position: relative; width: 1200px; height: 675px; overflow: hidden; background: #0F1630; font-family: 'Bowlby One', sans-serif; box-sizing: border-box; padding-top: 236px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+
+<svg aria-hidden="true" width="1200" height="240" viewBox="0 0 1200 240" style="position: absolute; left: 0; top: 0">
+<defs>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="{{accent}}" stop-opacity="0.55"></stop>
+<stop offset="100%" stop-color="{{accent}}" stop-opacity="0"></stop>
+</radialGradient>
+</defs>
+<path d="M-20 34 C 250 120, 420 150, 600 128 C 780 106, 960 30, 1220 70" fill="none" stroke="#05070F" stroke-width="9" stroke-linecap="round"></path>
+<path d="M-20 70 C 300 40, 520 96, 760 60 C 960 30, 1080 110, 1220 26" fill="none" stroke="#1C2547" stroke-width="5" stroke-linecap="round"></path>
+<path d="M600 128 C 596 140, 604 148, 600 160" fill="none" stroke="#05070F" stroke-width="6" stroke-linecap="round"></path>
+<circle cx="600" cy="196" r="70" fill="url(#glow)"></circle>
+<rect x="588" y="158" width="24" height="18" rx="3" fill="#3A4366"></rect>
+<circle cx="600" cy="196" r="22" fill="{{accent}}"></circle>
+<path d="M592 194 L596 186 L600 196 L604 186 L608 194" fill="none" stroke="#B3700E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+
+<div style="position: relative; display: flex; gap: 2px; font-size: 124px; line-height: 1; color: {{accent}}; text-shadow: 0 7px 0 #C2661A, 0 0 40px rgba(255,201,60,0.35); letter-spacing: 2px">
+<span style="display: inline-block; transform: rotate(-4deg)">P</span>
+<span style="display: inline-block; transform: rotate(3deg) translateY(4px)">O</span>
+<span style="display: inline-block; transform: rotate(-2deg)">W</span>
+<span style="display: inline-block; transform: rotate(4deg) translateY(-3px)">E</span>
+<span style="display: inline-block; transform: rotate(-3deg) translateY(2px)">R</span>
+<span style="display: inline-block; width: 40px"></span>
+<span style="display: inline-block; transform: rotate(3deg)">C</span>
+<span style="display: inline-block; transform: rotate(-4deg) translateY(5px)">U</span>
+<span style="display: inline-block; transform: rotate(6deg) translateY(-2px)">T</span>
+</div>
+
+<div style="position: relative; display: flex; align-items: center; gap: 10px; margin-top: 4px">
+<svg aria-hidden="true" width="230" height="80" viewBox="0 0 230 80">
+<path d="M0 40 C 40 10, 70 70, 110 40 C 135 22, 150 40, 168 40" fill="none" stroke="#05070F" stroke-width="10" stroke-linecap="round"></path>
+<rect x="166" y="22" width="40" height="36" rx="7" fill="#FFF4DC"></rect>
+<rect x="206" y="28" width="18" height="6" rx="2" fill="#C9CEDD"></rect>
+<rect x="206" y="46" width="18" height="6" rx="2" fill="#C9CEDD"></rect>
+</svg>
+<div style="font-size: 96px; line-height: 1; color: #FFF4DC; text-shadow: 0 6px 0 #05070F; display: flex; gap: 2px">
+<span style="display: inline-block; transform: rotate(3deg)">C</span>
+<span style="display: inline-block; transform: rotate(-3deg) translateY(3px)">R</span>
+<span style="display: inline-block; transform: rotate(4deg)">E</span>
+<span style="display: inline-block; transform: rotate(-5deg) translateY(2px)">W</span>
+</div>
+<svg aria-hidden="true" width="230" height="80" viewBox="0 0 230 80">
+<path d="M8 40 C 50 70, 80 8, 125 38 C 150 54, 160 44, 172 42" fill="none" stroke="#05070F" stroke-width="10" stroke-linecap="round"></path>
+<path d="M172 42 L184 34 M172 42 L186 46 M172 42 L182 52" stroke="#C2661A" stroke-width="3" stroke-linecap="round"></path>
+<path d="M196 18 L206 36 L198 38 L212 60" fill="none" stroke="#FF4D3D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M214 28 L224 22 M216 44 L228 46" stroke="#FF4D3D" stroke-width="4" stroke-linecap="round"></path>
+</svg>
+</div>
+
+<div lang="ar" dir="rtl" style="position: relative; font-family: 'Lalezar', sans-serif; font-size: 76px; line-height: 1.25; color: {{accent}}; text-shadow: 0 5px 0 #C2661A; margin-top: 6px">شباب الموتور</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FFC93C","options":["#FFC93C","#FFB020","#F5E663"]},"$preview":{"width":1200,"height":675}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#FFC93C' };
+}
+}
+</script>
+</body>
+</html>
