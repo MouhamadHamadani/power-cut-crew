@@ -44,6 +44,15 @@ namespace PowerCutCrew.Vfx
 
         public int LoopCount => _loops.Count;
 
+        /// <summary>One line per live loop for the census: effect, owner key, position, age.</summary>
+        public void DescribeLoops(List<string> into)
+        {
+            foreach (Live live in _loops.Values)
+            {
+                into.Add($"loop {live.Id} owner #{(int)(live.Key & 0xFFFFFFFF)} at ({live.Position.x:F1}, {live.Position.y:F1}, {live.Position.z:F1}), last asked {Time.unscaledTime - live.Touched:F2} s ago");
+            }
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Create()
         {
@@ -52,6 +61,7 @@ namespace PowerCutCrew.Vfx
             DontDestroyOnLoad(go);
             go.AddComponent<VfxManager>();
             go.AddComponent<VfxDirector>();
+            if (Debug.isDebugBuild) { go.AddComponent<VfxCensus>(); }
         }
 
         private void Awake()

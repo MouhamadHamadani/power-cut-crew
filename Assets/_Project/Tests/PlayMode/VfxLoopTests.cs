@@ -29,16 +29,18 @@ namespace PowerCutCrew.Tests.PlayMode
             SceneManager.LoadScene("Bootstrap");
             yield return Until(() => SceneManager.GetActiveScene().name == "MainMenu", 10f, "the main menu");
             NetSession.EnsureExists().StartHost(ConnectionMode.Local, true);
-            yield return Until(() => ShiftNet.Instance != null && ShiftNet.Instance.IsSpawned && FuelCan.All.Count > 0 && VfxManager.Instance != null, 30f, "the street and the cans");
+            yield return Until(() => ShiftNet.Instance != null && ShiftNet.Instance.IsSpawned && FuelCan.All.Count > 0 && VfxManager.Instance != null && NetPlayer.Local != null, 30f, "the street and the cans");
             FuelCan can = FuelCan.All[0];
             int key = can.GetInstanceID();
             can.HostSet(15f);
+            Assert.IsTrue(can.Item.HostGrab(NetPlayer.Local.PlayerId), "the host takes the can");
             yield return new WaitForSeconds(0.3f);
-            // pour: the amount drops in small steps, like at the tank
-            for (int i = 0; i < 20 && !VfxManager.Instance.HasLoop(VfxId.PourStreamLoop, key); i++)
+            // pour (Prompt 12: the host's pour state, as the tank's hold tick sets it; the can tips over first)
+            for (int i = 0; i < 40 && !VfxManager.Instance.HasLoop(VfxId.PourStreamLoop, key); i++)
             {
-                can.HostTake(0.1f);
-                yield return new WaitForSeconds(0.05f);
+                can.HostPouring(PourTarget.Tank);
+                can.HostTake(0.05f);
+                yield return new WaitForSeconds(0.02f);
             }
             Assert.IsTrue(can.Pouring, "the can pours");
             Assert.IsTrue(VfxManager.Instance.HasLoop(VfxId.PourStreamLoop, key), "the pour stream plays");

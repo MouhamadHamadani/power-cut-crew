@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca58ee7ff017ef9438bd7e8638cbe598, type: 3}
   m_Name: VfxLibrary
   m_EditorClassIdentifier: PowerCutCrew.Vfx::PowerCutCrew.Vfx.VfxLibrary
+  FuelStream: {fileID: 2100000, guid: 9605b78ab61ebe440825d6301621b0b9, type: 2}
   Entries:
   - Id: 1
     Prefab: {fileID: 793332477503956702, guid: 81128bc7213c9854ca537bb3941295a2, type: 3}

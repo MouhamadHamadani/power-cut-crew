@@ -55,6 +55,7 @@ namespace PowerCutCrew.Generator
             float accepted = gen.HostAddFuel(taken - lost);
             if (accepted < taken - lost) { can.HostAdd(taken - lost - accepted); }
             if (lost > 0f) { Spilled?.Invoke(context.PlayerPosition, lost); }
+            if (taken > 0f) { can.HostPouring(lost > 0.0001f ? PourTarget.Ground : PourTarget.Tank); }   // what every machine draws: a stream into the cap, or one that misses
             return !can.HostContainer.IsEmpty && gen.Model.TankSpace > 0.01f;
         }
     }

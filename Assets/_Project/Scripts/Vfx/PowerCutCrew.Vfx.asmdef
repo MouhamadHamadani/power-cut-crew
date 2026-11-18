@@ -12,7 +12,8 @@
         "PowerCutCrew.Shift",
         "PowerCutCrew.Economy",
         "Unity.Netcode.Runtime",
-        "PowerCutCrew.Hazards"
+        "PowerCutCrew.Hazards",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
