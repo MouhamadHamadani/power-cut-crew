@@ -84,5 +84,22 @@ namespace PowerCutCrew.Tests.EditMode
                 Assert.IsTrue(font.HasCharacters(digits, out uint[] missing, false, true), $"{name} misses {string.Join(" ", (missing ?? new uint[0]).Select(c => $"U+{c:X4}"))}");
             }
         }
+
+        [Test]
+        public void LalezarDrawsALoneAlefAndRehInItsOwnWeight_NotFromTheFallback()
+        {
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/_Project/Art/Fonts/Lalezar SDF.asset");
+            // the language button draws Arabic first: TMP caches the isolated alef it found in the fallback font in Lalezar's own lookup
+            TMP_Character fromFallback = font.fallbackFontAssetTable[0].characterLookupTable.TryGetValue('ﺍ', out TMP_Character noto) ? noto : null;
+            if (fromFallback != null) { font.characterLookupTable['ﺍ'] = fromFallback; }
+            IsolatedForms.Fill(font);
+            for (int i = 0; i < IsolatedForms.Isolated.Length; i++)   // alef, reh, dal, waw... standing alone (Prompt 12)
+            {
+                char isolated = IsolatedForms.Isolated[i];
+                Assert.IsTrue(font.characterLookupTable.TryGetValue(isolated, out TMP_Character ch), $"U+{(int)isolated:X4}");
+                Assert.AreEqual(font.characterLookupTable[IsolatedForms.Letters[i]].glyphIndex, ch.glyphIndex, $"U+{(int)isolated:X4} uses the letter's glyph");
+                Assert.AreSame(font, ch.textAsset, $"U+{(int)isolated:X4} comes from Lalezar");
+            }
+        }
     }
 }

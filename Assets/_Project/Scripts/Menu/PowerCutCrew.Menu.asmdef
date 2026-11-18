@@ -1,0 +1,24 @@
+{
+    "name": "PowerCutCrew.Menu",
+    "rootNamespace": "PowerCutCrew.Menu",
+    "references": [
+        "PowerCutCrew.Core",
+        "PowerCutCrew.UI",
+        "PowerCutCrew.Characters",
+        "PowerCutCrew.Vfx",
+        "PowerCutCrew.Audio",
+        "PowerCutCrew.Buildings",
+        "PowerCutCrew.Net",
+        "Unity.InputSystem",
+        "Unity.Netcode.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

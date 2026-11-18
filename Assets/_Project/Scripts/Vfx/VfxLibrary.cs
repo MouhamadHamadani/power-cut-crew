@@ -23,6 +23,9 @@ namespace PowerCutCrew.Vfx
     [CreateAssetMenu(menuName = "Power Cut Crew/Vfx/Vfx Library", fileName = "VfxLibrary")]
     public class VfxLibrary : ScriptableObject
     {
+        [Tooltip("The fuel stream's own material (unlit, alpha-blended amber with a darker core and a highlight). Never a particle material (Prompt 12).")]
+        public Material FuelStream;
+
         [Serializable]
         public struct Entry
         {

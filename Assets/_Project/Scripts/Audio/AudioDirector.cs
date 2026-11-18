@@ -37,8 +37,15 @@ namespace PowerCutCrew.Audio
 
         private void Awake() => _audio = GetComponent<AudioManager>();
 
+        /// <summary>A themed menu control asked for a sound by its cue name (UiTheme).</summary>
+        private void OnThemedSound(string cue)
+        {
+            if (System.Enum.TryParse(cue, out SoundId id)) { _audio.Play(id); }
+        }
+
         private void OnEnable()
         {
+            UI.ThemedUi.Sound += OnThemedSound;
             BreakdownNet.Sound += OnBreakdownSound;
             CableNet.Sound += OnCableSound;
             GeneratorNet.StateChanged += OnGeneratorState;
@@ -96,6 +103,7 @@ namespace PowerCutCrew.Audio
 
         private void OnDisable()
         {
+            UI.ThemedUi.Sound -= OnThemedSound;
             BreakdownNet.Sound -= OnBreakdownSound;
             CableNet.Sound -= OnCableSound;
             GeneratorNet.StateChanged -= OnGeneratorState;
@@ -232,7 +240,8 @@ namespace PowerCutCrew.Audio
                 _nextButtonScan = Time.unscaledTime + 1f;
                 foreach (Button b in FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 {
-                    if (b.GetComponent<UiButtonSounds>() == null) { b.gameObject.AddComponent<UiButtonSounds>(); }
+                    // themed buttons and switches play their own sounds through UI.ThemedUi (Prompt 12)
+                    if (b.GetComponent<UiButtonSounds>() == null && b.GetComponent<UI.ThemedButton>() == null && b.GetComponent<UI.ThemedToggle>() == null) { b.gameObject.AddComponent<UiButtonSounds>(); }
                 }
             }
         }
@@ -315,7 +324,8 @@ namespace PowerCutCrew.Audio
             ShiftNet shift = ShiftNet.Instance != null && ShiftNet.Instance.IsSpawned ? ShiftNet.Instance : null;
             bool inStreet = shift != null;
             bool blackout = inStreet && shift.State == ShiftState.Running;
-            _audio.Loop(SoundId.AmbStreet, inStreet ? t.StreetBedVolume : 0f);
+            // the main menu's live street: a quieter night bed under the menu music (Prompt 12)
+            _audio.Loop(SoundId.AmbStreet, inStreet ? t.StreetBedVolume : (Core.StreetState.MenuBackdrop ? t.StreetBedVolume * 0.6f : 0f));
             _audio.Loop(SoundId.AmbBlackout, blackout ? t.BlackoutBedVolume : 0f);
 
             float tenseTarget = blackout && DarkShare() >= t.TenseFromDarkShare ? 1f : 0f;

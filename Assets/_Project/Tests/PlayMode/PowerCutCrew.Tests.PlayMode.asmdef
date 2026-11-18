@@ -23,8 +23,14 @@
         "PowerCutCrew.Audio",
         "PowerCutCrew.Hazards",
         "Unity.InputSystem",
-        "UnityEngine.UI",
-        "PowerCutCrew.Vfx"
+        "Unity.ugui",
+        "PowerCutCrew.Vfx",
+        "PowerCutCrew.Menu",
+        "PowerCutCrew.Street",
+        "PowerCutCrew.Characters",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

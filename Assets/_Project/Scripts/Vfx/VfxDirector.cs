@@ -180,7 +180,8 @@ namespace PowerCutCrew.Vfx
             foreach (FuelCan can in FuelCan.All)
             {
                 if (can == null) { continue; }
-                bool pouring = can.IsSpawned && can.Pouring;
+                // a stream only while the can genuinely pours (Prompt 12: the orange ribbon fell from cans that only lost a little fuel, or straight down from the hand)
+                bool pouring = can.ShowsStream;
                 Vector3 landing = default;
                 if (pouring) { landing = Stream(can, gen); }
                 // the splash and drips where it lands (the stream is the line)
@@ -199,28 +200,35 @@ namespace PowerCutCrew.Vfx
         private static readonly Vector3 SpoutLocal = new Vector3(0.16f, 0.25f, 0f);
 
         private readonly Dictionary<int, LineRenderer> _streams = new Dictionary<int, LineRenderer>();
+
+        /// <summary>The stream line of a can, if one was ever drawn for it (tests, the census).</summary>
+        public LineRenderer StreamFor(FuelCan can) => can != null && _streams.TryGetValue(can.GetInstanceID(), out LineRenderer l) ? l : null;
         private readonly HashSet<int> _streamsSeen = new HashSet<int>();
         private Transform _pourPoint;
         private GeneratorNet _pourPointOf;
 
         /// <summary>
-        /// A thin fuel-coloured stream from the spout to where the fuel lands: into the tank cap when the can is over it and close enough for nothing to spill,
-        /// otherwise onto the ground under the spout (where the puddle forms). Returns the landing point.
+        /// The fuel stream (Prompt 12): a thin amber line of its own material (unlit, alpha-blended, a darker core and a highlight that runs down it), a short smooth arc out of
+        /// the tipped spout with a thin neck, into the tank cap when the host says the pour goes in, otherwise onto the ground under the spout. Returns where it lands.
         /// </summary>
         private Vector3 Stream(FuelCan can, GeneratorNet gen)
         {
-            Vector3 spout = can.transform.TransformPoint(SpoutLocal);
-            Vector3 landing = new Vector3(spout.x, 0.02f, spout.z);
-            if (gen != null)
+            FuelTuning t = FuelTuning.Instance;
+            // the holder sees the copy in their hand; everybody else the networked can
+            Transform body = can.Item.HeldCopy != null ? can.Item.HeldCopy.transform : (can.Item.VisualRoot != null ? can.Item.VisualRoot : can.transform);
+            Vector3 spout = body.TransformPoint(SpoutLocal);
+            Vector3 outward = body.right;   // the spout points along the can's +x; tipped, that is forward and down
+            Vector3 landing;
+            if (can.PourState == PourTarget.Tank && gen != null)
             {
                 if (_pourPointOf != gen) { _pourPointOf = gen; _pourPoint = Find(gen.transform, "PourPoint"); }
-                if (_pourPoint != null)
-                {
-                    Vector2 flat = new Vector2(spout.x - _pourPoint.position.x, spout.z - _pourPoint.position.z);
-                    float fromGenerator = Vector2.Distance(new Vector2(can.transform.position.x, can.transform.position.z), new Vector2(gen.transform.position.x, gen.transform.position.z));
-                    bool clean = Hazards.HazardTuning.Instance.PourEfficiency(fromGenerator) > 0.99f;
-                    if (clean && flat.magnitude < 0.9f && spout.y > _pourPoint.position.y) { landing = _pourPoint.position; }
-                }
+                landing = _pourPoint != null ? _pourPoint.position : gen.transform.position + Vector3.up;
+            }
+            else
+            {
+                Vector3 from = spout + outward * 0.08f;
+                landing = Physics.Raycast(from, Vector3.down, out RaycastHit hit, 3f, ~0, QueryTriggerInteraction.Ignore) && hit.collider.GetComponentInParent<FuelCan>() == null
+                    ? hit.point + Vector3.up * 0.005f : new Vector3(from.x, 0.02f, from.z);
             }
             int key = can.GetInstanceID();
             _streamsSeen.Add(key);
@@ -228,28 +236,47 @@ namespace PowerCutCrew.Vfx
             {
                 line = new GameObject("PourStream").AddComponent<LineRenderer>();
                 line.transform.SetParent(transform, false);
-                line.positionCount = 6;
+                line.positionCount = 12;
                 line.useWorldSpace = true;
-                line.widthCurve = new AnimationCurve(new Keyframe(0f, 0.03f), new Keyframe(1f, 0.016f));
-                line.numCapVertices = 2;
+                line.alignment = LineAlignment.View;
+                line.textureMode = LineTextureMode.Tile;
+                line.numCapVertices = 3;
+                line.numCornerVertices = 2;
+                line.widthMultiplier = 1f;
+                line.widthCurve = new AnimationCurve(new Keyframe(0f, t.StreamNeckWidth), new Keyframe(0.15f, t.StreamWidth), new Keyframe(1f, t.StreamWidth * 0.9f));
                 line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 line.receiveShadows = false;
-                ParticleSystem splash = VfxLibrary.Instance != null ? VfxLibrary.Instance.Get(VfxId.PourStreamLoop) : null;
-                if (splash != null) { line.sharedMaterial = splash.GetComponent<ParticleSystemRenderer>().sharedMaterial; }
-                line.startColor = new Color(0.95f, 0.66f, 0.18f, 0.9f);
-                line.endColor = new Color(0.9f, 0.55f, 0.12f, 0.75f);
+                line.sharedMaterial = StreamMaterial();
+                line.startColor = line.endColor = Color.white;   // the colour is in the material's texture
                 _streams[key] = line;
             }
             line.enabled = true;
-            // a short arc: it leaves the spout sideways and falls
-            Vector3 out1 = spout + can.transform.right * 0.06f;
+            // a quadratic arc: out of the spout and down; no jitter (it read as a saw-tooth edge)
+            Vector3 bend = spout + outward * 0.08f + Vector3.down * 0.02f;
             for (int i = 0; i < line.positionCount; i++)
             {
-                float t = i / (float)(line.positionCount - 1);
-                Vector3 a = Vector3.Lerp(spout, out1, t), b = Vector3.Lerp(out1, landing, t);
-                line.SetPosition(i, Vector3.Lerp(a, b, t) + Vector3.right * (Mathf.Sin(Time.time * 37f + i) * 0.004f));
+                float u = i / (float)(line.positionCount - 1);
+                line.SetPosition(i, (1f - u) * (1f - u) * spout + 2f * (1f - u) * u * bend + u * u * landing);
             }
             return landing;
+        }
+
+        private Material _streamMaterial;
+
+        /// <summary>The stream's own material (VfxLibrary.FuelStream, never a particle material), one runtime copy whose highlight scrolls down the stream.</summary>
+        private Material StreamMaterial()
+        {
+            if (_streamMaterial == null)
+            {
+                Material source = VfxLibrary.Instance != null ? VfxLibrary.Instance.FuelStream : null;
+                _streamMaterial = source != null ? new Material(source) { name = "FuelStream (runtime)" } : new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            }
+            return _streamMaterial;
+        }
+
+        private void LateUpdate()
+        {
+            if (_streamMaterial != null) { _streamMaterial.SetTextureOffset("_BaseMap", new Vector2(-Time.time * 2.2f, 0f)); }
         }
 
         private static Transform Find(Transform root, string name)

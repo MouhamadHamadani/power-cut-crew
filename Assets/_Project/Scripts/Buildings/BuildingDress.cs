@@ -24,6 +24,11 @@ namespace PowerCutCrew.Buildings
         public float LitIntensity = 2.2f;
         public Color DarkBase = new Color(0.07f, 0.09f, 0.13f);
 
+        [Tooltip("The main menu's live street (Prompt 12): no network, the menu says whether this building has power in a cut.")]
+        public bool Demo;
+        public bool DemoPowered;
+        public bool DemoAngry;
+
         private MaterialPropertyBlock _block;
         private BuildingNet _building;
         private float _level = -1f;
@@ -67,9 +72,9 @@ namespace PowerCutCrew.Buildings
 
         private void Update()
         {
-            BuildingNet b = Building();
-            bool powered = b != null && b.Powered;
-            bool angry = b != null && b.Angry;
+            BuildingNet b = Demo ? null : Building();
+            bool powered = Demo ? DemoPowered : b != null && b.Powered;
+            bool angry = Demo ? DemoAngry : b != null && b.Angry;
             float flicker = Mathf.PerlinNoise(Time.time * 9f, _seed);
             float target = LevelFor(StreetState.PowerCut, powered, angry, flicker);
             // lights come on with a short warm-up and go out at once (a sputtering engine makes them blink through the powered state itself)

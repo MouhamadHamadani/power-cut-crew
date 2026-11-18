@@ -957,6 +957,30 @@ MonoBehaviour:
     m_Localized: 'Locked: buy outlet {0} first'
     m_Metadata:
       m_Items: []
+  - m_Id: 13742774380277760
+    m_Localized: Reduce motion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13742774720016384
+    m_Localized: Sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13742774720016385
+    m_Localized: Controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13742774720016386
+    m_Localized: Screen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13742774720016387
+    m_Localized: Keep the street lit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13742774720016388
+    m_Localized: Learn the motor on your own
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

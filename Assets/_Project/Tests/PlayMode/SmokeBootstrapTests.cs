@@ -11,6 +11,7 @@ namespace PowerCutCrew.Tests.PlayMode
         [UnityTest]
         public IEnumerator Bootstrap_LoadsMainMenuWithin5Seconds()
         {
+            TestScenes.Remember();
             SceneManager.LoadScene("Bootstrap");
             float end = Time.realtimeSinceStartup + 5f;
             while (SceneManager.GetActiveScene().name != "MainMenu" && Time.realtimeSinceStartup < end)
@@ -24,13 +25,7 @@ namespace PowerCutCrew.Tests.PlayMode
         [UnityTearDown]
         public IEnumerator LeaveAnEmptyScene()
         {
-            Scene empty = SceneManager.CreateScene("EmptyAfterBootstrapTest");
-            SceneManager.SetActiveScene(empty);
-            for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
-            {
-                Scene scene = SceneManager.GetSceneAt(i);
-                if (scene != empty) { yield return SceneManager.UnloadSceneAsync(scene); }
-            }
+            yield return TestScenes.Restore();
         }
     }
 }

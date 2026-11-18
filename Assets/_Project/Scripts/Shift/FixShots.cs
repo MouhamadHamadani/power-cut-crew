@@ -20,7 +20,8 @@ namespace PowerCutCrew.Shift
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
         {
-            if (LaunchArgs.Get("-shot") != "fixes") { return; }
+            string shot = LaunchArgs.Get("-shot");
+            if (shot != "fixes" && shot != "pour") { return; }
             var go = new GameObject("FixShots");
             DontDestroyOnLoad(go);
             go.AddComponent<FixShots>();
@@ -52,6 +53,7 @@ namespace PowerCutCrew.Shift
             ShiftNet shift = ShiftNet.Instance;
             GeneratorNet gen = GeneratorNet.Instance;
             Vector3 g = gen.transform.position;
+            if (LaunchArgs.Get("-shot") == "pour") { yield return PourDistances(shift, gen); yield break; }
 
             // ---- lit (the mains are on) ----
             Hud(false);
@@ -144,6 +146,57 @@ namespace PowerCutCrew.Shift
             NetworkPhysicsItem.HostReleaseAllHeldBy(NetPlayer.Local.PlayerId);
             NetPlayer.Local.Controller.Teleport(gen.transform.position + new Vector3(-3f, 0f, 5f), 180f);
             yield return new WaitForSeconds(1f);
+        }
+
+        /// <summary>Prompt 12: the pour from 0.5, 2 and 6 m (into the tank and onto the ground), lit and at night, the pouring player's own view, and one real fire.</summary>
+        private IEnumerator PourDistances(ShiftNet shift, GeneratorNet gen)
+        {
+            Vector3 g = gen.transform.position;
+            foreach (string light in new[] { "lit", "night" })
+            {
+                if (light == "night")
+                {
+                    shift.HostStart();
+                    while (shift.State != ShiftState.Running) { yield return null; }
+                    yield return new WaitForSeconds(2.5f);
+                }
+                Hud(false);
+                FuelCan can = null;
+                foreach (FuelCan c in FuelCan.All) { if (c != null && !c.Item.IsHeld) { can = c; break; } }
+                if (can == null || !can.Item.HostGrab(NetPlayer.Local.PlayerId)) { yield break; }
+                can.HostSet(30f);
+                foreach ((string where, Vector3 stand, PourTarget target) in new[] { ("tank", g + new Vector3(0f, 0f, 1.05f), PourTarget.Tank), ("ground", g + new Vector3(0f, 0f, 3.6f), PourTarget.Ground) })
+                {
+                    NetPlayer.Local.Controller.Teleport(stand, 180f);
+                    System.Action pour = () => { can.HostPouring(target); can.HostTake(0.02f); };
+                    float tip = Time.time + 0.8f;
+                    while (Time.time < tip) { pour(); yield return null; }
+                    Vector3 at = can.Item.VisualRoot.position;
+                    foreach ((string range, float d) in new[] { ("close", 0.5f), ("mid", 2f), ("far", 6f) })
+                    {
+                        Vector3 dir = new Vector3(0.8f, 0.15f, 0.6f).normalized;
+                        Place(at + dir * d, at + Vector3.down * Mathf.Min(0.4f, d * 0.2f), d < 1f ? 70f : 50f);
+                        yield return OneWhile($"pour_{where}_{range}_{light}", pour);
+                    }
+                    // what the pouring player sees: their own camera
+                    _cam.enabled = false;
+                    MarkerOverlay.CameraOverride = null;
+                    yield return OneWhile($"pour_{where}_first_person_{light}", pour);
+                    _cam.enabled = true;
+                    MarkerOverlay.CameraOverride = _cam;
+                    float stop = Time.time + 0.6f;
+                    while (Time.time < stop) { yield return null; }
+                }
+                NetworkPhysicsItem.HostReleaseAllHeldBy(NetPlayer.Local.PlayerId);
+                // after the pour: the can lies on the ground, no stream
+                yield return new WaitForSeconds(1f);
+                Place(can.transform.position + new Vector3(0.9f, 0.6f, 0.9f), can.transform.position, 55f);
+                yield return One($"pour_after_dropped_{light}");
+                Hud(true);
+            }
+            yield return Fire("night", g);
+            Debug.Log("[Shots] pour screenshots done");
+            Application.Quit();
         }
 
         private IEnumerator Fire(string light, Vector3 g)

@@ -37,7 +37,9 @@
         "PowerCutCrew.Street",
         "PowerCutCrew.Vfx",
         "PowerCutCrew.Characters",
-        "PowerCutCrew.Hazards"
+        "PowerCutCrew.Hazards",
+        "PowerCutCrew.Menu",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [
         "Editor"

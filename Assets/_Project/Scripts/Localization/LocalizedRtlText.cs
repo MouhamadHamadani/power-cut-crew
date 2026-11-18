@@ -66,6 +66,7 @@ namespace PowerCutCrew.Localization
         {
             bool arabic = LocalizationSettings.SelectedLocale != null
                 && LocalizationSettings.SelectedLocale.Identifier.Code == "ar";
+            if (arabic) { IsolatedForms.Fill(_arabicFont); }
             _label.font = arabic ? _arabicFont : _englishFont;
             _label.alignment = arabic ? Mirror(_baseAlignment) : _baseAlignment;
             _last = value;

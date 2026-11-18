@@ -16,6 +16,10 @@ namespace PowerCutCrew.Characters
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         public int Building;
+
+        [Tooltip("The main menu's live street (Prompt 12): the menu sets the mood (no building on the network to read it from).")]
+        public bool Demo;
+        public NeighborMood DemoMood;
         [SerializeField] private Transform _body;
         [SerializeField] private Transform _armL;
         [SerializeField] private Transform _armR;
@@ -84,7 +88,7 @@ namespace PowerCutCrew.Characters
             bool powered = b != null && b.Powered, requesting = b != null && b.Requesting, angry = b != null && b.Angry;
             if (powered && !_wasPowered && requesting && StreetState.PowerCut) { _waveUntil = Time.time + t.WaveSeconds; }
             _wasPowered = powered;
-            Mood = MoodFor(StreetState.PowerCut, requesting, powered, angry, Time.time < _waveUntil);
+            Mood = Demo ? DemoMood : MoodFor(StreetState.PowerCut, requesting, powered, angry, Time.time < _waveUntil);
 
             float lean = Mood == NeighborMood.Angry ? t.AngryLeanDegrees : (Mood == NeighborMood.Waiting ? t.AngryLeanDegrees * 0.5f : 0f);
             float raise = Mood == NeighborMood.Angry || Mood == NeighborMood.Waving ? 1f : 0f;

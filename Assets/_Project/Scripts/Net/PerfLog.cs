@@ -65,6 +65,10 @@ namespace PowerCutCrew.Net
         private readonly FrameStats _street = new FrameStats();
         private float _windowStart;
         private string _path;
+        private Unity.Profiling.ProfilerRecorder _mainThread, _waitGpu;
+        private double _cpuSum, _waitSum;
+        private readonly FrameTiming[] _timing = new FrameTiming[1];
+        private int _cpuCount;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Create()
@@ -82,6 +86,15 @@ namespace PowerCutCrew.Net
             _path = Path.Combine(dir, $"perf-{LaunchArgs.Role}-{DateTime.Now:yyyyMMdd-HHmmss}.txt");
             Write($"# {Application.productName} {Application.version}, {SystemInfo.graphicsDeviceName}, {Screen.width}x{Screen.height}, quality {QualitySettings.names[QualitySettings.GetQualityLevel()]}, target {Application.targetFrameRate} fps, vsync {QualitySettings.vSyncCount}");
             _windowStart = Time.realtimeSinceStartup;
+            // the main thread's own time per frame (CPU), apart from waiting for the GPU (Prompt 12: the menu backdrop's cost)
+            _mainThread = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Internal, "Main Thread", 15);
+            _waitGpu = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Gfx.WaitForPresentOnGfxThread", 15);
+        }
+
+        private void OnDestroy()
+        {
+            _mainThread.Dispose();
+            _waitGpu.Dispose();
         }
 
         private void Update()
@@ -90,11 +103,23 @@ namespace PowerCutCrew.Net
             if (LaunchArgs.Has("-uncap") && Application.targetFrameRate != -1) { Application.targetFrameRate = -1; }
             string scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
             _window.Add(Time.unscaledDeltaTime);
+            // FrameTimingManager (Player Settings: Frame Timing Stats): the main thread's work apart from waiting to present, and the GPU's time
+            FrameTimingManager.CaptureFrameTimings();
+            if (FrameTimingManager.GetLatestTimings(1, _timing) > 0 && _timing[0].cpuMainThreadFrameTime > 0)
+            {
+                _cpuSum += _timing[0].cpuMainThreadFrameTime - _timing[0].cpuMainThreadPresentWaitTime;
+                _waitSum += _timing[0].gpuFrameTime;
+                _cpuCount++;
+            }
             if (scene.StartsWith("Street_")) { _street.Add(Time.unscaledDeltaTime); }
             if (Time.realtimeSinceStartup - _windowStart < Window) { return; }
             _windowStart = Time.realtimeSinceStartup;
-            Write(Line("t " + Time.realtimeSinceStartup.ToString("F0", CultureInfo.InvariantCulture) + " s " + scene, _window));
+            string cpu = _cpuCount > 0 ? string.Format(CultureInfo.InvariantCulture, ", CPU main thread {0:F2} ms, GPU {1:F2} ms", _cpuSum / _cpuCount, _waitSum / _cpuCount) : "";
+            Write(Line("t " + Time.realtimeSinceStartup.ToString("F0", CultureInfo.InvariantCulture) + " s " + scene, _window) + cpu);
             _window.Clear();
+            _cpuSum = 0;
+            _waitSum = 0;
+            _cpuCount = 0;
         }
 
         private static string Line(string label, FrameStats s)

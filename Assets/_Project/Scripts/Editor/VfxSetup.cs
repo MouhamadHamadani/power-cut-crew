@@ -123,9 +123,70 @@ namespace PowerCutCrew.Editor
                 AssetDatabase.CreateAsset(library, LibraryPath);
             }
             library.Entries = entries.ToArray();
+            library.FuelStream = FuelStreamMaterial();
             EditorUtility.SetDirty(library);
             AssetDatabase.SaveAssets();
             Debug.Log($"[VfxSetup] {entries.Count} effects");
+        }
+
+        /// <summary>
+        /// Prompt 12: the fuel stream's own material. A 64 x 16 texture: across the width (v) amber with a darker core, a bright thin highlight and soft 1-2 px edges; along the
+        /// length (u) the highlight comes and goes so that, scrolled by VfxDirector, it runs down the stream. URP Unlit, alpha-blended, no particle sprite.
+        /// </summary>
+        public static Material FuelStreamMaterial()
+        {
+            const int w = 64, h = 16;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var edge = new Color(1f, 0.72f, 0.24f);
+            var core = new Color(0.78f, 0.4f, 0.05f);
+            for (int y = 0; y < h; y++)
+            {
+                float v = (y + 0.5f) / h;                       // 0..1 across the stream
+                float centre = 1f - Mathf.Abs(v - 0.5f) * 2f;   // 1 in the middle, 0 at the edges
+                float alpha = Mathf.Clamp01(centre * 5f) * 0.92f;
+                for (int x = 0; x < w; x++)
+                {
+                    float u = (x + 0.5f) / w;
+                    Color c = Color.Lerp(edge, core, Mathf.SmoothStep(0f, 1f, centre));
+                    float shine = Mathf.Exp(-Mathf.Pow((v - 0.66f) / 0.07f, 2f)) * (0.55f + 0.45f * Mathf.Sin(u * Mathf.PI * 2f));
+                    c = Color.Lerp(c, new Color(1f, 0.93f, 0.7f), Mathf.Clamp01(shine));
+                    c.a = alpha;
+                    tex.SetPixel(x, y, c);
+                }
+            }
+            tex.Apply();
+            string png = $"{SpriteDir}/fuel_stream.png";
+            File.WriteAllBytes(png, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(png);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(png);
+            importer.alphaIsTransparency = true;
+            importer.wrapModeU = TextureWrapMode.Repeat;
+            importer.wrapModeV = TextureWrapMode.Clamp;
+            importer.mipmapEnabled = true;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.SaveAndReimport();
+
+            string path = $"{Root}/Art/Materials/FuelStream.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                m = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "FuelStream" };
+                AssetDatabase.CreateAsset(m, path);
+            }
+            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(png));
+            m.SetTextureScale("_BaseMap", new Vector2(3f, 1f));
+            m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.SetFloat("_Cull", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = 3000;
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         public static Material SpriteMaterial(string sprite, bool additive)

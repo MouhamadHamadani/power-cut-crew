@@ -252,6 +252,7 @@ The loop:
 | 09 | Playtest build: balance from income profiles, solo, pause / settings, F8 markers + recap, playtest zip | Done (Oct 25): EditMode 286 + PlayMode 28 green. Bot runs on `bad`: P2 host + 2 bots, 2 shifts of 240 s, one bot leaves at 300 s: run continues, verify OK, 0 errors, host upload 28.7 avg / 110.7 peak kbps (2 clients and 4-minute shifts, so not comparable with U1's 3 clients); P3 host quits with 2 clients: both back at the menu with "host left", 0 exceptions; P1 solo bot: see the solo decision |
 | 11 | Beta 0.1 bug fixes: orphaned effect loops (the orange ribbon) and the fire / pour look, Arabic-Indic digits (RTLTMPro farsi off), shop clicks that never bought (a skipped call), crew bodies assembled in Unity, whole neighbors on checked spots | Done (Nov 17): regression checklist in `docs/BETA_TEST_PLAN.md` |
 | 10 | Beta 0.1: audio (mixer, 68 cues, F9 sound test), Blender-scripted props, Street_01 (Beirut at night, overhead cables, mood lighting), VFX, crew bodies and hands, spills / fire / extinguisher, shift events, five-shift run, credits, test plan | Done (Nov 17): see the Prompt 10 report and `docs/BETA_TEST_PLAN.md` |
+| 12 | The orange ribbon for real: the census found a pour line drawn whenever fuel left a can (spills too) and down to the ground in front of the face; now a host-set pour state (`PourRule`), a tipped can and its own 2-3 cm stream material. UI kit from the logo (`UiTheme`, themed button / panel / slider / toggle / header, animated logo, Reduce motion), a live main menu over the MenuBackdrop street, every menu screen restyled, app icon, window title and splash | Done (Nov 18): EditMode 378 + PlayMode 35 green; main menu in the player: CPU main thread 1.2 ms, GPU 0.8 ms at 1080p (RTX 4060 laptop) |
 | 06c | Play Solo NullReferenceException fix: `NetSession` only existed after the Bootstrap scene; now created on demand from `Resources/NetworkSession`, readable error + Arabic string, validation of the Play panel | Done (Oct 25): EditMode 286 + PlayMode 30 green, host + 3 bots `bad` clean |
 
 ### Beta 0.1 (Prompt 10): Proposed, for Mouhamad to confirm
@@ -272,6 +273,15 @@ Scripted check (one bot, `-host -solo`, 3 full shifts of 600 s): **uptime 25.3 /
 ### Cable handling by numbers (Prompt 09)
 
 Walk 4 m/s, sprint 6.5, carrying a plug does not slow you down; interact range 3.5 m; the rope is 12 m (allowed 15 m) and the sockets are 4.1-11.2 m from the outlets; a held item cannot be taken from another player, so a plug cannot be handed over (drop it and let the other player grab it). Applied (pure numbers): plug-in reach 1.5 to 2.0 m and a fresh cable on the reel after 2 s instead of 3 s. Proposed, not applied: a longer rope (12 to 14 m) so the far sockets are not at the limit (needs the settle tests re-run), letting a second player take a plug out of a hand, and showing the way to the nearest wanted socket.
+
+### UI style guide (Prompt 12)
+
+Everything comes from `Resources/UiTheme` (`UI/UiTheme.cs`); no UI script holds a colour (`MenuThemeTests`).
+- **Look:** the logo's. Night blue `#0F1630` behind, lamp yellow `#FFC93C` for the main action and headings, cream `#FFF4DC` for the other buttons, a hard shadow straight below every face (the logo's extrusion), round corners, cable lines as dividers.
+- **Buttons:** Primary (yellow) once per screen, Cream for the rest, Danger (red) for Quit / Leave, Quiet for small things. Hover lifts the face, a press pushes it onto its shadow, focus shows the bulb on the reading side. Hover / click / back sounds go through `ThemedUi.Sound`.
+- **Type:** Bowlby One (EN headings and buttons), Lalezar (AR headings and buttons), Noto Sans / Noto Sans Arabic for body text. Nothing below 18 px at 720p; text contrast at least 4.5:1 on its face or panel.
+- **Arabic:** the layout mirrors (`RtlLayout`), sliders fill right to left, icons and the focus bulb change side, the header does not wobble per letter, digits are Arabic-Indic. Lalezar has no isolated letter forms: `Localization/IsolatedForms` maps them to the letters' own glyphs so a word never mixes two weights.
+- **Motion:** short (0.12-0.75 s), eased, and all of it off with Settings > Reduce motion.
 
 ## Roadmap and validation gates
 

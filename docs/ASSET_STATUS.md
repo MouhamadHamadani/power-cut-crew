@@ -3,7 +3,7 @@
 Updated 2026-11-15 (Prompt 10, Beta 0.1). One row per asset or asset group that is **in the build**. The zero-cost rule holds:
 everything is CC0, OFL, or made by our own scripts. Third-party rows are mirrored in `docs/THIRD_PARTY.md` and shown on the
 credits screen (`LedgerTests` checks both, and that every file under `Assets/_Project/Audio`, `Art/Models` and `Art/Textures`
-is covered by a `Files` pattern below).
+is covered by a `Files` pattern below; since Prompt 12 also `Art/Brand` and `Art/UI`).
 
 Columns: **Files** are patterns relative to `Assets/_Project/` (`*` matches anything, also `/`). **Status** is `final` or
 `placeholder`; a placeholder says what replaces it. **Ours** = made by a script in `tools/`, no license, no attribution.
@@ -33,6 +33,9 @@ Columns: **Files** are patterns relative to `Assets/_Project/` (`*` matches anyt
 | Palette texture (64 x 64, one cell per colour; every model shares one material) | `tools/blender/common.py` | `Art/Textures/palette.png` | final | - |
 | Particle sprites (soft circle, glow, smoke, spark, drip, coin, flame, arc; 64 x 64, white with the shape in alpha) | `tools/vfx/sprites.py` | `Art/Textures/Vfx/*` | placeholder | Kenney Particle Pack (CC0), if a later pass wants richer smoke and fire |
 | The street kit: the four gameplay buildings (one shop each, 3.6 to 8 m), six background block buildings (3 to 8 floors, balconies, shutters, stairwell windows, rebar on the roofs, laundry), a minaret for the skyline, the corner kiosk | `tools/blender/street.py` | `Art/Models/Buildings/*` | final | optionally Kenney City Kit for more background variety |
+| Logo and icon (main logo 2048 wide, its four layers swag / bulb / text / spark for the animated menu logo, the app icon at 512 / 64 / 32 px), drawn from the docs/brand source with Bowlby One and Lalezar (OFL, already in the build) | `tools/brand/make_logo.py` (Pillow) | `Art/Brand/*` | final | - |
+| UI kit sprites (rounded face, border, shade, slider track, plug handle, focus bulb, divider, toggle knob, spark end) and the menu theme | `Editor/MenuSetup.cs` (procedural, Prompt 12) | `Art/UI/*` | final | - |
+| Fuel stream texture (64 x 16, a bright core scrolling down the stream; its material is Art/Materials/FuelStream.mat) | `Editor/VfxSetup.cs` | `Art/Textures/Vfx/fuel_stream.png` | final | - |
 
 ## Intake log (2026-11-15)
 
