@@ -106,6 +106,17 @@ namespace PowerCutCrew.Breakdowns
             return null;
         }
 
+        /// <summary>May a breakdown start now, by the director's own rules (grace period, minimum gap, at most MaxActive)? The pacing director asks before it starts one.</summary>
+        public bool CanStartNow(byte activeMask) =>
+            _shiftSeconds >= _s.GraceSeconds && _shiftSeconds - _lastStart >= _s.MinGapSeconds && BreakdownTypes.CountOf(activeMask) < _s.MaxActive;
+
+        /// <summary>A breakdown was started by somebody else (the pacing director): it counts for the minimum gap.</summary>
+        public void NoteStart()
+        {
+            _lastStart = _shiftSeconds;
+            Started++;
+        }
+
         /// <summary>Which of the sweet spots a new sputter uses.</summary>
         public int PickSweetSpot() => _rng.Next(System.Math.Max(1, _s.SweetSpotCount));
 

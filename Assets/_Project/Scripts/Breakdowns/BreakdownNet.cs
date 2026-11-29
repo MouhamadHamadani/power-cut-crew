@@ -412,6 +412,24 @@ namespace PowerCutCrew.Breakdowns
 
         // ---------- host: development and test hooks (doc screenshots, net tests) ----------
 
+        /// <summary>Host, pacing: would the director allow a new breakdown now (grace, minimum gap, at most two)?</summary>
+        public bool HostCanStartPacing => IsServer && _model != null && _shiftRunning && _director != null && _director.CanStartNow(_model.ActiveMask);
+
+        /// <summary>Host, pacing: start a breakdown of a type that is not active, starting the search at <paramref name="pick"/>. The director's gap counts it.</summary>
+        public bool HostStartPacing(int pick)
+        {
+            if (!HostCanStartPacing) { return false; }
+            for (int k = 0; k < BreakdownTypes.Count; k++)
+            {
+                var type = (BreakdownType)((pick + k) % BreakdownTypes.Count);
+                if (_model.IsActive(type)) { continue; }
+                if (!HostForce(type)) { continue; }
+                _director.NoteStart();
+                return true;
+            }
+            return false;
+        }
+
         /// <summary>Host: start a breakdown right now, with a chosen sweet spot / outlet (-1: let the dice pick).</summary>
         public bool HostForce(BreakdownType type, int sweetSpot = -1, int outlet = -1)
         {

@@ -112,6 +112,17 @@ namespace PowerCutCrew.Buildings
             return started;
         }
 
+        /// <summary>A demand bump right now (the pacing director): the regular spike rules, for this long. True when it started (only a Requesting building spikes).</summary>
+        public bool ForceSpike(float seconds)
+        {
+            if (!Requesting || Spiking || Angry) { return false; }
+            _spikeDone = true;
+            Spiking = true;
+            _spikeLeft = seconds;
+            Spikes++;
+            return true;
+        }
+
         /// <summary>Seconds spent Requesting, and of those seconds how many were powered (the uptime numbers).</summary>
         public float RequestingSeconds { get; private set; }
         public float PoweredRequestingSeconds { get; private set; }

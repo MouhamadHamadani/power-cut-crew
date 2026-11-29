@@ -302,6 +302,7 @@ namespace PowerCutCrew.Shift
                 _moneyExact += paid;
                 if (Upgrades != null && Upgrades.Wallet != null) { Upgrades.Wallet.Earn(paid); }
                 TrackOverload();
+                TickPacing(dt);
                 Uptime(out float wantedAfter, out float poweredAfter);
                 TickEvent(dt, wantedAfter - wantedBefore, poweredAfter - poweredBefore, paid);
             }
@@ -310,6 +311,80 @@ namespace PowerCutCrew.Shift
         }
 
         private bool _forceEnd;
+
+        // ---------- host: the pacing director (Prompt 13 C2) ----------
+
+        private PacingDirector _pacing;
+        private System.Random _pacingRng;
+        private int _pacingShift;
+
+        /// <summary>Host: the longest quiet stretch of the shift that is running or just ran (s).</summary>
+        public float LongestQuiet => _pacing != null ? _pacing.LongestQuiet : 0f;
+
+        private PacingInputs BuildPacingInputs()
+        {
+            var i = new PacingInputs { Running = _model.State == ShiftState.Running, ShiftSeconds = _model.Duration - _model.TimeLeft, ShiftInRun = _run.ShiftInRun };
+            BreakdownNet breakdowns = BreakdownNet.Instance;
+            Hazards.HazardNet hazards = Hazards.HazardNet.Instance;
+            i.BreakdownActive = breakdowns != null && breakdowns.IsSpawned && breakdowns.ActiveCount > 0;
+            i.HazardActive = hazards != null && hazards.IsSpawned && hazards.PuddleCount > 0;
+            i.CanBreakdown = breakdowns != null && breakdowns.HostCanStartPacing;
+            i.CanLeak = hazards != null && hazards.IsSpawned && hazards.IsServer && !Hazards.HazardNet.Disabled;
+            bool room = _director != null && _director.Group.RequestingCount < _director.Group.MaxRequesting;
+            foreach (BuildingNet b in BuildingNet.All)
+            {
+                if (b == null || !b.IsServer || !b.IsSpawned || b.Model == null || !b.Model.Running) { continue; }
+                BuildingModel m = b.Model;
+                if (m.Angry) { i.AngryBuilding = true; continue; }
+                if (m.Requesting)
+                {
+                    if (!b.Powered) { i.UnmetRequest = true; }
+                    else if (!m.Spiking) { i.CanBump = true; }
+                }
+                else if (room) { i.CanOpenWindow = true; }
+            }
+            return i;
+        }
+
+        private void TickPacing(float dt)
+        {
+            if (_pacing == null) { return; }
+            PacingAction action = _pacing.Tick(dt, BuildPacingInputs());
+            if (action == PacingAction.None) { return; }
+            bool done = false;
+            switch (action)
+            {
+                case PacingAction.DemandBump:
+                    foreach (BuildingNet b in BuildingNet.All)
+                    {
+                        if (b != null && b.IsServer && b.IsSpawned && b.Model != null && b.Powered && b.Model.ForceSpike(BuildingTuning.Instance.SpikeSeconds)) { done = true; break; }
+                    }
+                    break;
+                case PacingAction.Leak:
+                    Generator.GeneratorNet gen = Generator.GeneratorNet.Instance;
+                    if (gen != null)
+                    {
+                        PacingTuning pt = PacingTuning.Instance;
+                        float angle = (float)_pacingRng.NextDouble() * Mathf.PI * 2f;
+                        Vector3 at = gen.transform.position + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * pt.LeakOffset;
+                        Hazards.HazardNet.Instance.HostSpill(at, pt.LeakLiters);
+                        done = true;
+                    }
+                    break;
+                case PacingAction.EarlyWindow:
+                    foreach (BuildingModel m in _director.Group.Models)
+                    {
+                        if (m.Running && !m.Requesting && !m.Angry && m.ForceRequest(0f)) { done = true; break; }
+                    }
+                    break;
+                case PacingAction.EarlyBreakdown:
+                    done = BreakdownNet.Instance.HostStartPacing(_pacingRng.Next(BreakdownTypes.Count));
+                    break;
+            }
+            NetMetrics.Count(done ? "pacingEvents" : "pacingMissed");
+            if (done) { NetMetrics.Count("pacing_" + action); }
+            Debug.Log($"[Pacing] {action} at {_model.Duration - _model.TimeLeft:F0} s after {_pacing.Quiet:F0} s of quiet ({(done ? "done" : "could not")})");
+        }
 
         /// <summary>Host, doc screenshots: the shift ends at the next step (the summary, the shop).</summary>
         public void HostDevEndNow() => _forceEnd = true;
@@ -444,6 +519,10 @@ namespace PowerCutCrew.Shift
             if (Hazards.HazardNet.Instance != null && Hazards.HazardNet.Instance.IsServer) { Hazards.HazardNet.Instance.HostBeginShift(); }
             Debug.Log($"[Run] shift {shiftInRun} of {_run.Length}: demand x{_run.DemandScale(shiftInRun):F2}, {_director.Group.MaxRequesting} buildings may ask at once, event {kind}{(kind != ShiftEventKind.None ? $" at {_events.StartsAt:F0} s" : "")}");
             _bubbleRng = new System.Random(LaunchArgs.Seed * 71 + 5);
+            _pacing = new PacingDirector(PacingTuning.Instance.ToSettings(), LaunchArgs.Seed * 83 + 11 + shiftInRun);
+            _pacingRng = new System.Random(LaunchArgs.Seed * 89 + 13 + shiftInRun);
+            _pacing.Muted = PacingTuning.Disabled;   // -pacing off: the quiet stretches are still measured, nothing is triggered
+            _pacingShift = shiftInRun;
             if (BreakdownNet.Instance != null && BreakdownNet.Instance.IsServer) { BreakdownNet.Instance.HostBeginShift(); }
             _moneyExact = 0f;
             _baseMelts = NetMetrics.GetCount("cablesMelted");
@@ -519,6 +598,12 @@ namespace PowerCutCrew.Shift
             NetMetrics.Sample("shiftMoney", summary.Money);
             NetMetrics.Sample("shiftAngry", summary.AngryBuildings);
             if (breakdowns != null) { breakdowns.HostEndShift(); }
+            if (_pacing != null)
+            {
+                NetMetrics.Sample("longestQuietSeconds", _pacing.LongestQuiet);
+                NetMetrics.Sample("longestQuiet_shift" + _pacingShift, _pacing.LongestQuiet);
+                Debug.Log($"[Pacing] shift {_pacingShift}: longest quiet stretch {_pacing.LongestQuiet:F0} s, {_pacing.Events} pacing events{(PacingTuning.Disabled ? " (pacing is off: nothing was triggered)" : "")}");
+            }
             Debug.Log($"[Shift] over: uptime {summary.UptimePercent:F1} %, money {summary.Money}, angry {summary.AngryBuildings}, overheats {summary.Overheats}, snaps {summary.Snaps}, failed pulls {summary.FailedPulls}, breakdowns fixed {summary.BreakdownsFixed} (average fix {summary.AvgFixSeconds:F1} s), cables melted {summary.CablesMelted}, fires put out {summary.FiresPutOut}, event {(ShiftEventKind)summary.Event}, bonus {summary.Bonus}, wallet {(Upgrades != null && Upgrades.Wallet != null ? Upgrades.Wallet.Shown : 0)}");
             if (_director != null) { _director.End(); _director = null; }
         }
