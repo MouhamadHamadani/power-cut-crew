@@ -27,6 +27,12 @@ namespace PowerCutCrew.Core
         /// <summary>Menus hold still: no logo animation, no camera moves, cuts instead of camera blends (Prompt 12).</summary>
         public static bool ReduceMotion { get => Get("still", 0, 0, 1) == 1; set => Set("still", value ? 1 : 0, 0, 1); }
 
+        /// <summary>The first-shift tutorial was played (or skipped). "Replay tutorial" in How to Play sets it back.</summary>
+        public static bool TutorialSeen { get => Get("tutseen", 0, 0, 1) == 1; set => Set("tutseen", value ? 1 : 0, 0, 1); }
+
+        /// <summary>The contextual tips that were shown, one bit each (see Shift.TutorialTip).</summary>
+        public static int TutorialTipsSeen { get => Get("tuttips", 0, 0, 255); set => Set("tuttips", value, 0, 255); }
+
         /// <summary>Saved screen size; 0 when the player never chose one (the window keeps what Unity picked).</summary>
         public static int ResolutionWidth { get => Get("resw", 0, 0, 16384); set => Set("resw", value, 0, 16384); }
         public static int ResolutionHeight { get => Get("resh", 0, 0, 16384); set => Set("resh", value, 0, 16384); }
@@ -55,7 +61,7 @@ namespace PowerCutCrew.Core
 
         public static void ResetAll()
         {
-            foreach (string key in new[] { "master", "music", "sfx", "sens", "invy", "full", "vsync", "resw", "resh", "lang", "still" }) { PlayerPrefs.DeleteKey(Prefix + key); }
+            foreach (string key in new[] { "master", "music", "sfx", "sens", "invy", "full", "vsync", "resw", "resh", "lang", "still", "tutseen", "tuttips" }) { PlayerPrefs.DeleteKey(Prefix + key); }
             PlayerPrefs.Save();
         }
 

@@ -160,7 +160,7 @@ namespace PowerCutCrew.Shift
         public float DemandPerShift;
         public int ExtraRequestEvery;
 
-        public static RunSettings Defaults => new RunSettings { Shifts = 5, DemandPerShift = 0.08f, ExtraRequestEvery = 2 };
+        public static RunSettings Defaults => new RunSettings { Shifts = 5, DemandPerShift = 0.04f, ExtraRequestEvery = 2 };
     }
 
     /// <summary>What the end-of-run screen shows.</summary>
@@ -173,7 +173,7 @@ namespace PowerCutCrew.Shift
     }
 
     /// <summary>
-    /// A run: five shifts that get harder (plain C#, host only, unit tested). Every shift the buildings draw 8 % more than in the first one, and every second shift one more
+    /// A run: five shifts that get harder (plain C#, host only, unit tested). Every shift the buildings draw 4 % more than in the shift before (compounding), and every second shift one more
     /// building may ask for power at the same time. The run adds up what the shifts did for the end-of-run screen.
     /// </summary>
     public class RunModel
@@ -197,7 +197,7 @@ namespace PowerCutCrew.Shift
 
         public RunTotals Totals { get; private set; }
 
-        public float DemandScale(int shiftInRun) => 1f + _s.DemandPerShift * Math.Max(0, shiftInRun - 1);
+        public float DemandScale(int shiftInRun) => (float)Math.Pow(1.0 + _s.DemandPerShift, Math.Max(0, shiftInRun - 1));
 
         public int ExtraRequests(int shiftInRun) => _s.ExtraRequestEvery <= 0 ? 0 : Math.Max(0, shiftInRun - 1) / _s.ExtraRequestEvery;
 

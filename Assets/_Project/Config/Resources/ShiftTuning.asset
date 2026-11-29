@@ -22,7 +22,7 @@ MonoBehaviour:
   NightSunIntensity: 0.12
   MoodSeconds: 1.5
   RunShifts: 5
-  RunDemandPerShift: 0.08
+  RunDemandPerShift: 0.04
   RunExtraRequestEvery: 2
   HeatwaveSeconds: 90
   HeatwaveDemand: 1.35

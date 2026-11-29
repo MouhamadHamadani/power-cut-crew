@@ -95,7 +95,7 @@ namespace PowerCutCrew.Editor
         }
 
         public const string PlaytestReadme =
-@"POWER CUT CREW - Beta 0.1 (playtest build)
+@"POWER CUT CREW - Beta 0.2 (playtest build)
 ==========================================
 
 A co-op game about running the neighborhood generator during a blackout. 1 to 4 players. Failure is supposed to be funny.
@@ -108,7 +108,7 @@ BEFORE YOU START
   - Unzip the whole folder first. Do not run the game from inside the zip.
 
 PLAY
-  1. Run PowerCutCrew.exe. The main menu shows the version (Beta 0.1) in the bottom left corner.
+  1. Run PowerCutCrew.exe. The main menu shows the version (Beta 0.2) in the bottom left corner.
   2. Alone: press 'Play solo'.
   3. With friends over Steam: one person presses Play, then 'Host (Steam)'.
      The others join from Steam: right-click the host in the Steam friends list, 'Join Game'
