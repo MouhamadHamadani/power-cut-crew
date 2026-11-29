@@ -543,6 +543,26 @@ namespace PowerCutCrew.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator HeldItem_SeenByTheOtherClient_SitsAtTheHoldersRightHandSocket()
+        {
+            yield return SpawnWorld();
+            NetworkObject canObj = SpawnAt(_net.Can, new Vector3(0f, 0.5f, 3f));
+            yield return WaitForConditionOrTimeOut(() => Mirror(A, canObj) != null && Mirror(B, canObj) != null);
+            AssertOnTimeout("can not spawned on clients");
+            NetPlayer playerA = PlayerOf(A);
+            Teleport(playerA, new Vector3(0f, 0f, 3f));
+            yield return Grab(A, Mirror(A, canObj).GetComponentInChildren<Interactable>(), Mirror(A, canObj).GetComponent<NetworkPhysicsItem>());
+            Assert.AreEqual(HoldStyle.OneHandRight, Mirror(B, canObj).GetComponent<NetworkPhysicsItem>().CurrentHoldStyle);
+
+            // client B reads the world position of the can A holds: the right-hand socket (Prompt 13 A2), not the midpoint of the hands
+            Transform socket = playerA.HandPoint(HoldStyle.OneHandRight);
+            Transform seenByB = Mirror(B, canObj).transform;
+            yield return WaitForConditionOrTimeOut(() => Vector3.Distance(seenByB.position, socket.position) < 0.06f);
+            AssertOnTimeout("B sees the can " + Vector3.Distance(seenByB.position, socket.position) * 100f + " cm from A's right-hand socket");
+            Assert.Greater(Vector3.Distance(socket.position, playerA.HandPoint(HoldStyle.TwoHand).position), 0.15f, "the sockets must differ, or the test proves nothing");
+        }
+
+        [UnityTest]
         public IEnumerator HolderLeaves_ItemDropsInPlace_AndCanBeGrabbedAgain()
         {
             GameObject hostPlayerGo = SpawnObject(_net.Player.gameObject, m_ServerNetworkManager);

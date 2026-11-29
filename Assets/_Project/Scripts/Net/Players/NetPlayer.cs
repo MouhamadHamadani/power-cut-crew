@@ -29,6 +29,11 @@ namespace PowerCutCrew.Net
         private readonly NetworkVariable<FixedString64Bytes> _name = new NetworkVariable<FixedString64Bytes>(
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
+        // look pitch, one quantised byte (no per-frame RPC): other machines drive the hands and the avatar from it
+        private readonly NetworkVariable<byte> _pitch = new NetworkVariable<byte>(
+            HandPitch.Quantize(0f), NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        private Transform _rightHand;
         private PlayerController _controller;
         private HumanInput _human;
         private LocalizedString _fallbackName;
@@ -44,6 +49,15 @@ namespace PowerCutCrew.Net
         public Transform HoldPoint => _holdPoint;
 
         public PlayerController Controller => _controller;
+
+        /// <summary>Where a held item sits for this hold style, on every machine: the right-hand socket, or the hold point between both hands. The host's item follows it.</summary>
+        public Transform HandPoint(HoldStyle style) => style == HoldStyle.TwoHand || _rightHand == null ? _holdPoint : _rightHand;
+
+        /// <summary>The look pitch (degrees, positive looks down): live for the owner, replicated for everybody else.</summary>
+        public float LookPitch => IsOwner && _controller != null && _controller.IsOwner ? _controller.Pitch : HandPitch.Dequantize(_pitch.Value);
+
+        /// <summary>Where the hands are in the world pitch-wise: the view pitch, followed in part and clamped (<see cref="HandPitch"/>).</summary>
+        public float HandsPitch => HandPitch.World(LookPitch, HoldStyleTuning.Instance);
 
         private void Awake()
         {
@@ -70,7 +84,10 @@ namespace PowerCutCrew.Net
                 _holdBody.isKinematic = true;
             }
             PlayerTuning t = PlayerTuning.Instance;
-            _holdPoint.localPosition = new Vector3(0f, t.EyeHeightStanding - t.HoldBelowEyes, t.HoldForward);
+            var rh = new GameObject("RightHandSocket");
+            _rightHand = rh.transform;
+            _rightHand.SetParent(transform, false);
+            PlaceHandPoints();
 
             _slot.OnValueChanged += (p, n) => ApplyLook();
             _name.OnValueChanged += (p, n) => ApplyLook();
@@ -116,6 +133,7 @@ namespace PowerCutCrew.Net
                 if (HoldRegistry.Instance != null) { HoldRegistry.Instance.EndAllFor(PlayerId); }
                 if (_holdBody != null) { Destroy(_holdBody.gameObject); }
             }
+            if (_rightHand != null) { Destroy(_rightHand.gameObject); }
         }
 
         /// <summary>The colour of a player slot (name tag, shirt, sleeves): four clearly different hues.</summary>
@@ -141,8 +159,24 @@ namespace PowerCutCrew.Net
             }
         }
 
+        /// <summary>Puts the hold point and the right-hand socket in front of the eye, turned by the hands' pitch. Every machine does it: the host's items follow them.</summary>
+        private void PlaceHandPoints()
+        {
+            PlayerTuning t = PlayerTuning.Instance;
+            Quaternion pitch = Quaternion.Euler(HandsPitch, 0f, 0f);
+            var eye = new Vector3(0f, t.EyeHeightStanding, 0f);
+            _holdPoint.SetLocalPositionAndRotation(eye + pitch * new Vector3(0f, -t.HoldBelowEyes, t.HoldForward), pitch);
+            if (_rightHand != null) { _rightHand.SetLocalPositionAndRotation(eye + pitch * HoldStyleTuning.Instance.RightHandSocket, pitch); }
+        }
+
         private void LateUpdate()
         {
+            if (IsOwner && _controller != null)
+            {
+                byte q = HandPitch.Quantize(_controller.Pitch);
+                if (q != _pitch.Value) { _pitch.Value = q; }
+            }
+            if (IsSpawned) { PlaceHandPoints(); }
             if (IsOwner) { return; }
             Camera cam = Camera.main;
             if (cam != null)

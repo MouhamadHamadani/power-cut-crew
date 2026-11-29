@@ -1,4 +1,5 @@
 using PowerCutCrew.Breakdowns;
+using PowerCutCrew.Core;
 using PowerCutCrew.Generator;
 using PowerCutCrew.Net;
 using UnityEngine;
@@ -8,7 +9,7 @@ namespace PowerCutCrew.Characters
     /// <summary>The angles of a crew member's limbs (degrees about each joint's sideways axis; negative swings forward).</summary>
     public struct CrewPoseAngles
     {
-        public float LegL, LegR, ShinL, ShinR, ArmL, ArmR, ForearmL, ForearmR, Lean, Bob;
+        public float LegL, LegR, ShinL, ShinR, ArmL, ArmR, ForearmL, ForearmR, Lean, Bob, Head;
     }
 
     /// <summary>What a crew member is doing with their hands right now, beyond walking and carrying.</summary>
@@ -62,6 +63,22 @@ namespace PowerCutCrew.Characters
                     p.Lean += 8f;
                     break;
             }
+        }
+
+        /// <summary>
+        /// Two-bone reach: the arm and forearm angles (degrees from hanging down, negative swings forward) that put a hand on a point
+        /// <paramref name="forward"/> in front of and <paramref name="up"/> above the shoulder, for an arm of the given segment lengths. Out of reach the arm is straight.
+        /// </summary>
+        public static void Reach(float up, float forward, float upper, float lower, out float arm, out float forearm)
+        {
+            float dist = Mathf.Max(0.05f, Mathf.Sqrt(up * up + forward * forward));
+            float theta = Mathf.Atan2(forward, -up) * Mathf.Rad2Deg;   // from straight down, forward positive
+            if (dist >= upper + lower - 0.001f) { arm = -theta; forearm = 0f; return; }
+            dist = Mathf.Max(dist, Mathf.Abs(upper - lower) + 0.001f);
+            float elbow = Mathf.Acos(Mathf.Clamp((upper * upper + lower * lower - dist * dist) / (2f * upper * lower), -1f, 1f)) * Mathf.Rad2Deg;
+            float shoulder = Mathf.Acos(Mathf.Clamp((upper * upper + dist * dist - lower * lower) / (2f * upper * dist), -1f, 1f)) * Mathf.Rad2Deg;
+            arm = -(theta - shoulder);
+            forearm = -(180f - elbow);
         }
 
         /// <summary>Which of the four crew bodies a slot wears, and which skin tone.</summary>
@@ -187,13 +204,34 @@ namespace PowerCutCrew.Characters
             return null;
         }
 
-        private bool Carrying()
+        private NetworkPhysicsItem HeldItem()
         {
             foreach (NetworkPhysicsItem item in NetworkPhysicsItem.All)
             {
-                if (item != null && item.IsSpawned && item.IsHeld && item.HolderClientId == _player.OwnerClientId && item.NetworkManager == _player.NetworkManager) { return true; }
+                if (item != null && item.IsSpawned && item.IsHeld && item.HolderClientId == _player.OwnerClientId && item.NetworkManager == _player.NetworkManager) { return item; }
             }
-            return false;
+            return null;
+        }
+
+        /// <summary>The arm reaches for the item's hand point: the hold style (HoldStyleTuning) says which arms. Segment lengths come from the rig itself.</summary>
+        private void ReachForHeld(NetworkPhysicsItem item, float amount, ref CrewPoseAngles pose)
+        {
+            HoldStyle style = item.CurrentHoldStyle;
+            Transform socket = _player.HandPoint(style);
+            Transform shoulderR = _parts[4], elbowR = _parts[6], shoulderL = _parts[3];
+            if (socket == null || shoulderR == null || elbowR == null) { return; }
+            float upper = Mathf.Max(0.1f, Vector3.Distance(shoulderR.position, elbowR.position));
+            float lower = upper * 0.95f;
+            Transform root = _player.transform;
+            void Arm(Transform shoulder, ref float arm, ref float fore)
+            {
+                Vector3 d = root.InverseTransformPoint(socket.position) - root.InverseTransformPoint(shoulder.position);
+                CrewPose.Reach(d.y, d.z, upper, lower, out float a, out float f);
+                arm = Mathf.Lerp(arm, a, amount);
+                fore = Mathf.Lerp(fore, f, amount);
+            }
+            Arm(shoulderR, ref pose.ArmR, ref pose.ForearmR);
+            if (style == HoldStyle.TwoHand && shoulderL != null) { Arm(shoulderL, ref pose.ArmL, ref pose.ForearmL); }
         }
 
         /// <summary>Is this player holding a fix right now (next to the belt slot or the lever while its bar fills)?</summary>
@@ -228,9 +266,13 @@ namespace PowerCutCrew.Characters
             if (speed > 30f) { speed = 0f; }   // a teleport is not a sprint
             _speed = Mathf.Lerp(_speed, speed, 1f - Mathf.Exp(-t.SpeedSmoothing * dt));
             _phase += moved.magnitude / Mathf.Max(0.1f, t.StrideMeters) * Mathf.PI * 2f;
-            _carry = Mathf.MoveTowards(_carry, Carrying() ? 1f : 0f, t.CarryBlendPerSecond * dt);
+            NetworkPhysicsItem held = HeldItem();
+            _carry = Mathf.MoveTowards(_carry, held != null ? 1f : 0f, t.CarryBlendPerSecond * dt);
 
-            CrewPoseAngles pose = CrewPose.Evaluate(_phase, Mathf.Clamp01(_speed / Mathf.Max(0.1f, t.FullSwingSpeed)), _carry, t);
+            // no generic carry pose any more: the arms reach for the item's hand point (see ReachForHeld), so what everybody sees is where the host holds the item
+            CrewPoseAngles pose = CrewPose.Evaluate(_phase, Mathf.Clamp01(_speed / Mathf.Max(0.1f, t.FullSwingSpeed)), 0f, t);
+            if (held != null) { ReachForHeld(held, _carry, ref pose); }
+            pose.Head = Mathf.Clamp(_player.LookPitch, -60f, 60f) * 0.8f;
             if (_action == CrewAction.None && Fixing()) { CrewPose.Apply(CrewAction.Hold, Time.time % 1f, ref pose); }
             else if (_action != CrewAction.None)
             {
@@ -253,6 +295,7 @@ namespace PowerCutCrew.Characters
             }
             Set(3, pose.ArmL, -4f);
             Set(4, pose.ArmR, 4f);
+            Set(2, pose.Head, 0f);
             Set(5, pose.ForearmL, 0f);
             Set(6, pose.ForearmR, 0f);
             Set(7, pose.LegL, 0f);

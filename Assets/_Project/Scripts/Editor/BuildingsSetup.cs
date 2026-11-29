@@ -340,7 +340,7 @@ namespace PowerCutCrew.Editor
             Material paper = Mat("ClipboardPaper", new Color(0.95f, 0.93f, 0.85f));
             GameObject stand = Cube("Stand", root.transform, new Vector3(0f, 0.45f, 0f), new Vector3(0.08f, 0.9f, 0.08f), Mat("GeneratorParts", new Color(0.18f, 0.18f, 0.2f)), false);
             GameObject clip = Cube("Clipboard", root.transform, new Vector3(0f, 1.05f, 0f), new Vector3(0.55f, 0.75f, 0.05f), board, true);
-            clip.transform.localRotation = Quaternion.Euler(-12f, 0f, 0f);
+            clip.transform.localRotation = Quaternion.Euler(8f, 0f, 0f);   // leans back 8 degrees (Prompt 13 A1), as clipboard_stand in tools/blender/props.py
             Cube("Paper", clip.transform, new Vector3(0f, 0f, -0.6f), new Vector3(0.82f, 0.86f, 0.2f), paper, false);
             var interactable = clip.AddComponent<ShiftClipboard>();
             var iso = new SerializedObject(interactable);

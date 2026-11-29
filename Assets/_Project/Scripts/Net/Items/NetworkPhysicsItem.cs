@@ -59,7 +59,8 @@ namespace PowerCutCrew.Net
         private readonly NetworkVariable<bool> _locked = new NetworkVariable<bool>(false);
 
         private Rigidbody _rb;
-        private Transform _follow;
+        private NetPlayer _followPlayer;
+        private IHoldStyleOverride _styleOverride;
         private ConfigurableJoint _holdJoint;
         private GameObject _heldCopy;
         private Coroutine _blend;
@@ -75,6 +76,17 @@ namespace PowerCutCrew.Net
         private float _netSpeed;
 
         public string Kind => _kind;
+
+        /// <summary>How this item sits in the hands right now: its kind's style from <see cref="HoldStyleTuning"/>, two-handed while it says so (a pouring can).</summary>
+        public HoldStyle CurrentHoldStyle
+        {
+            get
+            {
+                if (_styleOverride == null) { _styleOverride = GetComponent<IHoldStyleOverride>(); }
+                if (_styleOverride != null && _styleOverride.TwoHandedNow) { return HoldStyle.TwoHand; }
+                return HoldStyleTuning.Instance.StyleFor(_kind);
+            }
+        }
         public bool IgnoredByWanderBots => _ignoredByWanderBots;
         public ulong HolderClientId => _holder.Value;
         public bool IsHeld => _holder.Value != NoHolder;
@@ -194,7 +206,7 @@ namespace PowerCutCrew.Net
             }
             else
             {
-                _follow = player.HoldPoint;
+                _followPlayer = player;
                 _rb.isKinematic = true;
             }
             SetHolder((ulong)playerId);
@@ -257,7 +269,7 @@ namespace PowerCutCrew.Net
 
         private void Detach()
         {
-            _follow = null;
+            _followPlayer = null;
             if (_holdJoint != null) { Destroy(_holdJoint); _holdJoint = null; }
         }
 
@@ -349,10 +361,11 @@ namespace PowerCutCrew.Net
 
         private void FixedUpdate()
         {
-            if (IsSpawned && IsServer && _follow != null)
+            if (IsSpawned && IsServer && _followPlayer != null)
             {
-                _rb.MovePosition(_follow.position);
-                _rb.MoveRotation(_follow.rotation);
+                Transform follow = _followPlayer.HandPoint(CurrentHoldStyle);
+                _rb.MovePosition(follow.position);
+                _rb.MoveRotation(follow.rotation);
             }
         }
 

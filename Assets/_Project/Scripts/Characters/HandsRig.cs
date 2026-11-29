@@ -111,7 +111,7 @@ namespace PowerCutCrew.Characters
                 // the hands go to the thing in the hand: both for a can, the right one for a tool or a plug
                 State = "hold";
                 Vector3 item = transform.InverseTransformPoint(copy.position);
-                bool twoHands = held.Kind == "can" || held.Kind == "belt";
+                bool twoHands = held.CurrentHoldStyle == HoldStyle.TwoHand;   // the same style the avatar reads (HoldStyleTuning)
                 right = item + new Vector3(twoHands ? 0.17f : 0.03f, twoHands ? 0.02f : -0.03f, -0.12f);
                 left = twoHands ? item + new Vector3(-0.17f, 0.02f, -0.12f) : HandTarget(false, "idle", 0f, bob, t);
                 if (focus != null && focus.IsHold) { State = "press"; }
@@ -127,6 +127,17 @@ namespace PowerCutCrew.Characters
                 State = focus == null ? "idle" : (focus.IsHold ? "press" : "reach");
                 left = HandTarget(false, State, 0f, bob, t);
                 right = HandTarget(true, State, 0f, bob, t);
+            }
+            // the hands follow the look pitch only in part (clamped, with a small lag): rest and reach poses turn against the view
+            if (copy == null)
+            {
+                Quaternion rel = Quaternion.Euler(_player.Controller.HandPitchRelative, 0f, 0f);
+                left = rel * left;
+                right = rel * right;
+            }
+            else if (!(held.CurrentHoldStyle == HoldStyle.TwoHand))
+            {
+                left = Quaternion.Euler(_player.Controller.HandPitchRelative, 0f, 0f) * left;
             }
             float k = 1f - Mathf.Exp(-t.HandFollowPerSecond * dt);
             _targetL = Vector3.Lerp(_targetL, left, k);

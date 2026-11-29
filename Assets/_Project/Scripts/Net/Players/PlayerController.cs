@@ -30,6 +30,12 @@ namespace PowerCutCrew.Net
 
         public float Pitch => _pitch;
 
+        /// <summary>How far (degrees) the hands are turned against the camera: they follow the look pitch only in part and with a small lag (Prompt 13 A3). Negative lifts them when looking down.</summary>
+        public float HandPitchRelative { get; private set; }
+
+        private Vector3 _handSocket = new Vector3(0f, -0.3f, 1f), _handSocketNow = new Vector3(0f, -0.3f, 1f);
+        private float _handWorld;
+
         public bool IsOwner { get; private set; }
 
         /// <summary>This machine's own player is slowed by this factor (1 = not at all): stumbling through a fire. Set every frame by whoever slows the player.</summary>
@@ -40,6 +46,7 @@ namespace PowerCutCrew.Net
             _cc = GetComponent<CharacterController>();
             _net = GetComponent<NetPlayer>();
             _eyeHeight = PlayerTuning.Instance.EyeHeightStanding;
+            if (_hand != null) { _handSocket = _handSocketNow = _hand.localPosition; }
         }
 
         public void SetOwner(bool owner, IPlayerInput input)
@@ -84,7 +91,23 @@ namespace PowerCutCrew.Net
             _vy += t.Gravity * Time.deltaTime;
             _cc.Move((move * speed + Vector3.up * _vy) * Time.deltaTime);
 
+            UpdateHand(Time.deltaTime);
             UpdateInteraction(t, f);
+        }
+
+        /// <summary>The hand (where the held copy sits) follows the view in part, with a small lag, and goes to the socket of the item's hold style.</summary>
+        private void UpdateHand(float dt)
+        {
+            if (_hand == null) { return; }
+            HoldStyleTuning h = HoldStyleTuning.Instance;
+            float k = 1f - Mathf.Exp(-h.HandPitchCatchUp * dt);
+            _handWorld = Mathf.Lerp(_handWorld, HandPitch.World(_pitch, h), k);
+            HandPitchRelative = _handWorld - _pitch;
+            NetworkPhysicsItem held = NetworkPhysicsItem.HeldByLocal();
+            Vector3 socket = held != null && held.CurrentHoldStyle == HoldStyle.OneHandRight ? h.RightHandSocket : _handSocket;
+            _handSocketNow = Vector3.Lerp(_handSocketNow, socket, k);
+            Quaternion rel = Quaternion.Euler(HandPitchRelative, 0f, 0f);
+            _hand.SetLocalPositionAndRotation(rel * _handSocketNow, rel);
         }
 
         private void UpdateInteraction(PlayerTuning t, PlayerFrame f)
