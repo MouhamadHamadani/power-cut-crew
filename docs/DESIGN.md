@@ -331,3 +331,12 @@ Figures are third-party estimates as of October 2026; sources are listed in the 
 - [ ] Prompt 10 Proposed items: spills and fire, the three events, the five-shift run (see "Beta 0.1" above): keep, tune or drop?
 - [ ] AI-generated models (Meshy, Hunyuan, Tripo): allowed or not? Beta 0.1 uses only scripted models
 - [ ] Skinned characters: download Quaternius (or Kenney Mini Characters) by hand to replace the box-limb crew?
+
+## Beta 0.2 (Prompt 13), decisions of Nov 29, 2026
+
+- **Growing street (moved from V2):** new buildings every shift even without upgrades. Fixed counts `{4, 5, 6, 6, 7}`, amps of newcomers rolled 5 A 75 % / 10 A 25 % (at most one new 10 A building per shift), seeded on the host. Demand +4 % per shift, compounding (a 10 A building asks for about 11.7 A in shift 5, so an orange cable overloads: pressure to upgrade). More buildings than outlets is intended. *Status: the schedule model and its tests exist (`Shift.BuildingSchedule`); the vacant slots, the replicated `Active` flag and the next-shift preview are not built.*
+- **Angry cooldown (done):** Angry, then 25 s cooldown (no request, no payment, no angrier), then back at happiness 50 and a new demand window. Defaults to tune.
+- **Pacing director (done):** quiet = nothing broken, no hazard, no waiting or Angry building; after 35 s (shift 1) / 22 s (later) it picks one minor problem (demand bump, small leak, early window, early breakdown if the breakdown director allows it). The demand bump uses the regular spike rules (x1.5 for 20 s), not +30 %, so the marker badge stays right.
+- **Flashlight (model only):** left hand, 90 s drain, recharge 1.5 times slower, flicker under 20 %, 3 s lock after it dies, 10 % to switch on, off while the hands are busy. Open: the light object, HUD icon, replication, `StreetMood` light budget.
+- **Tutorial (model only):** steps advance by replicated state, skip what is done, late joiners jump ahead; one-time contextual tips kept in a saved bit set. Open: the UI, highlights, replacing `TipLogic`, How to Play.
+- **Hands (done):** one hold style per item kind (`HoldStyleTuning`), read by the first-person arms, the avatar and the host's item follow; the look pitch is replicated in one byte.
