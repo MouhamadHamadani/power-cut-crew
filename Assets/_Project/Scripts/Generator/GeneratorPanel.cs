@@ -39,6 +39,9 @@ namespace PowerCutCrew.Generator
             bar.sizeDelta = new Vector2(Mathf.Max(1f, full * Mathf.Clamp01(fill)), 0f);
         }
 
+        private void OnEnable() => PowerCutCrew.Core.ScreenAvoid.Register(transform as RectTransform);
+        private void OnDisable() => PowerCutCrew.Core.ScreenAvoid.Unregister(transform as RectTransform);
+
         private void Awake()
         {
             // drawn after the smoke, sparks and steam that rise past it: the readout is never hidden behind a puff of particles

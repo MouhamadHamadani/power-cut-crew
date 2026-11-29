@@ -54,6 +54,11 @@ namespace PowerCutCrew.Buildings
         [Header("Neighbor lines")]
         [Tooltip("A building that has been unpowered this long (s) while Requesting shouts.")]
         public float UnpoweredLineSeconds = 10f;
+        [Header("Angry cooldown (Prompt 13 C1)")]
+        [Tooltip("An Angry building sits out this long (no request, no payment), then comes back. 0 = Angry for the rest of the shift.")]
+        public float AngryCooldownSeconds = 25f;
+        [Tooltip("Happiness (0-100) a building comes back with.")]
+        public float RecoveredHappiness = 50f;
         public float BubbleSeconds = 3f;
 
         [Header("Screen-space markers")]
@@ -68,6 +73,8 @@ namespace PowerCutCrew.Buildings
         [Range(0.3f, 1f)] public float FarScale = 0.85f;
         [Tooltip("Quiet buildings are drawn this transparent, so the eye goes to the ones that need power.")]
         [Range(0.1f, 1f)] public float QuietAlpha = 0.75f;
+        [Tooltip("A marker that would cover a HUD panel (the generator readout) fades to this alpha.")]
+        [Range(0f, 1f)] public float HudOverlapAlpha = 0.12f;
         [Tooltip("Reference pixels kept free along every screen edge; a building closer to the edge than this counts as off screen.")]
         public float ScreenMargin = 70f;
         [Tooltip("Off-screen icons sit this much further in from the edge (reference pixels), so their arrow stays on screen.")]
@@ -110,6 +117,7 @@ namespace PowerCutCrew.Buildings
                 StartHappiness = StartHappiness, HappinessRise = RisePerSecond, HappinessFall = FallPerSecond,
                 RatePerAmpPerMinute = RatePerAmpPerMinute,
                 UnpoweredLineSeconds = UnpoweredLineSeconds,
+                AngryCooldownSeconds = AngryCooldownSeconds, RecoveredHappiness = RecoveredHappiness,
             };
         }
     }

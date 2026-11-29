@@ -1085,6 +1085,16 @@ MonoBehaviour:
       \u0648\u062D\u062F\u0643"
     m_Metadata:
       m_Items: []
+  - m_Id: 17737340998868992
+    m_Localized: "\u0637\u064A\u0628 \u062E\u0644\u0635\u060C \u0639\u0637\u0648\u0646\u064A
+      \u0643\u0647\u0631\u0628\u0627!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17737341116309504
+    m_Localized: "\u0647\u062F\u064A\u062A. \u0644\u0627 \u062A\u062E\u0644\u0648\u0646\u064A
+      \u0646\u062F\u0645\u0627\u0646."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

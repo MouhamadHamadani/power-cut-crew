@@ -129,6 +129,7 @@ namespace PowerCutCrew.Buildings
             if ((e & BuildingEvent.SpikeStarted) != 0) { NetMetrics.Count("spikes"); }
             if ((e & BuildingEvent.BecameAngry) != 0) { NetMetrics.Count("angryBuildings"); }
             // one line at a time per building: the most important trigger wins
+            if ((e & BuildingEvent.Recovered) != 0) { NetMetrics.Count("recoveredBuildings"); b.HostShowBubble(BubbleTrigger.Recovered, _rng); return; }
             if ((e & BuildingEvent.BecameAngry) != 0) { b.HostShowBubble(BubbleTrigger.Angry, _rng); }
             else if ((e & BuildingEvent.SpikeStarted) != 0) { b.HostShowBubble(BubbleTrigger.Spike, _rng); }
             else if ((e & BuildingEvent.UnpoweredLong) != 0) { b.HostShowBubble(BubbleTrigger.Unpowered, _rng); }

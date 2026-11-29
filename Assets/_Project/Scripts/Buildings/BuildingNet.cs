@@ -8,7 +8,7 @@ using UnityEngine;
 namespace PowerCutCrew.Buildings
 {
     /// <summary>What a neighbor shouts about.</summary>
-    public enum BubbleTrigger : byte { Request = 0, Unpowered = 1, Spike = 2, Angry = 3, Sputter = 4, Belt = 5, Breaker = 6, Melt = 7, Sabotage = 8 }
+    public enum BubbleTrigger : byte { Request = 0, Unpowered = 1, Spike = 2, Angry = 3, Sputter = 4, Belt = 5, Breaker = 6, Melt = 7, Sabotage = 8, Recovered = 9 }
 
     /// <summary>How a marker looks: a building's four moods, or a generator breakdown (the shift puts these on the generator).</summary>
     public enum MarkerState : byte { Quiet = 0, Powered = 1, Unpowered = 2, Angry = 3, Breakdown = 4 }
@@ -56,9 +56,12 @@ namespace PowerCutCrew.Buildings
         [SerializeField] private float _windowRowSpacing = 1.5f;
 
         private readonly NetworkVariable<int> _index = new NetworkVariable<int>(-1);
+        // _angry is declared before _window: when both change in one tick, the window callback already sees the new mood (no "paid" for a window lost to anger)
+        private readonly NetworkVariable<bool> _angry = new NetworkVariable<bool>(false);
         private readonly NetworkVariable<byte> _window = new NetworkVariable<byte>((byte)DemandWindow.Quiet);
         private readonly NetworkVariable<bool> _spiking = new NetworkVariable<bool>(false);
-        private readonly NetworkVariable<bool> _angry = new NetworkVariable<bool>(false);
+        // seconds of Angry cooldown that are left, in quarter seconds (0 when not cooling down)
+        private readonly NetworkVariable<byte> _cooldown = new NetworkVariable<byte>(0);
         private readonly NetworkVariable<byte> _happiness = new NetworkVariable<byte>(70);
         private readonly NetworkVariable<int> _bubbleId = new NetworkVariable<int>(0);
         private readonly NetworkVariable<byte> _bubbleTrigger = new NetworkVariable<byte>(0);
@@ -73,6 +76,9 @@ namespace PowerCutCrew.Buildings
         public DemandWindow Window => (DemandWindow)_window.Value;
         public bool Spiking => _spiking.Value;
         public bool Angry => _angry.Value;
+
+        /// <summary>Seconds of the Angry cooldown left on this machine (the host: exact), 0 when it is not cooling down.</summary>
+        public float CooldownLeft => IsServer && Model != null ? Model.CooldownLeft : _cooldown.Value * 0.25f;
         public float Happiness => IsServer && Model != null ? Model.Happiness : _happiness.Value;
         public float SubscriptionAmps => Entry.SubscriptionAmps;
         public bool Requesting => Window == DemandWindow.Requesting;
@@ -129,6 +135,7 @@ namespace PowerCutCrew.Buildings
                 case BubbleTrigger.Breaker: return "breaker";
                 case BubbleTrigger.Melt: return "melt";
                 case BubbleTrigger.Sabotage: return "sabotage";
+                case BubbleTrigger.Recovered: return "recovered";
                 default: return "angry";
             }
         }
@@ -201,6 +208,8 @@ namespace PowerCutCrew.Buildings
             if (_window.Value != window) { _window.Value = window; }
             if (_spiking.Value != Model.Spiking) { _spiking.Value = Model.Spiking; }
             if (_angry.Value != Model.Angry) { _angry.Value = Model.Angry; }
+            byte cooldown = (byte)Mathf.Clamp(Mathf.CeilToInt(Model.CooldownLeft * 4f), 0, 255);
+            if (_cooldown.Value != cooldown && (cooldown == 0 || _cooldown.Value == 0 || Mathf.Abs(_cooldown.Value - cooldown) >= 4)) { _cooldown.Value = cooldown; }   // about once a second
             if (Time.unscaledTime >= _nextHappinessSync)
             {
                 _nextHappinessSync = Time.unscaledTime + 1f / Mathf.Max(0.1f, BuildingTuning.Instance.SyncRateHz);
@@ -265,7 +274,7 @@ namespace PowerCutCrew.Buildings
                     if (r != null) { r.sharedMaterial = m; }
                 }
             }
-            if (_marker != null) { _marker.Show(Marker, SubscriptionAmps * (Spiking ? BuildingTuning.Instance.SpikeMultiplier : 1f), Spiking, Entry.NameKey); }
+            if (_marker != null) { _marker.Show(Marker, SubscriptionAmps * (Spiking ? BuildingTuning.Instance.SpikeMultiplier : 1f), Spiking, Entry.NameKey, Angry ? CooldownLeft : -1f); }
             if (_bubble != null)
             {
                 float left = BubbleSecondsLeft;

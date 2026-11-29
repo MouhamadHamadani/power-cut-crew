@@ -54,7 +54,7 @@ namespace PowerCutCrew.Shift
                 sb.Append($";sum={s.BreakdownsFixed},{F(s.AvgFixSeconds)},{F(s.UptimePercent)},{s.CablesMelted}");
             }
             sb.Append(";bld=");
-            foreach (BuildingNet b in Sorted()) { sb.Append($"{b.Index}:{b.Window}:{(b.Powered ? 1 : 0)}:{F(b.Happiness)}:{(b.Angry ? 1 : 0)}:{Bubble(b)}|"); }
+            foreach (BuildingNet b in Sorted()) { sb.Append($"{b.Index}:{b.Window}:{(b.Powered ? 1 : 0)}:{F(b.Happiness)}:{(b.Angry ? 1 : 0)}:{Bubble(b)}:{F(b.CooldownLeft)}|"); }
             return sb.ToString();
         }
 
@@ -95,7 +95,7 @@ namespace PowerCutCrew.Shift
             foreach (string entry in Part(report, "bld").Split('|'))
             {
                 string[] f = entry.Split(':');
-                if (f.Length != 6) { continue; }
+                if (f.Length != 7) { continue; }
                 int index = int.Parse(f[0], CultureInfo.InvariantCulture);
                 BuildingNet b = mine.Find(x => x.Index == index);
                 if (b == null) { continue; }
@@ -104,6 +104,8 @@ namespace PowerCutCrew.Shift
                 v.Field($"bld{index}.powered", Changing($"bld{index}.powered"), f[2] == (b.Powered ? "1" : "0"), $"building {index} powered {f[2]} vs host {b.Powered}");
                 v.Field($"bld{index}.happiness", false, Mathf.Abs(happy - b.Happiness) <= HappinessTolerance, $"building {index} happiness {happy:F0} vs host {b.Happiness:F0}");
                 v.Field($"bld{index}.angry", Changing($"bld{index}.angry"), f[4] == (b.Angry ? "1" : "0"), $"building {index} angry {f[4]} vs host {b.Angry}");
+                float cooldown = float.Parse(f[6], CultureInfo.InvariantCulture);
+                v.Field($"bld{index}.cooldown", Changing($"bld{index}.angry"), Mathf.Abs(cooldown - b.CooldownLeft) <= 2f, $"building {index} angry cooldown {cooldown:F1} s vs host {b.CooldownLeft:F1} s");
                 v.Field($"bld{index}.bubble", Changing($"bld{index}.bubble"), f[5] == Bubble(b), $"building {index} bubble {f[5]} vs host {Bubble(b)}");
             }
         }

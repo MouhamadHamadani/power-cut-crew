@@ -90,7 +90,7 @@ namespace PowerCutCrew.Buildings
                 int n = 0;
                 foreach (BuildingModel m in _models)
                 {
-                    if (m.Angry) { n++; }
+                    n += m.AngryTimes;   // times a building turned Angry this shift (a building that recovered still counts)
                 }
                 return n;
             }

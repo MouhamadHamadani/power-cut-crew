@@ -981,6 +981,14 @@ MonoBehaviour:
     m_Localized: Learn the motor on your own
     m_Metadata:
       m_Items: []
+  - m_Id: 17737340998868992
+    m_Localized: OK, fine, give me power already!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17737341116309504
+    m_Localized: I calmed down. Don't make me regret it.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

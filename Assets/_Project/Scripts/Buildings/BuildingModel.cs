@@ -14,6 +14,7 @@ namespace PowerCutCrew.Buildings
         SpikeStarted = 4,
         BecameAngry = 8,
         RequestEnded = 16,
+        Recovered = 32,
     }
 
     /// <summary>The numbers a <see cref="BuildingModel"/> needs (filled from <c>BuildingTuning</c>).</summary>
@@ -26,6 +27,9 @@ namespace PowerCutCrew.Buildings
         public float StartHappiness, HappinessRise, HappinessFall;
         public float RatePerAmpPerMinute;
         public float UnpoweredLineSeconds;
+        /// <summary>How long an Angry building sits out (no request, no payment) before it comes back; 0 or less: Angry for the rest of the shift.</summary>
+        public float AngryCooldownSeconds;
+        public float RecoveredHappiness;
 
         public static BuildingSettings Defaults => new BuildingSettings
         {
@@ -36,6 +40,7 @@ namespace PowerCutCrew.Buildings
             StartHappiness = 70f, HappinessRise = 2f, HappinessFall = 1f,
             RatePerAmpPerMinute = 10f,
             UnpoweredLineSeconds = 10f,
+            AngryCooldownSeconds = 25f, RecoveredHappiness = 50f,
         };
     }
 
@@ -74,7 +79,14 @@ namespace PowerCutCrew.Buildings
         public DemandWindow Window { get; private set; }
         public bool Spiking { get; private set; }
         public float Happiness { get; private set; }
+        /// <summary>Angry, and sitting out its cooldown (Prompt 13 C1): it neither requests, pays nor gets angrier until the cooldown ends.</summary>
         public bool Angry { get; private set; }
+        public bool InCooldown => Angry && _s.AngryCooldownSeconds > 0f;
+        public float CooldownLeft { get; private set; }
+        public float CooldownSeconds => _s.AngryCooldownSeconds;
+        /// <summary>Times this building turned Angry / came back this shift.</summary>
+        public int AngryTimes { get; private set; }
+        public int RecoveredTimes { get; private set; }
         public bool Running => _running;
         public float WindowLeft => _windowLeft;
 
@@ -113,6 +125,9 @@ namespace PowerCutCrew.Buildings
             Window = DemandWindow.Quiet;
             Spiking = false;
             Angry = false;
+            CooldownLeft = 0f;
+            AngryTimes = 0;
+            RecoveredTimes = 0;
             Happiness = _s.StartHappiness;
             _windowLeft = 0f;
             _windowElapsed = 0f;
@@ -164,6 +179,23 @@ namespace PowerCutCrew.Buildings
             earned = 0f;
             BuildingEvent events = BuildingEvent.None;
             if (!_running) { return events; }
+            if (InCooldown)
+            {
+                CooldownLeft -= dt;
+                if (CooldownLeft <= 0f)
+                {
+                    // back in the game: calmer, and the next demand window opens as soon as the group allows another request
+                    Angry = false;
+                    CooldownLeft = 0f;
+                    Happiness = _s.RecoveredHappiness;
+                    _windowLeft = 0f;
+                    _unpoweredFor = 0f;
+                    _unpoweredReported = false;
+                    RecoveredTimes++;
+                    events |= BuildingEvent.Recovered;
+                }
+                return events;
+            }
             _windowLeft -= dt;
 
             if (Window == DemandWindow.Requesting)
@@ -177,7 +209,17 @@ namespace PowerCutCrew.Buildings
                     if (Happiness <= 0f)
                     {
                         Angry = true;
+                        AngryTimes++;
                         events |= BuildingEvent.BecameAngry;
+                        if (_s.AngryCooldownSeconds > 0f)
+                        {
+                            // this window's payment is lost: the building sits out
+                            CooldownLeft = _s.AngryCooldownSeconds;
+                            Window = DemandWindow.Quiet;
+                            Spiking = false;
+                            _windowLeft = 0f;
+                            return events;
+                        }
                     }
                 }
                 if (powered && !Angry)

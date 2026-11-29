@@ -21,6 +21,7 @@ namespace PowerCutCrew.Tests.EditMode
             foreach (string k in BuildingsSetup.AllKeys) { yield return k; }
             foreach (string k in BuildingsSetup.ReadabilityKeys) { yield return k; }
             foreach (string k in BuildingsSetup.BreakdownKeys) { yield return k; }
+            foreach (string k in BuildingsSetup.Beta02Keys) { yield return k; }
             foreach (string trigger in BuildingsSetup.Triggers)
             {
                 for (int i = 0; i < 4; i++) { yield return $"bld.line.{trigger}.{i}"; }

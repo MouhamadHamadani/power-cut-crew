@@ -959,6 +959,14 @@ MonoBehaviour:
     m_Key: menu.solo_hint
     m_Metadata:
       m_Items: []
+  - m_Id: 17737340998868992
+    m_Key: bld.line.recovered.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17737341116309504
+    m_Key: bld.line.recovered.1
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
