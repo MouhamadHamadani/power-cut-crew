@@ -210,6 +210,22 @@ Each screen in English and in Arabic, with the mouse, the keyboard (arrows, Ente
 | Start a game | The menu street unloads before the session starts; no error in the log |
 | Back to the menu (regression: no cursor after leaving) | Play solo; leave three ways: Pause > Leave session, from the shift summary (Pause > Leave while the summary shows), and as a client when the host quits. Each time the menu shows a free, visible cursor and Play, Settings and Credits take a mouse click at once (`ReturnToMenuCursorTests`) |
 
+## 21. Beta 0.2 checklist (Prompt 13 / 14: what is built and was looked at)
+
+The version reads **Beta 0.2**. Each row is for `en` and `ar` unless it says otherwise.
+
+- [ ] **Hold styles:** a wrench, an extinguisher and a carried jerrycan are in the holder's right hand for everybody (another player's right arm reaches for it); a can that pours is held with both hands.
+- [ ] **Look pitch:** looking up and down moves your hands (and the item) in part, with a small lag; the arms never go into the floor looking straight down; other players see your head tilt.
+- [ ] **Clipboard:** stands straight or leans slightly back; its paper faces you from 1, 2 and 3 m.
+- [ ] **Markers over the generator panel:** an Angry building's marker fades where it would cover the generator's "0 / 10 A" text.
+- [ ] **Angry cooldown:** an Angry building shows a number of seconds in its marker, does not ask or pay for about 25 s, then says a line ("OK, fine, give me power...") and asks again.
+- [ ] **Pacing:** with nothing wrong for 35 s (shift 1) or 22 s (later) one small problem appears (a demand bump, a small leak, an early request or an early breakdown). `-pacing off` stops it.
+- [ ] **Flashlight:** F (gamepad Y) switches it on and off; a battery icon (four segments) bottom left; it flickers when low; after it dies it cannot be switched on for 3 s; it is off while both hands are busy (a hint says so) and comes back when they are free; other players see your left arm raised and a beam.
+- [ ] **Tutorial (first shift ever, humans only):** one instruction at a time at the bottom (start the shift, flashlight, walk to the generator, pour, pull the cord, take a plug, plug in, watch); it moves on by itself, T (gamepad Select) skips it; one-time tips for a sputter, a belt, the breaker, spilled fuel and fire, an Angry building, a hot cable and the shop. The first shift is gentler (buildings lose patience 1.6 times slower).
+- [ ] `-tutorial` forces the tutorial on, `-notutorial` off; bot and batch runs have it off.
+
+Not built yet (Prompt 15): the growing street (vacant buildings, next-shift preview), How to Play, the replay button.
+
 ## Known issues (Prompt 12)
 
 - A **killed** client process makes Unity Transport drop every connection on the host on one PC (Prompt 10, older than Beta 0.1); a client that leaves normally is fine. Check across two PCs.

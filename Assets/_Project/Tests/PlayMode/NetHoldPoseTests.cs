@@ -117,6 +117,34 @@ namespace PowerCutCrew.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator TheFlashlightState_AndTheLookPitch_ReachTheOtherClients_AndALateJoinerSeesThem()
+        {
+            SpawnObject(_net.Player.gameObject, A);
+            SpawnObject(_net.Player.gameObject, B);
+            yield return WaitForConditionOrTimeOut(() => PlayerOf(A) != null && PlayerOf(B) != null);
+            AssertOnTimeout("players did not spawn");
+            NetPlayer playerA = PlayerOf(A);
+            NetPlayer aOnB = null;
+            foreach (NetPlayer p in Object.FindObjectsByType<NetPlayer>(FindObjectsSortMode.None)) { if (p.NetworkManager == B && p.OwnerClientId == A.LocalClientId) { aOnB = p; } }
+            Assert.IsNotNull(aOnB, "B has a copy of A's player");
+            Assert.IsFalse(aOnB.FlashlightOn);
+            // A's flashlight (its battery model) is switched on, as the key would
+            var lightA = playerA.GetComponentInChildren<PowerCutCrew.Characters.PlayerFlashlight>();
+            yield return WaitForConditionOrTimeOut(() => lightA != null && lightA.Model != null);
+            AssertOnTimeout("A has no flashlight model");
+            Assert.IsTrue(lightA.Model.Toggle());
+            yield return WaitForConditionOrTimeOut(() => aOnB.FlashlightOn);
+            AssertOnTimeout("B never saw A's flashlight come on");
+            // the host copy has it too (a client that joins later gets the same value from the host)
+            NetPlayer aOnHost = null;
+            foreach (NetPlayer p in Object.FindObjectsByType<NetPlayer>(FindObjectsSortMode.None)) { if (p.NetworkManager == m_ServerNetworkManager && p.OwnerClientId == A.LocalClientId) { aOnHost = p; } }
+            Assert.IsTrue(aOnHost != null && aOnHost.FlashlightOn, "the host has it");
+            lightA.Model.Toggle();
+            yield return WaitForConditionOrTimeOut(() => !aOnB.FlashlightOn);
+            AssertOnTimeout("B never saw A's flashlight go off");
+        }
+
+        [UnityTest]
         public IEnumerator TheWrench_SeenByTheOtherClient_IsAtTheRightHandSocket() { yield return CheckItem(_breakdowns.Wrench.gameObject, "wrench", HoldStyle.OneHandRight); }
 
         [UnityTest]

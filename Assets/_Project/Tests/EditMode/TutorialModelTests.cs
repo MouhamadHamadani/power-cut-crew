@@ -170,5 +170,17 @@ namespace PowerCutCrew.Tests.EditMode
             i.ShopOpen = true;
             Assert.AreEqual(TutorialTip.Shop, t.NextTip(i));
         }
+
+        [Test]
+        public void FinishStepsGoesStraightToTheTips()
+        {
+            var t = New();
+            t.FinishSteps();
+            Assert.IsTrue(t.Finished);
+            var i = Lobby();
+            i.ShiftRunning = true;
+            i.FireActive = true;
+            Assert.AreEqual(TutorialTip.Fire, t.NextTip(i));
+        }
     }
 }

@@ -989,6 +989,95 @@ MonoBehaviour:
     m_Localized: I calmed down. Don't make me regret it.
     m_Metadata:
       m_Items: []
+  - m_Id: 17784921766453248
+    m_Localized: 'Flashlight: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17784921829367808
+    m_Localized: 'Hands are full: the flashlight is off'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17784921829367809
+    m_Localized: 'Battery empty: wait a moment'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17784921829367810
+    m_Localized: Battery too low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281144573952
+    m_Localized: 'Skip the tutorial: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488512
+    m_Localized: Walk to the clipboard by the generator and press {0} to start the
+      shift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488513
+    m_Localized: 'It''s dark! Switch on your flashlight: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488514
+    m_Localized: Walk to the generator
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488515
+    m_Localized: Pick up a jerrycan ({0}), then hold {0} at the tank to pour the
+      fuel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488516
+    m_Localized: 'Pull the cord to start the generator: press {0} on it'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488517
+    m_Localized: 'Take a plug from the cable reel: press {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488518
+    m_Localized: Plug it into the glowing socket of the building that wants power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488519
+    m_Localized: The building has power and will pay you. Keep an eye on the load!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488520
+    m_Localized: 'The engine is coughing: hit the glowing spot with the wrench ({0})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488521
+    m_Localized: 'The fan belt snapped: take a spare belt from the crate and hold
+      {0} at the slot'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488522
+    m_Localized: 'The breaker tripped: hold {0} on the lever to put it back up'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488523
+    m_Localized: Fuel on the ground can catch fire! Grab the extinguisher by the
+      crate and spray it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488524
+    m_Localized: 'A building got angry and stopped paying. It calms down after a
+      while: keep the others lit'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488525
+    m_Localized: 'A cable is too hot: use a thicker cable or unplug one'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488526
+    m_Localized: A new building joined the street
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488527
+    m_Localized: Spend your money on upgrades (only the host can buy)
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

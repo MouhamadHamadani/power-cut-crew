@@ -315,6 +315,7 @@ namespace PowerCutCrew.Shift
         // ---------- host: the pacing director (Prompt 13 C2) ----------
 
         private PacingDirector _pacing;
+        private float _patience = 1f;
         private System.Random _pacingRng;
         private int _pacingShift;
 
@@ -413,7 +414,7 @@ namespace PowerCutCrew.Shift
             foreach (BuildingModel m in _director.Group.Models)
             {
                 m.DemandScale = demand;
-                m.FallScale = _events.AngerScale;
+                m.FallScale = _events.AngerScale / _patience;
             }
             Generator.GeneratorNet gen = Generator.GeneratorNet.Instance;
             if (gen != null && gen.Model != null) { gen.Model.CoolingScale = _events.CoolingScale; }
@@ -521,6 +522,9 @@ namespace PowerCutCrew.Shift
             _bubbleRng = new System.Random(LaunchArgs.Seed * 71 + 5);
             _pacing = new PacingDirector(PacingTuning.Instance.ToSettings(), LaunchArgs.Seed * 83 + 11 + shiftInRun);
             _pacingRng = new System.Random(LaunchArgs.Seed * 89 + 13 + shiftInRun);
+            // the host has not seen the tutorial: the first shift of the run is gentler (buildings lose patience slower, the first pacing event comes later)
+            _patience = shiftInRun == 1 && TutorialController.GentleFirstShift ? Mathf.Max(0.1f, TutorialTuning.Instance.PatienceMultiplier) : 1f;
+            if (_patience > 1f) { _pacing.FirstEventScale = TutorialTuning.Instance.PacingFirstEventScale; Debug.Log($"[Tutorial] gentle first shift: patience x{_patience:F1}, first pacing event x{_pacing.FirstEventScale:F1} later"); }
             _pacing.Muted = PacingTuning.Disabled;   // -pacing off: the quiet stretches are still measured, nothing is triggered
             _pacingShift = shiftInRun;
             if (BreakdownNet.Instance != null && BreakdownNet.Instance.IsServer) { BreakdownNet.Instance.HostBeginShift(); }

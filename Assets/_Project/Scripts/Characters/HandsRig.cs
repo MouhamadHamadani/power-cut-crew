@@ -22,6 +22,7 @@ namespace PowerCutCrew.Characters
         private Vector3 _lastPosition;
         private float _phase, _pullStart = -10f, _speed;
         private bool _looked;
+        private PlayerFlashlight _flash;
 
         /// <summary>What the hands are doing (tests and the screenshots read it).</summary>
         public string State { get; private set; } = "idle";
@@ -127,6 +128,12 @@ namespace PowerCutCrew.Characters
                 State = focus == null ? "idle" : (focus.IsHold ? "press" : "reach");
                 left = HandTarget(false, State, 0f, bob, t);
                 right = HandTarget(true, State, 0f, bob, t);
+            }
+            // the flashlight is in the left hand: it comes up, to the left of the view
+            if (_flash == null) { _flash = _player.GetComponentInChildren<PlayerFlashlight>(); }
+            if (_flash != null && _flash.Raise01 > 0.001f && !(copy != null && held.CurrentHoldStyle == HoldStyle.TwoHand))
+            {
+                left = Vector3.Lerp(left, new Vector3(-0.3f, -0.2f, 0.55f), _flash.Raise01);
             }
             // the hands follow the look pitch only in part (clamped, with a small lag): rest and reach poses turn against the view
             if (copy == null)

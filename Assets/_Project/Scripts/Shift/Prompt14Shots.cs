@@ -20,13 +20,14 @@ namespace PowerCutCrew.Shift
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
         {
-            if (LaunchArgs.Get("-shot") != "p14") { return; }
+            if (LaunchArgs.Get("-shot") != "p14" && LaunchArgs.Get("-shot") != "p14light") { return; }
             var go = new GameObject("Prompt14Shots");
             DontDestroyOnLoad(go);
             go.AddComponent<Prompt14Shots>();
         }
 
         private Camera _cam;
+        private readonly List<(Camera cam, string tag)> _tags = new List<(Camera, string)>();
         private string _dir;
 
         private IEnumerator Start()
@@ -45,10 +46,11 @@ namespace PowerCutCrew.Shift
             _cam.depth = 50;
             _cam.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>().renderPostProcessing = true;
             MarkerOverlay.CameraOverride = _cam;
-            foreach (Camera other in FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { if (other != _cam) { other.tag = "Untagged"; } }
+            foreach (Camera other in FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { if (other != _cam) { _tags.Add((other, other.tag)); other.tag = "Untagged"; } }
             _cam.tag = "MainCamera";
             yield return new WaitForSeconds(2f);
             HideLegend();   // the legend covers the lower half of every picture
+            if (LaunchArgs.Get("-shot") == "p14light") { yield return LightShots(); Debug.Log("[Shots] flashlight screenshots done"); Application.Quit(); yield break; }
 
             yield return Clipboard();
             yield return MarkerOverlap();
@@ -64,6 +66,62 @@ namespace PowerCutCrew.Shift
             yield return Pitch(remote);
             Debug.Log("[Shots] prompt 14 screenshots done");
             Application.Quit();
+        }
+
+        // ---------- the flashlight (-shot p14light; bots start the shift and play) ----------
+
+        private IEnumerator LightShots()
+        {
+            ShiftNet shift = ShiftNet.Instance;
+            NetPlayer me = NetPlayer.Local;
+            Vector3 g = GeneratorNet.Instance.transform.position;
+            FirstPerson(true);
+            me.Controller.Teleport(g + new Vector3(0f, 0f, -9f), 0f);
+            float until = Time.time + 120f;
+            while (shift.State != ShiftState.Running && Time.time < until) { if (shift.State == ShiftState.Lobby && Time.time > until - 100f) { shift.HostStart(); } yield return null; }
+            yield return new WaitForSeconds(4f);
+            me.Controller.DevPitch = 8f;
+            var light = me.GetComponentInChildren<PowerCutCrew.Characters.PlayerFlashlight>();
+            yield return Both("p14light_off");
+            if (light != null && light.Model != null) { light.Model.Toggle(); }
+            yield return new WaitForSeconds(1f);
+            yield return Both("p14light_on");
+            // look along the street, then at the generator
+            me.Controller.Teleport(g + new Vector3(0f, 0f, -2f), 0f);
+            yield return new WaitForSeconds(1f);
+            yield return Both("p14light_street");
+            // wait for a building the bots powered
+            float wait = Time.time + 150f;
+            while (Time.time < wait && !AnyPowered()) { yield return null; }
+            yield return new WaitForSeconds(2f);
+            if (light != null && light.Model != null && light.Model.Wanted) { light.Model.Toggle(); }
+            yield return new WaitForSeconds(1f);
+            yield return Both("p14light_powered_off");
+            if (light != null && light.Model != null) { light.Model.Toggle(); }
+            yield return new WaitForSeconds(1f);
+            yield return Both("p14light_powered_on");
+            // hands full: pick up a can and pour: the light goes off with a hint
+            FuelCan can = null;
+            foreach (FuelCan c in FuelCan.All) { if (c != null && !c.Item.IsHeld) { can = c; break; } }
+            if (can != null && can.Item.HostGrab(me.PlayerId))
+            {
+                can.HostSet(20f);
+                float end = Time.time + 1.5f;
+                while (Time.time < end) { can.HostPouring(PowerCutCrew.Fuel.PourTarget.Ground); yield return null; }
+                yield return One("p14light_hands_busy");
+            }
+            // a flat battery
+            if (light != null && light.Model != null) { yield return Both("p14light_battery_state"); }
+            // what the other crew members see of it
+            me.Controller.Teleport(g + new Vector3(0f, 0f, -6f), 0f);
+            yield return new WaitForSeconds(8f);
+            yield return One("p14light_remote_beams");
+        }
+
+        private static bool AnyPowered()
+        {
+            foreach (BuildingNet b in BuildingNet.All) { if (b != null && b.IsSpawned && b.Powered && b.Requesting) { return true; } }
+            return false;
         }
 
         // ---------- the clipboard ----------
@@ -128,11 +186,9 @@ namespace PowerCutCrew.Shift
                 if (item.HostGrab(me.PlayerId))
                 {
                     yield return new WaitForSeconds(1.2f);
-                    _cam.enabled = false;
-                    MarkerOverlay.CameraOverride = null;
+                    FirstPerson(true);
                     yield return One($"p14_hold_{kind}_first_person");
-                    _cam.enabled = true;
-                    MarkerOverlay.CameraOverride = _cam;
+                    FirstPerson(false);
                     NetworkPhysicsItem.HostReleaseAllHeldBy(me.PlayerId);
                 }
                 if (remote == null) { continue; }
@@ -168,11 +224,9 @@ namespace PowerCutCrew.Shift
                 {
                     me.Controller.DevPitch = pitch;
                     yield return new WaitForSeconds(1.2f);
-                    _cam.enabled = false;
-                    MarkerOverlay.CameraOverride = null;
+                    FirstPerson(true);
                     yield return One($"p14_pitch_{kind}_{pitch:+0;-0;0}_first_person");
-                    _cam.enabled = true;
-                    MarkerOverlay.CameraOverride = _cam;
+                    FirstPerson(false);
                 }
                 me.Controller.DevPitch = null;
                 NetworkPhysicsItem.HostReleaseAllHeldBy(me.PlayerId);
@@ -201,6 +255,15 @@ namespace PowerCutCrew.Shift
         }
 
         // ---------- helpers ----------
+
+        /// <summary>The player's own camera takes the picture (first person), or the photo camera does.</summary>
+        private void FirstPerson(bool on)
+        {
+            _cam.enabled = !on;
+            _cam.tag = on ? "Untagged" : "MainCamera";
+            foreach ((Camera cam, string tag) in _tags) { if (cam != null) { cam.tag = on ? tag : "Untagged"; } }
+            MarkerOverlay.CameraOverride = on ? null : _cam;
+        }
 
         private static void HideLegend()
         {

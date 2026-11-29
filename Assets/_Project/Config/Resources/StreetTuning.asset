@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: PowerCutCrew.Street::PowerCutCrew.Street.StreetTuning
   MainsAmbient: {r: 0.17, g: 0.18, b: 0.25, a: 1}
   CutAmbient: {r: 0.055, g: 0.07, b: 0.12, a: 1}
+  MinAmbient: {r: 0.075, g: 0.085, b: 0.14, a: 1}
   PoweredAmbientBonus: {r: 0.07, g: 0.05, b: 0.02, a: 1}
   MainsMoon: 0.35
   CutMoon: 0.22

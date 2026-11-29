@@ -41,6 +41,14 @@ namespace PowerCutCrew.Shift
             return list;
         }
 
+        private static List<NetPlayer> Players()
+        {
+            var list = new List<NetPlayer>();
+            foreach (NetPlayer p in NetPlayer.ByClient.Values) { if (p != null && p.IsSpawned) { list.Add(p); } }
+            list.Sort((a, b) => a.OwnerClientId.CompareTo(b.OwnerClientId));
+            return list;
+        }
+
         private static string Bubble(BuildingNet b) => b.HasBubble ? b.BubbleKey : "-";
 
         private static string BuildReport()
@@ -53,6 +61,8 @@ namespace PowerCutCrew.Shift
                 ShiftSummaryData s = shift.Summary;
                 sb.Append($";sum={s.BreakdownsFixed},{F(s.AvgFixSeconds)},{F(s.UptimePercent)},{s.CablesMelted}");
             }
+            sb.Append(";fl=");
+            foreach (NetPlayer pl in Players()) { sb.Append($"{pl.OwnerClientId}:{(pl.FlashlightOn ? 1 : 0)}|"); }
             sb.Append(";bld=");
             foreach (BuildingNet b in Sorted()) { sb.Append($"{b.Index}:{b.Window}:{(b.Powered ? 1 : 0)}:{F(b.Happiness)}:{(b.Angry ? 1 : 0)}:{Bubble(b)}:{F(b.CooldownLeft)}|"); }
             return sb.ToString();
@@ -91,6 +101,17 @@ namespace PowerCutCrew.Shift
                 v.Field("sum.uptime", changing, sum[2] == F(h.UptimePercent), $"summary uptime {sum[2]} vs host {F(h.UptimePercent)}");
                 v.Field("sum.melted", changing, sum[3] == h.CablesMelted.ToString(CultureInfo.InvariantCulture), $"summary cables melted {sum[3]} vs host {h.CablesMelted}");
             }
+            foreach (string entry in Part(report, "fl").Split('|'))
+            {
+                string[] f = entry.Split(':');
+                if (f.Length != 2) { continue; }
+                ulong id = ulong.Parse(f[0], CultureInfo.InvariantCulture);
+                foreach (NetPlayer pl in Players())
+                {
+                    if (pl.OwnerClientId != id) { continue; }
+                    v.Field($"player{id}.flashlight", Changing($"player{id}.flashlight"), f[1] == (pl.FlashlightOn ? "1" : "0"), $"player {id} flashlight {f[1]} vs host {pl.FlashlightOn}");
+                }
+            }
             List<BuildingNet> mine = Sorted();
             foreach (string entry in Part(report, "bld").Split('|'))
             {
@@ -116,6 +137,7 @@ namespace PowerCutCrew.Shift
             ShiftNet shift = ShiftNet.Instance;
             if (shift == null || !shift.IsServer) { return; }
             Clock.Observe("shift.state", shift.State.ToString(), Time.time);
+            foreach (NetPlayer pl in Players()) { Clock.Observe($"player{pl.OwnerClientId}.flashlight", pl.FlashlightOn.ToString(), Time.time); }
             foreach (BuildingNet b in Sorted())
             {
                 Clock.Observe($"bld{b.Index}.window", b.Window.ToString(), Time.time);

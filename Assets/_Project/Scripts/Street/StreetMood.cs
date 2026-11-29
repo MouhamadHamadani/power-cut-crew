@@ -114,7 +114,8 @@ namespace PowerCutCrew.Street
         private void Apply(StreetTuning t, float poweredShare)
         {
             float warmth = _cut * poweredShare;
-            RenderSettings.ambientLight = Color.Lerp(t.MainsAmbient, t.CutAmbient, _cut) + t.PoweredAmbientBonus * warmth;
+            Color ambient = Color.Lerp(t.MainsAmbient, t.CutAmbient, _cut) + t.PoweredAmbientBonus * warmth;
+            RenderSettings.ambientLight = new Color(Mathf.Max(ambient.r, t.MinAmbient.r), Mathf.Max(ambient.g, t.MinAmbient.g), Mathf.Max(ambient.b, t.MinAmbient.b));   // dark, never black
             RenderSettings.fogColor = Color.Lerp(t.MainsFog, t.CutFog, _cut);
             RenderSettings.fogDensity = Mathf.Lerp(t.MainsFogDensity, t.CutFogDensity, _cut);
             if (Moon != null) { Moon.intensity = Mathf.Lerp(t.MainsMoon, t.CutMoon, _cut); }
@@ -165,7 +166,7 @@ namespace PowerCutCrew.Street
             Vector3 eye = cam != null ? cam.transform.position : Vector3.zero;
             GeneratorNet gen = GeneratorNet.Instance;
             bool running = gen != null && gen.IsSpawned && gen.IsRunning;
-            int budget = t.MaxRealtimeLights - StreetState.ExtraLights;
+            int budget = t.MaxRealtimeLights - StreetState.ExtraLights - FlashlightState.LightsOn;   // fires and flashlights count
             foreach (PowerSocket s in PowerSocket.All) { if (s != null && s.IsSpawned && s.Powered) { budget--; } }   // the socket lamps are lit by the sockets themselves
 
             for (int i = 0; i < Lights.Length; i++)

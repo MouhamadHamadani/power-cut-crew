@@ -33,7 +33,7 @@ namespace PowerCutCrew.Core
         public float AimMaxDistance = 14f;
         public float SpotAngle = 55f;
         public float Range = 18f;
-        public float Intensity = 6f;
+        public float Intensity = 25f;
 
         [Header("Other players' lights")]
         [Tooltip("Realtime lights from other players, nearest first, without shadows; further ones show a cheap cone mesh with no light.")]

@@ -109,6 +109,7 @@ namespace PowerCutCrew.Characters
         private CrewAction _action;
         private float _actionStart;
         private MaterialPropertyBlock _block;
+        private PlayerFlashlight _flash;
 
         public float Speed => _speed;
         public CrewAction Action => _action;
@@ -119,6 +120,7 @@ namespace PowerCutCrew.Characters
         {
             _player = GetComponentInParent<NetPlayer>();
             _block = new MaterialPropertyBlock();
+            if (_player != null && _player.GetComponentInChildren<PlayerFlashlight>() == null) { _flash = gameObject.AddComponent<PlayerFlashlight>(); }
         }
 
         private void OnEnable()
@@ -273,6 +275,13 @@ namespace PowerCutCrew.Characters
             CrewPoseAngles pose = CrewPose.Evaluate(_phase, Mathf.Clamp01(_speed / Mathf.Max(0.1f, t.FullSwingSpeed)), 0f, t);
             if (held != null) { ReachForHeld(held, _carry, ref pose); }
             pose.Head = Mathf.Clamp(_player.LookPitch, -60f, 60f) * 0.8f;
+            // the flashlight is in the left hand: the arm comes up (and follows where the player looks)
+            if (_flash != null && _flash.Raise01 > 0.001f)
+            {
+                float k = _flash.Raise01;
+                pose.ArmL = Mathf.Lerp(pose.ArmL, -78f + Mathf.Clamp(_player.LookPitch, -40f, 40f) * -0.5f, k);
+                pose.ForearmL = Mathf.Lerp(pose.ForearmL, -12f, k);
+            }
             if (_action == CrewAction.None && Fixing()) { CrewPose.Apply(CrewAction.Hold, Time.time % 1f, ref pose); }
             else if (_action != CrewAction.None)
             {

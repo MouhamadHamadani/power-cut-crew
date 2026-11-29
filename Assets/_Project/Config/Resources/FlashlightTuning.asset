@@ -20,5 +20,5 @@ MonoBehaviour:
   AimMaxDistance: 14
   SpotAngle: 55
   Range: 18
-  Intensity: 6
+  Intensity: 25
   MaxRemoteLights: 2

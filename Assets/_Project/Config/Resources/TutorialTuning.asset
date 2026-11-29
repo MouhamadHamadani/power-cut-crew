@@ -17,5 +17,4 @@ MonoBehaviour:
   NearGeneratorMeters: 4
   FuelledFraction: 0.05
   WatchSeconds: 6
-  MinStepSeconds: 1.5
   TipSeconds: 7

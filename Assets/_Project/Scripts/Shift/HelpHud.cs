@@ -42,23 +42,18 @@ namespace PowerCutCrew.Shift
         private ShiftNet _shift;
         private PlayerControls _controls;
         private InputAction _help;   // found by name: the Help action exists in the asset whatever the generated wrapper looks like
-        private TipLogic _tips;
         private bool _hintOn = true;
         private bool _cardOpen;
         private bool _mirrored;
         private bool _captured;
         private ShiftState _stateShown = (ShiftState)255;
-        private string _tipShown;
 
         public bool CardOpen => _cardOpen;
-        public TipLogic Tips => _tips;
-        public string TipKeyShown => _tipShown;
 
         public void Bind(ShiftNet shift)
         {
             _shift = shift;
             Instance = this;
-            _tips = new TipLogic(HelpTuning.Instance.ToSettings());
             _controls = new PlayerControls();
             _help = _controls.asset.FindAction("Player/Help", true);
             _help.Enable();
@@ -66,7 +61,7 @@ namespace PowerCutCrew.Shift
             _hintOn = SafeGetHint();
             if (_hintButton != null) { _hintButton.onClick.AddListener(ToggleHint); }
             _card.SetActive(false);
-            _tip.SetActive(false);
+            _tip.SetActive(false);   // the old first-shift tip panel is not used any more: the tutorial (Shift/TutorialController) shows the steps and the one-time tips
             FillBindings();
             ApplyHintText();
         }
@@ -204,72 +199,6 @@ namespace PowerCutCrew.Shift
             }
             _hint.gameObject.SetActive(_hintOn && (state == ShiftState.Countdown || state == ShiftState.Running) && !_cardOpen);
             ApplyMirror();
-            UpdateTips(state);
-        }
-
-        private void UpdateTips(ShiftState state)
-        {
-            GeneratorNet gen = GeneratorNet.Instance;
-            var inputs = new TipInputs
-            {
-                Active = (state == ShiftState.Running || (state == ShiftState.Summary && _shift.ShopOpen)) && !_cardOpen,
-                ShopOpen = state == ShiftState.Summary && _shift.ShopOpen,
-                FuelFraction = gen != null && gen.Capacity > 0f ? gen.Fuel / gen.Capacity : 1f,
-                Heat = gen != null ? gen.Heat : 0f,
-            };
-            foreach (CableNet cable in CableNet.All)
-            {
-                if (cable != null && cable.IsSpawned && (cable.Heat >= CableTuning.Instance.MarkerHeat || cable.HasMelted || cable.HeatStage >= CableHeatStage.Glowing)) { inputs.CableHot = true; break; }
-            }
-            BreakdownNet breakdowns = BreakdownNet.Instance;
-            if (breakdowns != null && breakdowns.IsSpawned)
-            {
-                inputs.SputterActive = breakdowns.IsActive(BreakdownType.Sputter);
-                inputs.BeltActive = breakdowns.IsActive(BreakdownType.Belt);
-                inputs.BreakerActive = breakdowns.IsActive(BreakdownType.Breaker);
-            }
-            foreach (BuildingNet b in BuildingNet.All)
-            {
-                if (b != null && b.IsSpawned && b.Marker == MarkerState.Unpowered) { inputs.AnyUnpowered = true; break; }
-            }
-            NetPlayer me = NetPlayer.Local;
-            if (me != null)
-            {
-                float near = HelpTuning.Instance.PlugNearMeters;
-                foreach (CableNet c in CableNet.All)
-                {
-                    if (c == null || c.Item == null || c.Item.IsHeld || c.Item.Locked) { continue; }
-                    if (c.State != CableState.Fresh && c.State != CableState.Loose) { continue; }
-                    if (Vector3.Distance(me.transform.position, c.transform.position) < near) { inputs.NearFreePlug = true; break; }
-                }
-            }
-            Tip? started = _tips.Update(Time.deltaTime, inputs);
-            if (started.HasValue && _controls != null)
-            {
-                _tipText.SetKey(TipLogic.Key(started.Value));
-                // the plug tip and the breakdown tips name the key that does it; the others are plain sentences
-                string binding = TipBinding(started.Value);
-                if (binding != null) { _tipText.Format = text => RtlBinding.Compose(binding, text); }
-                else { _tipText.Format = null; }
-                _tipText.Refresh();
-                _tipShown = TipLogic.Key(started.Value);
-            }
-            bool show = _tips.Current.HasValue;
-            if (_tip.activeSelf != show) { _tip.SetActive(show); }
-            if (!show) { _tipShown = null; }
-        }
-
-        /// <summary>The key a tip names, as the player has it bound right now (null when the tip is a plain sentence).</summary>
-        private string TipBinding(Tip tip)
-        {
-            switch (tip)
-            {
-                case Tip.Plug: return KeyboardAndGamepad(_controls.Player.Grab);
-                case Tip.Sputter: return KeyboardAndGamepad(_controls.Player.UseHit);   // swing the wrench
-                case Tip.Belt: return KeyboardAndGamepad(_controls.Player.Interact);    // take a belt, hold to fit it
-                case Tip.Breaker: return KeyboardAndGamepad(_controls.Player.Interact);  // hold the lever
-                default: return null;
-            }
         }
 
         private void ApplyMirror()

@@ -130,6 +130,8 @@ namespace PowerCutCrew.Editor
             Looping(SoundId.FireLoop, "fire_loop", 0.8f),
             Looping(SoundId.ExtinguisherLoop, "extinguisher_loop", 0.6f),
             S(SoundId.FuelSplash, "splash").With(0.3f),
+            Flat(SoundId.FlashlightClick, 0.05f, "breaker_click_01").With(-1f, 0.6f, "breaker_click"),   // reuses the breaker click: no new audio file
+            Flat(SoundId.FlashlightDying, 0.5f, "spark_*").With(-1f, 0.7f),                              // reuses the spark sounds
         };
 
         /// <summary>The folder of recorded voice lines of a cue (Audio/Voice/&lt;mood&gt;), or null for the other cues.</summary>

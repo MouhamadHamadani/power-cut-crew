@@ -149,6 +149,10 @@ MonoBehaviour:
     Cue: {fileID: 11400000, guid: 7dd5bb03aa7a71c4b852d832c42d45a3, type: 2}
   - Id: 68
     Cue: {fileID: 11400000, guid: 26f91059b743b284ab7191e974fa56fd, type: 2}
+  - Id: 69
+    Cue: {fileID: 11400000, guid: b2f734d090f178d4e9d038cf0575af96, type: 2}
+  - Id: 70
+    Cue: {fileID: 11400000, guid: e9d2ac343c85fe24fac7fef25ff0b22b, type: 2}
   Mixer: {fileID: 24100000, guid: f6324cc5c591b35408e04c9e797febe5, type: 2}
   Groups:
   - {fileID: 24300002, guid: f6324cc5c591b35408e04c9e797febe5, type: 2}

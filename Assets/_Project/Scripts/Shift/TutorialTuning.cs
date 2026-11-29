@@ -30,8 +30,6 @@ namespace PowerCutCrew.Shift
         [Range(0f, 1f)] public float FuelledFraction = 0.05f;
         [Tooltip("The last step stays this long after a building is powered (s).")]
         public float WatchSeconds = 6f;
-        [Tooltip("A step instruction stays on screen at least this long (s), so a fast player still reads it.")]
-        public float MinStepSeconds = 1.5f;
         [Tooltip("A contextual tip stays this long (s).")]
         public float TipSeconds = 7f;
 

@@ -33,6 +33,10 @@ namespace PowerCutCrew.Net
         private readonly NetworkVariable<byte> _pitch = new NetworkVariable<byte>(
             HandPitch.Quantize(0f), NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
+        // the flashlight is on (owner-written, one bool, only when it changes)
+        private readonly NetworkVariable<bool> _flashlight = new NetworkVariable<bool>(
+            false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
         private Transform _rightHand;
         private PlayerController _controller;
         private HumanInput _human;
@@ -49,6 +53,11 @@ namespace PowerCutCrew.Net
         public Transform HoldPoint => _holdPoint;
 
         public PlayerController Controller => _controller;
+
+        /// <summary>The player's flashlight is on (every machine reads it; the owner's flashlight writes it).</summary>
+        public bool FlashlightOn => _flashlight.Value;
+
+        public void SetFlashlight(bool on) { if (IsOwner && _flashlight.Value != on) { _flashlight.Value = on; } }
 
         /// <summary>Where a held item sits for this hold style, on every machine: the right-hand socket, or the hold point between both hands. The host's item follows it.</summary>
         public Transform HandPoint(HoldStyle style) => style == HoldStyle.TwoHand || _rightHand == null ? _holdPoint : _rightHand;

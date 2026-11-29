@@ -74,6 +74,9 @@ namespace PowerCutCrew.Shift
 
         public bool HasSeen(TutorialTip tip) => (_seen & (1 << (int)tip)) != 0;
 
+        /// <summary>The steps are not wanted here (already seen): straight to the contextual tips.</summary>
+        public void FinishSteps() { Step = TutorialStep.Done; }
+
         /// <summary>The player skipped the tutorial (one key, shown on screen): nothing more is shown, tips included.</summary>
         public void Skip() { Skipped = true; }
 
