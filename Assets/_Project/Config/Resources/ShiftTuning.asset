@@ -24,6 +24,15 @@ MonoBehaviour:
   RunShifts: 5
   RunDemandPerShift: 0.04
   RunExtraRequestEvery: 2
+  BuildingsPerShift: 0400000005000000060000000600000007000000
+  StartAmps:
+  - 5
+  - 5
+  - 5
+  - 10
+  NewBuilding5AWeight: 75
+  NewBuilding10AWeight: 25
+  MaxNewBigPerShift: 1
   HeatwaveSeconds: 90
   HeatwaveDemand: 1.35
   HeatwaveCooling: 0.8

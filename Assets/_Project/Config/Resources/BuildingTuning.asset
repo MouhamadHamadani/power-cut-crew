@@ -27,6 +27,8 @@ MonoBehaviour:
   FallPerSecond: 1
   RatePerAmpPerMinute: 10
   UnpoweredLineSeconds: 10
+  AngryCooldownSeconds: 25
+  RecoveredHappiness: 50
   BubbleSeconds: 3
   MarkerAnchorAboveRoof: 1.2
   MarkerAnchorFront: 2
@@ -34,6 +36,7 @@ MonoBehaviour:
   FarDistance: 55
   FarScale: 0.85
   QuietAlpha: 0.75
+  HudOverlapAlpha: 0.12
   ScreenMargin: 70
   CompactInset: 90
   CompactReach: 115

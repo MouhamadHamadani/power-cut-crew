@@ -51,10 +51,12 @@ namespace PowerCutCrew.Net
         /// The cursor is locked only while a street is the active scene and a local human player is in it, and no menu holds the mouse. Everywhere else (the
         /// main menu after leaving a session, credits, lobby) it is free: the menu used to stay locked and unclickable after Pause > Leave.
         /// </summary>
+        /// <summary>Should the cursor be locked right now? (Unity itself refuses a lock while the window has no focus, as in batch test runs: tests read this instead of Cursor.lockState.)</summary>
+        public static bool ShouldLockCursor => _live > 0 && InGameplayScene() && !_uiCapture && !_pauseOpen;
+
         private static void ApplyCursor()
         {
-            bool playing = _live > 0 && InGameplayScene();
-            bool free = !playing || _uiCapture || _pauseOpen;
+            bool free = !ShouldLockCursor;
             Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = free;
         }

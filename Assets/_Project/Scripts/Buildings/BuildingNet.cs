@@ -218,6 +218,9 @@ namespace PowerCutCrew.Buildings
             }
         }
 
+        /// <summary>Doc screenshots, in the lobby (nothing ticks the model): show this building as Angry.</summary>
+        public void HostDevAngry(bool angry) { if (IsServer) { _angry.Value = angry; } }
+
         public void HostPublishNow()
         {
             _nextHappinessSync = 0f;

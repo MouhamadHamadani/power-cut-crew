@@ -13,7 +13,7 @@ namespace PowerCutCrew.Core
             get
             {
                 if (_instance == null) { _instance = Resources.Load<FlashlightTuning>("FlashlightTuning"); }
-                if (_instance == null) { _instance = CreateInstance<FlashlightTuning>(); }
+                if (_instance == null) { _instance = Fallback<FlashlightTuning>(); }
                 return _instance;
             }
         }

@@ -30,6 +30,9 @@ namespace PowerCutCrew.Net
 
         public float Pitch => _pitch;
 
+        /// <summary>Doc screenshots: hold this look pitch (the owner's input no longer changes it).</summary>
+        public float? DevPitch { get; set; }
+
         /// <summary>How far (degrees) the hands are turned against the camera: they follow the look pitch only in part and with a small lag (Prompt 13 A3). Negative lifts them when looking down.</summary>
         public float HandPitchRelative { get; private set; }
 
@@ -74,6 +77,8 @@ namespace PowerCutCrew.Net
 
             transform.Rotate(0f, f.YawDelta, 0f);
             _pitch = Mathf.Clamp(_pitch + f.PitchDelta, -t.MaxPitch, t.MaxPitch);
+            if (DevPitch.HasValue) { _pitch = Mathf.Clamp(DevPitch.Value, -t.MaxPitch, t.MaxPitch); }
+            else if (LaunchArgs.Has("-pitchcycle")) { _pitch = Mathf.Sin(Time.time * 0.6f) * t.MaxPitch; }   // doc screenshots: the pitch sweeps up and down
 
             bool grounded = _cc.isGrounded;
             float targetHeight = f.Crouch ? t.CrouchHeight : t.StandHeight;

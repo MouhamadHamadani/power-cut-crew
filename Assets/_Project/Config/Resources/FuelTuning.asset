@@ -17,3 +17,9 @@ MonoBehaviour:
   DrumFillRate: 15
   SyncStep: 0.25
   SyncInterval: 0.1
+  PourTiltDegrees: 100
+  PourAngle: 65
+  TiltSpeed: 420
+  PourHoldSeconds: 0.15
+  StreamNeckWidth: 0.012
+  StreamWidth: 0.024

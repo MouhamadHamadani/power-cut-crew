@@ -26,11 +26,17 @@ namespace PowerCutCrew.Tests.PlayMode
         [SetUp]
         public void NoSessionLikeAColdMainMenu() => DestroySession();
 
-        [TearDown]
-        public void Clean()
+        // The solo host this fixture starts must be completely gone (its NetworkManager too) before the next Netcode fixture builds its own: otherwise the first test of
+        // NetUpgradeTests found a half-dead host and "client 1 does not have an assigned player" (it failed on main too).
+        [UnityTearDown]
+        public IEnumerator Clean()
         {
             DestroySession();
             SoloMode.Reset();
+            yield return null;
+            foreach (var nm in Object.FindObjectsByType<Unity.Netcode.NetworkManager>(FindObjectsSortMode.None)) { nm.Shutdown(); Object.Destroy(nm.gameObject); }
+            yield return null;
+            yield return null;
         }
 
         [Test]

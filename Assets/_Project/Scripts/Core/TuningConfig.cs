@@ -15,5 +15,14 @@ namespace PowerCutCrew.Core
     /// </summary>
     public abstract class TuningConfig : ScriptableObject
     {
+        /// <summary>
+        /// The code defaults, used when the asset is missing from Resources. Every tunable must live in an asset the owner can edit (run Power Cut Crew > Setup > Tuning assets),
+        /// so a missing one is logged: once per type.
+        /// </summary>
+        protected static T Fallback<T>() where T : TuningConfig
+        {
+            Debug.LogWarning($"[Tuning] {typeof(T).Name} has no asset in Resources: using the code defaults (run Power Cut Crew > Setup > Tuning assets)");
+            return CreateInstance<T>();
+        }
     }
 }

@@ -14,7 +14,7 @@ namespace PowerCutCrew.Characters
             get
             {
                 if (_instance == null) { _instance = Resources.Load<CharacterTuning>("CharacterTuning"); }
-                if (_instance == null) { _instance = CreateInstance<CharacterTuning>(); }
+                if (_instance == null) { _instance = Fallback<CharacterTuning>(); }
                 return _instance;
             }
         }

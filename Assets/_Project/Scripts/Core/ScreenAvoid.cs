@@ -18,6 +18,9 @@ namespace PowerCutCrew.Core
 
         public static int Count => Panels.Count;
 
+        /// <summary>Doc screenshots switch it off to show the overlap the fade fixes.</summary>
+        public static bool Enabled = true;
+
         /// <summary>The screen rect (pixels) of a registered panel as seen from a camera; false when it is behind the camera.</summary>
         public static bool TryGetScreenRect(RectTransform panel, Camera cam, out Rect rect)
         {
@@ -39,6 +42,7 @@ namespace PowerCutCrew.Core
         /// <summary>Does a box (bottom centre and size, the marker convention) overlap any registered panel on screen?</summary>
         public static bool Covers(Vector2 bottomCentre, Vector2 size, Camera cam)
         {
+            if (!Enabled) { return false; }
             var box = new Rect(bottomCentre.x - size.x * 0.5f, bottomCentre.y, size.x, size.y);
             foreach (RectTransform panel in Panels)
             {

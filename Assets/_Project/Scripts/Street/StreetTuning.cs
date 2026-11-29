@@ -14,7 +14,7 @@ namespace PowerCutCrew.Street
             get
             {
                 if (_instance == null) { _instance = Resources.Load<StreetTuning>("StreetTuning"); }
-                if (_instance == null) { _instance = CreateInstance<StreetTuning>(); }
+                if (_instance == null) { _instance = Fallback<StreetTuning>(); }
                 return _instance;
             }
         }

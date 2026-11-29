@@ -197,7 +197,7 @@ namespace PowerCutCrew.Net
 
         private Rigidbody _holdBody;
 
-        /// <summary>Host: kinematic body that spring-held items (the cable plug) are pulled towards.</summary>
+        /// <summary>Host: kinematic body that spring-held items (the cable plug) are pulled towards: it follows the right-hand socket.</summary>
         public Rigidbody HoldBody => _holdBody;
 
         private static byte IndexOf(NetworkObject no, Interactable target)
@@ -366,7 +366,7 @@ namespace PowerCutCrew.Net
 
         private void FixedUpdate()
         {
-            if (_holdBody != null) { _holdBody.MovePosition(_holdPoint.position); }
+            if (_holdBody != null) { _holdBody.MovePosition(HandPoint(HoldStyle.OneHandRight).position); }   // the spring-held plug is a one-handed item: it follows the right hand
         }
     }
 }

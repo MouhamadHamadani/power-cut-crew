@@ -31,7 +31,7 @@ namespace PowerCutCrew.Core
             get
             {
                 if (_instance == null) { _instance = Resources.Load<HoldStyleTuning>("HoldStyleTuning"); }
-                if (_instance == null) { _instance = CreateInstance<HoldStyleTuning>(); }
+                if (_instance == null) { _instance = Fallback<HoldStyleTuning>(); }
                 return _instance;
             }
         }
@@ -48,7 +48,7 @@ namespace PowerCutCrew.Core
         };
 
         [Header("Right-hand socket, relative to the eye (x right, y up, z forward), before the pitch. Two-handed items sit at the player's hold point.")]
-        public Vector3 RightHandSocket = new Vector3(0.28f, -0.38f, 0.55f);
+        public Vector3 RightHandSocket = new Vector3(0.3f, -0.32f, 0.68f);
 
         [Header("Look pitch")]
         [Tooltip("Share of the look pitch the hands follow (0 = the hands stay level, 1 = glued to the view).")]

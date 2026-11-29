@@ -15,7 +15,7 @@ namespace PowerCutCrew.Shift
             get
             {
                 if (_instance == null) { _instance = Resources.Load<PacingTuning>("PacingTuning"); }
-                if (_instance == null) { _instance = CreateInstance<PacingTuning>(); }
+                if (_instance == null) { _instance = Fallback<PacingTuning>(); }
                 return _instance;
             }
         }
