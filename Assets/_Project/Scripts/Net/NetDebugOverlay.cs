@@ -39,8 +39,10 @@ namespace PowerCutCrew.Net
                 else if (!s.IsHost && pair.Key == s.Manager.LocalClientId) { rtt = (ulong)NetMetrics.RttMs; }
                 _sb.AppendLine($"  player {pair.Key} slot {p.Slot}{(p.IsOwner ? " (you)" : "")}  ping {rtt} ms");
             }
-            GUI.Box(new Rect(8, 8, 420, 24 + 18 * (3 + NetPlayer.ByClient.Count)), GUIContent.none);
-            GUI.Label(new Rect(14, 10, 410, 24 + 18 * (3 + NetPlayer.ByClient.Count)), _sb.ToString());
+            if (PlayerController.LastBlocker.Length > 0) { _sb.AppendLine(PlayerController.LastBlocker); }
+            int lines = 3 + NetPlayer.ByClient.Count + (PlayerController.LastBlocker.Length > 0 ? 2 : 0);
+            GUI.Box(new Rect(8, 8, 520, 24 + 18 * lines), GUIContent.none);
+            GUI.Label(new Rect(14, 10, 510, 24 + 18 * lines), _sb.ToString());
         }
     }
 }

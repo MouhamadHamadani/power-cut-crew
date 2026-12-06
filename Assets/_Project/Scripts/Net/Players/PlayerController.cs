@@ -41,6 +41,42 @@ namespace PowerCutCrew.Net
 
         public bool IsOwner { get; private set; }
 
+        /// <summary>Dev only (F1 overlay, tests): the collider that last stopped this controller while it was pushing against it, or "" (Prompt 14b).</summary>
+        public static string LastBlocker { get; private set; } = "";
+        public static int BlockedHits { get; private set; }
+        private float _nextBlockLog;
+        private Collider _lastBlockCollider;
+
+        /// <summary>Dev only: every collider that blocked a horizontal move this session, by path (tests read it, then clear it).</summary>
+        public static readonly System.Collections.Generic.HashSet<string> BlockerPaths = new System.Collections.Generic.HashSet<string>();
+
+        private void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            if (!(Debug.isDebugBuild || Application.isEditor) || !IsOwner) { return; }
+            // only what stands in the way of a horizontal move: not the floor under the feet
+            if (hit.normal.y > 0.5f || hit.collider == null) { return; }
+            Vector3 flat = hit.moveDirection; flat.y = 0f;
+            if (flat.sqrMagnitude < 0.0001f || Vector3.Dot(flat.normalized, new Vector3(hit.normal.x, 0f, hit.normal.z).normalized) > -0.2f) { return; }
+            string path = PathOf(hit.collider.transform);
+            string text = $"[Move] blocked by {path}, layer {LayerMask.LayerToName(hit.collider.gameObject.layer)}, normal {hit.normal}";
+            LastBlocker = text;
+            BlockedHits++;
+            BlockerPaths.Add(path);
+            if (Time.unscaledTime >= _nextBlockLog || hit.collider != _lastBlockCollider)
+            {
+                _nextBlockLog = Time.unscaledTime + 1f;
+                _lastBlockCollider = hit.collider;
+                Debug.Log(text);
+            }
+        }
+
+        private static string PathOf(Transform t)
+        {
+            string path = t.name;
+            for (Transform p = t.parent; p != null; p = p.parent) { path = p.name + "/" + path; }
+            return path;
+        }
+
         /// <summary>This machine's own player is slowed by this factor (1 = not at all): stumbling through a fire. Set every frame by whoever slows the player.</summary>
         public static float ExternalSpeedFactor { get; set; } = 1f;
 
