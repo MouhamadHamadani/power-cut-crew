@@ -83,6 +83,7 @@ namespace PowerCutCrew.Net
         private void Awake()
         {
             _cc = GetComponent<CharacterController>();
+            _cc.excludeLayers |= 1 << NetworkPhysicsItem.HeldLayer;   // nothing a player carries blocks any player (Prompt 14b)
             _net = GetComponent<NetPlayer>();
             _eyeHeight = PlayerTuning.Instance.EyeHeightStanding;
             if (_hand != null) { _handSocket = _handSocketNow = _hand.localPosition; }
