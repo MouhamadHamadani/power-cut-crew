@@ -139,7 +139,7 @@ namespace PowerCutCrew.Characters
             _light.intensity = t.Intensity * flicker;
             Vector3 origin = eye.TransformPoint(new Vector3(-0.22f, -0.26f, 0.28f));
             Vector3 aim = eye.position + eye.forward * t.AimMaxDistance;
-            if (Physics.Raycast(eye.position, eye.forward, out RaycastHit hit, t.AimMaxDistance, ~0, QueryTriggerInteraction.Ignore)) { aim = hit.point; }
+            if (Physics.Raycast(eye.position, eye.forward, out RaycastHit hit, t.AimMaxDistance, ~(1 << NetworkPhysicsItem.HeldLayer), QueryTriggerInteraction.Ignore)) { aim = hit.point; }   // not the item in the hands
             _light.transform.SetPositionAndRotation(origin, Quaternion.LookRotation(aim - origin, Vector3.up));
         }
 

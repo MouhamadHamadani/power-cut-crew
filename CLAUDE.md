@@ -77,6 +77,7 @@ transport (`Steam`), Steamworks.NET. Host-authoritative P2P over Steam lobbies. 
 - **Held items:** the host owns the real item (kinematic follow of the holder's hold point). The **holder sees a local
   copy** attached to the hand (never trails the camera) and the networked item is hidden for them; on release the copy
   blends back (`NetTuning.HeldBlendSeconds`). Everyone else sees the networked item.
+- **Held layer:** a held item lives on `NetworkPhysicsItem.HeldLayer` (Ignore Raycast) and no `PlayerController` collides with it (`excludeLayers`); it still collides with the world and cables. Any new ray that should see the world through a carried item must mask this layer out.
 - **Release:** drop / throw / plug-in requests carry the holder's hand pose (+ velocity); the host trusts the pose within `NetTuning.ReleasePoseTolerance`
   (2.5 m, `ReleasePoseRule`) and teleports the item to it. The holder's copy keeps simulating as a ghost until the networked item catches up.
 - **Hold interactions** (pour, fill the can): `Interactable.IsHold`; the owner sends begin / keep-alive (0.2 s) / end, the host's `HoldRegistry` ticks them.
