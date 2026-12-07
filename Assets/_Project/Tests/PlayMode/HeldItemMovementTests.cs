@@ -198,13 +198,16 @@ namespace PowerCutCrew.Tests.PlayMode
             Vector3 from = p.transform.position;
             input.Move = move;
             input.Sprint = sprint;
-            float end = Time.time + WalkSeconds;
+            float began = Time.time, end = began + WalkSeconds;
             while (Time.time < end) { tick?.Invoke(); yield return null; }
+            float walked = Time.time - began;
             input.Move = Vector2.zero;
             input.Sprint = false;
             Vector3 d = p.transform.position - from;
             d.y = 0f;
-            done(d.magnitude);
+            // the distance per WalkSeconds of time actually walked: the loop stops on the first frame past the end, so one slow frame (a hitch) used to add up to
+            // speed x frame time to the distance (a sprint baseline once read 5.62 m instead of 5.31 m and failed every host case at 93 %); this compares speeds
+            done(d.magnitude * WalkSeconds / Mathf.Max(0.0001f, walked));
         }
 
         private static string Key(string role, string dir, bool sprint, string pitch) => $"{role}|{dir}|{(sprint ? "sprint" : "walk")}|{pitch}";
