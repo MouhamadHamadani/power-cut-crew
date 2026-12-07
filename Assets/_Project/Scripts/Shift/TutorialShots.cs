@@ -44,6 +44,32 @@ namespace PowerCutCrew.Shift
             var taken = new System.Collections.Generic.HashSet<string>();
             yield return Capture("tut_step0", taken);
             shift.HostStart();
+            // every step by hand (no bot race): force it, put the player where the step happens, take the picture
+            {
+                // step 1 is also taken in the countdown (where the legend used to overlap its card), 2 to 7 once the shift runs
+                TutorialController.Instance.DevForceStep(TutorialStep.Flashlight);
+                yield return new WaitForSeconds(1.0f);
+                yield return Capture("tut_step1_countdown", taken);
+                while (shift.State != ShiftState.Running) { yield return null; }
+                TutorialController forced = TutorialController.Instance;
+                GeneratorNet gen = GeneratorNet.Instance;
+                Vector3 g = gen.transform.position;
+                for (int s = 1; s <= 7; s++)
+                {
+                    forced.DevForceStep((TutorialStep)s);
+                    if (NetPlayer.Local != null)
+                    {
+                        Vector3 at = s == 2 ? g + new Vector3(0f, 0f, -12f) : s == 6 || s == 7 ? g + new Vector3(0f, 0f, -6f) : g + new Vector3(0f, 0f, -1.6f);
+                        NetPlayer.Local.Controller.Teleport(at, s == 2 ? 0f : 0f);
+                    }
+                    yield return new WaitForSeconds(1.2f);
+                    taken.Remove("tut_step" + s);
+                    yield return Capture("tut_step" + s, taken);
+                }
+                forced.DevFrozen = false;
+                forced.DevForceStep(TutorialStep.StartShift);
+                forced.DevFrozen = false;
+            }
             TutorialStep last = TutorialStep.StartShift;
             float deadline = Time.time + 420f;
             bool angryDone = false;

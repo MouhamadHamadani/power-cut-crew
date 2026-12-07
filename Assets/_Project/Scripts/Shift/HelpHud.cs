@@ -192,11 +192,10 @@ namespace PowerCutCrew.Shift
         {
             if (_shift == null || !_shift.IsSpawned) { return; }
             ShiftState state = _shift.State;
-            if (state != _stateShown)
-            {
-                _stateShown = state;
-                _legend.SetActive(state == ShiftState.Lobby || state == ShiftState.Countdown);
-            }
+            _stateShown = state;
+            // the legend is for the lobby and the countdown, but not under the tutorial's step card (the card sits over the same screen area); H opens the full card any time
+            bool legend = (state == ShiftState.Lobby || state == ShiftState.Countdown) && !TutorialController.StepCardShowing;
+            if (_legend.activeSelf != legend) { _legend.SetActive(legend); }
             _hint.gameObject.SetActive(_hintOn && (state == ShiftState.Countdown || state == ShiftState.Running) && !_cardOpen);
             ApplyMirror();
         }

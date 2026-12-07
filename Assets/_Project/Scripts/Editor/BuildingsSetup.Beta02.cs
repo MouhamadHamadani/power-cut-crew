@@ -14,7 +14,7 @@ namespace PowerCutCrew.Editor
             "bld.line.recovered.0", "bld.line.recovered.1",
             "fl.key", "fl.hint.busy", "fl.hint.dead", "fl.hint.low",
             "tut.skip", "tut.step.0", "tut.step.1", "tut.step.2", "tut.step.3", "tut.step.4", "tut.step.5", "tut.step.6", "tut.step.7",
-            "tut.tip.sputter", "tut.tip.belt", "tut.tip.breaker", "tut.tip.fire", "tut.tip.angry", "tut.tip.cablehot", "tut.tip.newbuilding", "tut.tip.shop",
+            "tut.tip.sputter", "tut.tip.belt", "tut.tip.breaker", "tut.tip.fire", "tut.tip.angry", "tut.tip.cablehot", "tut.tip.newbuilding", "tut.tip.shop", "key.rightclick",
         };
 
         [MenuItem("Power Cut Crew/Setup/Prompt 13 strings")]
@@ -47,6 +47,7 @@ namespace PowerCutCrew.Editor
             Add(ui, "tut.tip.cablehot", "A cable is too hot: use a thicker cable or unplug one", "أحد الكابلات ساخن جداً: استخدم كابلاً أسمك أو افصل أحدها");
             Add(ui, "tut.tip.newbuilding", "A new building joined the street", "انضمّ مبنى جديد إلى الشارع");
             Add(ui, "tut.tip.shop", "Spend your money on upgrades (only the host can buy)", "اصرف مالك على التحسينات (للمضيف فقط)");
+            Add(ui, "key.rightclick", "Right click", "النقر الأيمن");   // the name of the mouse button in a tip; a gamepad shows its own button
             TuningAssets.Run();
             AssetDatabase.SaveAssets();
             UnityEngine.Debug.Log("[Setup] Prompt 13 strings are in the UI table");

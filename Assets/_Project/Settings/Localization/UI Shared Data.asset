@@ -1051,6 +1051,10 @@ MonoBehaviour:
     m_Key: tut.tip.shop
     m_Metadata:
       m_Items: []
+  - m_Id: 20676859900080128
+    m_Key: key.rightclick
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

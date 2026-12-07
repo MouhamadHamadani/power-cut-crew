@@ -53,8 +53,9 @@ namespace PowerCutCrew.Shift
             HideLegend();   // the legend covers the lower half of every picture
             if (LaunchArgs.Get("-shot") == "p14light") { yield return LightShots(); Debug.Log("[Shots] flashlight screenshots done"); Application.Quit(); yield break; }
 
-            yield return Clipboard();
-            yield return MarkerOverlap();
+            string only = LaunchArgs.Get("-shotitems");   // e.g. "plug": retake only those holds (no clipboard, markers or pitch)
+            if (only == null) { yield return Clipboard(); }
+            if (only == null) { yield return MarkerOverlap(); }
 
             NetPlayer remote = null;
             float until = Time.time + 90f;
@@ -63,8 +64,8 @@ namespace PowerCutCrew.Shift
                 foreach (NetPlayer p in NetPlayer.ByClient.Values) { if (p != null && p != NetPlayer.Local) { remote = p; } }
                 yield return null;
             }
-            yield return Holds(remote);
-            yield return Pitch(remote);
+            yield return Holds(remote, only);
+            if (only == null) { yield return Pitch(remote); }
             Debug.Log("[Shots] prompt 14 screenshots done");
             Application.Quit();
         }
@@ -204,10 +205,11 @@ namespace PowerCutCrew.Shift
             return null;
         }
 
-        private IEnumerator Holds(NetPlayer remote)
+        private IEnumerator Holds(NetPlayer remote, string only = null)
         {
             foreach (string label in new[] { "wrench", "plug", "extinguisher", "can", "can_pouring" })
             {
+                if (only != null && System.Array.IndexOf(only.Split(','), label) < 0) { continue; }
                 string kind = label == "can_pouring" ? "can" : label;
                 bool pouring = label == "can_pouring";
                 NetworkPhysicsItem item = Find(kind);
@@ -223,8 +225,10 @@ namespace PowerCutCrew.Shift
                 if (label == "plug")
                 {
                     // the real way: from the generator's reel (a raw HostGrab leaves the rope solver without its start state)
-                    CableReel reel = FindFirstObjectByType<CableReel>();
-                    me.Controller.Teleport(GeneratorNet.Instance.transform.position + new Vector3(0f, 0f, -1.5f), 0f);
+                    // outlet 0's reel: in Street_01 the outlet-1 rope snapped the moment its plug was taken (docs/DESIGN.md, open item)
+                    CableReel reel = System.Array.Find(FindObjectsByType<CableReel>(FindObjectsSortMode.None), r => r.Outlet == 0);
+                    Vector3 o0 = GeneratorNet.Instance.Outlets[0].position;
+                    me.Controller.Teleport(new Vector3(o0.x, GeneratorNet.Instance.transform.position.y, o0.z - 1.5f), 0f);
                     yield return new WaitForSeconds(0.5f);
                     if (reel != null) { me.RequestInteract(reel); }
                     float until = Time.time + 3f;
@@ -251,7 +255,16 @@ namespace PowerCutCrew.Shift
                     FirstPerson(false);
                     NetworkPhysicsItem.HostReleaseAllHeldBy(me.PlayerId);
                 }
-                if (remote == null || label == "plug") { if (label == "plug") { Debug.Log("[Shots] plug: no second-player shot (a plug taken far from its generator snaps the cable)"); } continue; }
+                if (remote == null) { continue; }
+                if (label == "plug")
+                {
+                    // the other player takes outlet 0's plug the way its reel gives it (CableReel calls the same HostGrab); beyond the rope's slack length it would snap (designed), so only from close by
+                    CableNet c0 = CableNet.ForOutlet(0);
+                    float far = c0 != null ? Vector3.Distance(remote.transform.position, GeneratorNet.Instance.Outlets[0].position) : 99f;
+                    Debug.Log($"[Shots] plug: the other player is {far:F1} m from outlet 0");
+                    if (c0 == null || far > 8f) { Debug.Log("[Shots] plug: no second-player shot (the other player stands beyond the rope's slack length)"); continue; }
+                    item = c0.Item;
+                }
                 // what the other crew member sees
                 NetworkPhysicsItem.HostReleaseAllHeldBy(remote.PlayerId);
                 if (!item.HostGrab(remote.PlayerId)) { Debug.Log($"[Shots] {label}: the other player could not take it (holds anything: {NetworkPhysicsItem.PlayerHoldsAnything(remote.PlayerId)}, held by {item.HolderClientId})"); }

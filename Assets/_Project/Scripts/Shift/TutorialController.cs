@@ -11,6 +11,7 @@ using PowerCutCrew.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -75,6 +76,11 @@ namespace PowerCutCrew.Shift
 
         public TutorialModel Model => _model;
         public TutorialStep Step => _model != null ? _model.Step : TutorialStep.StartShift;
+
+        /// <summary>Development tool (doc screenshots): the step stays where <see cref="DevForceStep"/> put it.</summary>
+        public bool DevFrozen { get; set; }
+
+        public void DevForceStep(TutorialStep step) { if (_model != null) { _model.ForceStep(step); DevFrozen = true; } }
         /// <summary>The step card is on this player's screen (so the plain lobby hint would only say the same thing twice).</summary>
         public static bool StepCardShowing => Instance != null && Instance._model != null && StepsEnabled && !Instance._model.Finished;
         /// <summary>The one-time tip on screen now, or null (the doc screenshots wait for it).</summary>
@@ -111,7 +117,7 @@ namespace PowerCutCrew.Shift
 
             TutorialInputs inputs = Gather(shift, me);
             TutorialStep before = _model.Step;
-            _model.Tick(Time.deltaTime, inputs);
+            if (!DevFrozen) { _model.Tick(Time.deltaTime, inputs); }
             if (_model.Step != before)
             {
                 Debug.Log($"[Tutorial] step {(int)before} done -> {_model.Step}");
@@ -201,6 +207,14 @@ namespace PowerCutCrew.Shift
 
         private static string Key(string keyboard, string gamepad) => ActiveDevice.Name(keyboard, gamepad);
 
+        /// <summary>"@click" is the mouse button: its name is a localized string (key.rightclick), every other key name is the same in every language.</summary>
+        private static string KeyLabel(string key)
+        {
+            if (key != "@click") { return key; }
+            string name = LocalizationSettings.StringDatabase.GetLocalizedString("UI", "key.rightclick");
+            return string.IsNullOrEmpty(name) ? "Right click" : name;
+        }
+
         /// <summary>The words of a step or tip with the key names of the active device filled in.</summary>
         private static string Fill(string text, string key) => string.Format(CultureInfo.InvariantCulture, text, key);
 
@@ -230,7 +244,7 @@ namespace PowerCutCrew.Shift
                 if (_tip.HasValue)
                 {
                     key = TutorialModel.TipKey(_tip.Value);
-                    format = _tip.Value == TutorialTip.Sputter ? Key("Right click", "RT") : Key("E", "X");
+                    format = _tip.Value == TutorialTip.Sputter ? (ActiveDevice.Name("@click", "RT")) : Key("E", "X");
                 }
             }
             bool show = key != null;
@@ -242,7 +256,7 @@ namespace PowerCutCrew.Shift
                 _keyShown = combined;
                 _text.SetKey(key);
                 string f = format;
-                _text.Format = text => Fill(text, f);
+                _text.Format = text => Fill(text, KeyLabel(f));   // resolved per refresh: it follows the language
                 _text.Refresh();
                 string skipKey = Key("T", "Select");
                 _skipText.Format = text => Fill(text, skipKey);

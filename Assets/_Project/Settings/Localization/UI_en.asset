@@ -1078,6 +1078,10 @@ MonoBehaviour:
     m_Localized: Spend your money on upgrades (only the host can buy)
     m_Metadata:
       m_Items: []
+  - m_Id: 20676859900080128
+    m_Localized: Right click
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
