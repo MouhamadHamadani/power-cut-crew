@@ -116,6 +116,9 @@ Brand colors: background `#0F1630`, title `#FFC93C`, button text `#FFF4DC`.
 `main`, Git LFS for binaries (see `.gitattributes`). Never commit Library, Builds, recordings, raw footage or asset-pack
 archives. Keep the repo lean to stay inside the free GitHub LFS quota (10 GiB storage + 10 GiB/month bandwidth).
 
+Unity rewrites the four `Art/Fonts/* SDF.asset` (dynamic TMP atlases, "Clear Dynamic Data On Build") and `addressables_content_state.bin` every time it opens or builds. After cloning run
+`powershell -File tools/git-hide-unity-churn.ps1` (skip-worktree, keeps them out of `git status`); use `-Undo` to commit a deliberate change to one of them.
+
 ## Verification checklist (every change)
 
 1. Compile with zero errors.

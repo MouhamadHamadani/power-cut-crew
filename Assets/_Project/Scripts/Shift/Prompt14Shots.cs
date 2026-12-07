@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using PowerCutCrew.Buildings;
+using PowerCutCrew.Cables;
 using PowerCutCrew.Core;
 using PowerCutCrew.Fuel;
 using PowerCutCrew.Generator;
@@ -82,40 +83,71 @@ namespace PowerCutCrew.Shift
             yield return new WaitForSeconds(4f);
             me.Controller.DevPitch = 8f;
             var light = me.GetComponentInChildren<PowerCutCrew.Characters.PlayerFlashlight>();
-            yield return Both("p14light_off");
+            yield return Both("p15light_off");
             if (light != null && light.Model != null) { light.Model.Toggle(); }
             yield return new WaitForSeconds(1f);
-            yield return Both("p14light_on");
+            yield return Both("p15light_on");
             // look along the street, then at the generator
             me.Controller.Teleport(g + new Vector3(0f, 0f, -2f), 0f);
             yield return new WaitForSeconds(1f);
-            yield return Both("p14light_street");
+            yield return Both("p15light_street");
             // wait for a building the bots powered
             float wait = Time.time + 150f;
             while (Time.time < wait && !AnyPowered()) { yield return null; }
             yield return new WaitForSeconds(2f);
+            BuildingNet powered = null;
+            foreach (BuildingNet b in BuildingNet.All) { if (b != null && b.IsSpawned && b.Powered && b.Requesting) { powered = b; break; } }
+            Vector3 viewFrom = powered != null ? powered.transform.position - powered.transform.forward * 9f : g + new Vector3(0f, 0f, -9f);
+            Vector3 viewAt = powered != null ? powered.transform.position : g;
+            Look(me, viewFrom, viewAt);
+            yield return new WaitForSeconds(0.5f);
             if (light != null && light.Model != null && light.Model.Wanted) { light.Model.Toggle(); }
             yield return new WaitForSeconds(1f);
-            yield return Both("p14light_powered_off");
+            yield return Both("p15light_powered_off");
             if (light != null && light.Model != null) { light.Model.Toggle(); }
             yield return new WaitForSeconds(1f);
-            yield return Both("p14light_powered_on");
+            yield return Both("p15light_powered_on");
             // hands full: pick up a can and pour: the light goes off with a hint
             FuelCan can = null;
             foreach (FuelCan c in FuelCan.All) { if (c != null && !c.Item.IsHeld) { can = c; break; } }
             if (can != null && can.Item.HostGrab(me.PlayerId))
             {
+                Look(me, g + new Vector3(0f, 0f, -4f), g + new Vector3(0f, 0.6f, 0f));
                 can.HostSet(20f);
                 float end = Time.time + 1.5f;
                 while (Time.time < end) { can.HostPouring(PowerCutCrew.Fuel.PourTarget.Ground); yield return null; }
-                yield return One("p14light_hands_busy");
+                yield return One("p15light_hands_busy");
+            }
+            // a can in the hands (not pouring) with the light on: the beam must reach past it, to the street, not stop on the can in front of the camera
+            if (can != null && can.Item.IsHeld)
+            {
+                Look(me, viewFrom, viewAt);
+                me.Controller.DevPitch = 3f;
+                can.HostPouring(PowerCutCrew.Fuel.PourTarget.None);   // not pouring: one hand, the light may shine
+                if (light != null && light.Model != null && !light.Model.Wanted) { light.Model.Toggle(); }
+                yield return new WaitForSeconds(1.5f);
+                Vector3 aimHeld = PowerCutCrew.Characters.PlayerFlashlight.AimPoint(me.Controller.CameraTarget.position, me.Controller.CameraTarget.forward, 40f);
+                Debug.Log($"[Shots] aim with the can held: {aimHeld} (eye {me.Controller.CameraTarget.position}), light shining {light != null && light.Shining}, can held {can.Item.IsHeld}");
+                yield return Both("p15light_can_held_aim");
+                NetworkPhysicsItem.HostReleaseAllHeldBy(me.PlayerId);
+                yield return new WaitForSeconds(1f);
+                Vector3 aimFree = PowerCutCrew.Characters.PlayerFlashlight.AimPoint(me.Controller.CameraTarget.position, me.Controller.CameraTarget.forward, 40f);
+                Debug.Log($"[Shots] aim with empty hands: {aimFree}, difference {Vector3.Distance(aimHeld, aimFree):F2} m");
+                yield return Both("p15light_no_can_aim");
             }
             // a flat battery
-            if (light != null && light.Model != null) { yield return Both("p14light_battery_state"); }
+            if (light != null && light.Model != null) { yield return Both("p15light_battery_state"); }
             // what the other crew members see of it
             me.Controller.Teleport(g + new Vector3(0f, 0f, -6f), 0f);
             yield return new WaitForSeconds(8f);
-            yield return One("p14light_remote_beams");
+            yield return One("p15light_remote_beams");
+        }
+
+        /// <summary>The player stands here, looking at that point (level).</summary>
+        private static void Look(NetPlayer me, Vector3 from, Vector3 at)
+        {
+            Vector3 d = at - from; d.y = 0f;
+            me.Controller.Teleport(from, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
         }
 
         private static bool AnyPowered()
@@ -134,10 +166,10 @@ namespace PowerCutCrew.Shift
                 // the paper faces the manager's -z
                 Vector3 eye = board.TransformPoint(new Vector3(0.15f, 1.55f, -d));
                 Place(eye, board.TransformPoint(new Vector3(0f, 1.05f, 0f)), 60f);
-                yield return Both($"p14_clipboard_{d:0}m");
+                yield return Both($"p15_clipboard_{d:0}m");
             }
             Place(board.TransformPoint(new Vector3(2.5f, 1.2f, 0f)), board.TransformPoint(new Vector3(0f, 1.05f, 0f)), 40f);
-            yield return One("p14_clipboard_side");
+            yield return One("p15_clipboard_side");
         }
 
         // ---------- an Angry marker behind the generator panel ----------
@@ -157,9 +189,9 @@ namespace PowerCutCrew.Shift
             Place(p + (panel.transform.forward * -1f + Vector3.right * 0.8f).normalized * 3.2f, p, 60f);
             yield return new WaitForSeconds(1f);
             ScreenAvoid.Enabled = false;
-            yield return Both("p14_marker_before");
+            yield return Both("p15_marker_before");
             ScreenAvoid.Enabled = true;
-            yield return Both("p14_marker_after");
+            yield return Both("p15_marker_after");
             anchor.position = anchorHome;
             building.HostDevAngry(false);
         }
@@ -174,34 +206,77 @@ namespace PowerCutCrew.Shift
 
         private IEnumerator Holds(NetPlayer remote)
         {
-            foreach (string kind in new[] { "wrench", "plug", "extinguisher", "can" })
+            foreach (string label in new[] { "wrench", "plug", "extinguisher", "can", "can_pouring" })
             {
+                string kind = label == "can_pouring" ? "can" : label;
+                bool pouring = label == "can_pouring";
                 NetworkPhysicsItem item = Find(kind);
                 if (item == null) { Debug.Log("[Shots] no item " + kind); continue; }
                 if (kind == "can") { item.GetComponent<FuelCan>().HostSet(20f); }
+                // a pouring can: the host's pour state is set every frame, as the pour button would (the pouring pose is two-handed)
+                System.Action every = pouring ? (System.Action)(() => { var c = item.GetComponent<FuelCan>(); c.HostSet(20f); c.HostPouring(PourTarget.Ground); }) : null;
                 // first person: the host's own player holds it
                 NetPlayer me = NetPlayer.Local;
                 NetworkPhysicsItem.HostReleaseAllHeldBy(me.PlayerId);
                 me.Controller.DevPitch = 0f;
-                if (item.HostGrab(me.PlayerId))
+                bool gotIt;
+                if (label == "plug")
                 {
-                    yield return new WaitForSeconds(1.2f);
+                    // the real way: from the generator's reel (a raw HostGrab leaves the rope solver without its start state)
+                    CableReel reel = FindFirstObjectByType<CableReel>();
+                    me.Controller.Teleport(GeneratorNet.Instance.transform.position + new Vector3(0f, 0f, -1.5f), 0f);
+                    yield return new WaitForSeconds(0.5f);
+                    if (reel != null) { me.RequestInteract(reel); }
+                    float until = Time.time + 3f;
+                    while (Time.time < until && NetworkPhysicsItem.HeldBy(me.PlayerId) == null) { yield return null; }
+                    item = NetworkPhysicsItem.HeldBy(me.PlayerId) ?? item;   // the reel gives its own outlet's plug
+                    gotIt = item.IsHeld;
+                    Debug.Log($"[Shots] plug from the reel: held {gotIt} (reel found {reel != null})");
+                }
+                else { gotIt = item.HostGrab(me.PlayerId); }
+                if (gotIt)
+                {
+                    yield return Wait(1.2f, every);
                     FirstPerson(true);
-                    yield return One($"p14_hold_{kind}_first_person");
+                    {
+                        Transform cam = me.Controller.CameraTarget;
+                        Transform hp = me.HandPoint(item.CurrentHoldStyle);
+                        Debug.Log($"[Shots] {label} first person: item in camera space {cam.InverseTransformPoint(item.transform.position):F2}, hand point in camera space {cam.InverseTransformPoint(hp.position):F2}, style {item.CurrentHoldStyle}, copy {(item.HeldCopy != null)}, body in camera space {cam.InverseTransformPoint(item.Body.position):F2}, visual root {(item.VisualRoot != null ? cam.InverseTransformPoint(item.VisualRoot.position).ToString("F2") : "none")}");
+                    }
+                    yield return One($"p15_hold_{label}_first_person", every);
+                    me.Controller.DevPitch = 35f;   // looking down a little: what the hands and the item look like from above
+                    yield return Wait(0.8f, every);
+                    yield return One($"p15_hold_{label}_first_person_down", every);
+                    me.Controller.DevPitch = 0f;
                     FirstPerson(false);
                     NetworkPhysicsItem.HostReleaseAllHeldBy(me.PlayerId);
                 }
-                if (remote == null) { continue; }
+                if (remote == null || label == "plug") { if (label == "plug") { Debug.Log("[Shots] plug: no second-player shot (a plug taken far from its generator snaps the cable)"); } continue; }
                 // what the other crew member sees
                 NetworkPhysicsItem.HostReleaseAllHeldBy(remote.PlayerId);
-                if (item.HostGrab(remote.PlayerId))
+                if (!item.HostGrab(remote.PlayerId)) { Debug.Log($"[Shots] {label}: the other player could not take it (holds anything: {NetworkPhysicsItem.PlayerHoldsAnything(remote.PlayerId)}, held by {item.HolderClientId})"); }
+                else
                 {
-                    yield return new WaitForSeconds(1.2f);
-                    Debug.Log($"[Shots] {kind}: the item is {Vector3.Distance(item.transform.position, remote.HandPoint(item.CurrentHoldStyle).position) * 100f:F1} cm from the hand point");
+                    // how long the item needs to reach the other player's hand (it is kinematic, following the hand point of a body that is itself replicated)
+                    float grabbed = Time.time, close = -1f;
+                    while (Time.time - grabbed < 8f && close < 0f)
+                    {
+                        every?.Invoke();
+                        if (Vector3.Distance(item.transform.position, remote.HandPoint(item.CurrentHoldStyle).position) < 0.15f) { close = Time.time - grabbed; }
+                        yield return null;
+                    }
+                    {
+                        // is the gap the other player's walking speed (the item follows a body that is itself replicated), or does the item not follow?
+                        Vector3 p0 = remote.transform.position; float t0 = Time.time, worst = 0f; float sum = 0f; int n = 0;
+                        while (Time.time - t0 < 1.0f) { every?.Invoke(); float dd = Vector3.Distance(item.transform.position, remote.HandPoint(item.CurrentHoldStyle).position); worst = Mathf.Max(worst, dd); sum += dd; n++; yield return null; }
+                        Debug.Log($"[Shots] {label}: over 1 s the other player moved {Vector3.Distance(remote.transform.position, p0):F2} m; item-to-hand gap mean {sum / Mathf.Max(1, n) * 100f:F0} cm, worst {worst * 100f:F0} cm");
+                    }
+                    yield return Wait(0.5f, every);
+                    Debug.Log($"[Shots] {label}: reached the hand after {(close < 0f ? "never (8 s)" : close.ToString("F2") + " s")}; now {Vector3.Distance(item.transform.position, remote.HandPoint(item.CurrentHoldStyle).position) * 100f:F1} cm from the hand point");
                     foreach ((string view, Vector3 offset) in new[] { ("front", new Vector3(0.6f, 0.1f, 1.8f)), ("side", new Vector3(1.8f, 0.1f, 0.2f)), ("back", new Vector3(0.4f, 0.4f, -1.8f)) })
                     {
                         FollowRemote(remote, offset, item.transform);
-                        yield return One($"p14_hold_{kind}_other_{view}", () => FollowRemote(remote, offset, item.transform));
+                        yield return One($"p15_hold_{label}_other_{view}", () => { FollowRemote(remote, offset, item.transform); every?.Invoke(); });
                     }
                     NetworkPhysicsItem.HostReleaseAllHeldBy(remote.PlayerId);
                 }
@@ -225,7 +300,7 @@ namespace PowerCutCrew.Shift
                     me.Controller.DevPitch = pitch;
                     yield return new WaitForSeconds(1.2f);
                     FirstPerson(true);
-                    yield return One($"p14_pitch_{kind}_{pitch:+0;-0;0}_first_person");
+                    yield return One($"p15_pitch_{kind}_{pitch:+0;-0;0}_first_person");
                     FirstPerson(false);
                 }
                 me.Controller.DevPitch = null;
@@ -238,7 +313,7 @@ namespace PowerCutCrew.Shift
                     while (Time.time < end && Mathf.Abs(remote.LookPitch - pitch) > 5f) { yield return null; }
                     Vector3 offset = new Vector3(2.4f, 0.4f, 0.3f);
                     FollowRemote(remote, offset);
-                    yield return One($"p14_pitch_{kind}_{pitch:+0;-0;0}_other", () => FollowRemote(remote, offset));
+                    yield return One($"p15_pitch_{kind}_{pitch:+0;-0;0}_other", () => FollowRemote(remote, offset));
                 }
                 NetworkPhysicsItem.HostReleaseAllHeldBy(remote.PlayerId);
             }
@@ -252,6 +327,12 @@ namespace PowerCutCrew.Shift
             Vector3 look = t.position + Vector3.up * 1.2f;
             if (item != null) { look = (look + item.position) * 0.5f; }
             Place(pos, look, item != null ? 45f : 50f);
+        }
+
+        private static IEnumerator Wait(float seconds, System.Action everyFrame)
+        {
+            float end = Time.time + seconds;
+            while (Time.time < end) { everyFrame?.Invoke(); yield return null; }
         }
 
         // ---------- helpers ----------

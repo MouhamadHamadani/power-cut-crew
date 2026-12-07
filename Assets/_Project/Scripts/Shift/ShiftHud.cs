@@ -256,10 +256,11 @@ namespace PowerCutCrew.Shift
                 }
             }
 
+            bool lobbyHint = state == ShiftState.Lobby && !TutorialController.StepCardShowing;   // the tutorial card says the same thing in the first shift
+            if (_lobbyHint.gameObject.activeSelf != lobbyHint) { _lobbyHint.gameObject.SetActive(lobbyHint); }
             if (state != _stateShown)
             {
                 _stateShown = state;
-                _lobbyHint.gameObject.SetActive(state == ShiftState.Lobby);
                 bool summary = state == ShiftState.Summary;
                 _summaryRoot.SetActive(summary);
                 bool host = _shift.IsServer;

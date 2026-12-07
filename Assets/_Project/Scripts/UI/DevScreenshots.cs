@@ -17,7 +17,7 @@ namespace PowerCutCrew.UI
         {
             string dir = LaunchArgs.Get("-shotdir");
             string kind = LaunchArgs.Get("-shot", "playpanel");
-            if (kind == "coreloop" || kind == "shift" || kind == "breakdowns" || kind == "upgrades" || kind == "playtest" || kind == "street") { yield break; }   // CoreLoopShots (Cables), ShiftShots and BreakdownShots (Shift) do those
+            if (kind == "coreloop" || kind == "shift" || kind == "breakdowns" || kind == "upgrades" || kind == "playtest" || kind == "street" || kind == "p15tut") { yield break; }   // CoreLoopShots (Cables), ShiftShots and BreakdownShots (Shift) do those
             Directory.CreateDirectory(dir);
             yield return LocalizationSettings.InitializationOperation;
             SetLocale("en");   // a language saved by an earlier run must not decide the English shot

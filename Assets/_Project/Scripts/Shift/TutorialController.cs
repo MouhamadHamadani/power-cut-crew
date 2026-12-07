@@ -68,7 +68,6 @@ namespace PowerCutCrew.Shift
         private RectTransform _card, _arrow;
         private Image _cardImage, _arrowImage;
         private LocalizedRtlText _text, _skipText;
-        private TutorialStep _shownStep = (TutorialStep)255;
         private TutorialTip? _tip;
         private float _tipUntil;
         private string _keyShown;
@@ -76,12 +75,16 @@ namespace PowerCutCrew.Shift
 
         public TutorialModel Model => _model;
         public TutorialStep Step => _model != null ? _model.Step : TutorialStep.StartShift;
+        /// <summary>The step card is on this player's screen (so the plain lobby hint would only say the same thing twice).</summary>
+        public static bool StepCardShowing => Instance != null && Instance._model != null && StepsEnabled && !Instance._model.Finished;
+        /// <summary>The one-time tip on screen now, or null (the doc screenshots wait for it).</summary>
+        public TutorialTip? CurrentTip => _tip;
 
         private void Awake() => Instance = this;
 
         private void OnDestroy() { if (Instance == this) { Instance = null; } if (_skip != null) { _skip.Disable(); _skip.Dispose(); } }
 
-        private void Restart() { _model = null; _shownStep = (TutorialStep)255; _tip = null; }
+        private void Restart() { _model = null; _tip = null; }
 
         private bool InStreet => SceneManager.GetActiveScene().name.StartsWith("Street_");
 
@@ -232,7 +235,7 @@ namespace PowerCutCrew.Shift
             }
             bool show = key != null;
             if (_card.gameObject.activeSelf != show) { _card.gameObject.SetActive(show); }
-            if (!show) { _shownStep = (TutorialStep)255; _keyShown = null; return; }
+            if (!show) { _keyShown = null; return; }
             string combined = key + "|" + format;
             if (combined != _keyShown)
             {

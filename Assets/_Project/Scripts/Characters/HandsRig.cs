@@ -103,7 +103,7 @@ namespace PowerCutCrew.Characters
 
             NetworkPhysicsItem held = NetworkPhysicsItem.HeldByLocal();
             // a client holds a local copy in the hand; the host holds the item itself
-            Transform copy = held == null ? null : (held.HeldCopy != null ? held.HeldCopy.transform : (held.VisualRoot != null ? held.VisualRoot : held.transform));
+            Transform copy = held == null ? null : (held.HeldCopy != null ? held.HeldCopy.transform : (held.VisualRoot != null ? held.VisualRoot : (held.Body != null ? held.Body.transform : held.transform)));   // the plug's item root is not the plug: the body is
             Interactable focus = InteractionFocus.Current;
             float pull = (Time.time - _pullStart) / Mathf.Max(0.05f, t.PullSeconds);
             Vector3 left, right;
