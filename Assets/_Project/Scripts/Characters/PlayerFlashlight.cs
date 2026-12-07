@@ -138,9 +138,15 @@ namespace PowerCutCrew.Characters
             if (!on) { return; }
             _light.intensity = t.Intensity * flicker;
             Vector3 origin = eye.TransformPoint(new Vector3(-0.22f, -0.26f, 0.28f));
-            Vector3 aim = eye.position + eye.forward * t.AimMaxDistance;
-            if (Physics.Raycast(eye.position, eye.forward, out RaycastHit hit, t.AimMaxDistance, ~(1 << NetworkPhysicsItem.HeldLayer), QueryTriggerInteraction.Ignore)) { aim = hit.point; }   // not the item in the hands
+            Vector3 aim = AimPoint(eye.position, eye.forward, t.AimMaxDistance);
             _light.transform.SetPositionAndRotation(origin, Quaternion.LookRotation(aim - origin, Vector3.up));
+        }
+
+        /// <summary>Where the beam points: the first thing the eye ray hits, except what somebody holds (the item in the hands sits in front of the camera).</summary>
+        public static Vector3 AimPoint(Vector3 from, Vector3 forward, float maxDistance)
+        {
+            return Physics.Raycast(from, forward, out RaycastHit hit, maxDistance, ~(1 << NetworkPhysicsItem.HeldLayer), QueryTriggerInteraction.Ignore)
+                ? hit.point : from + forward * maxDistance;
         }
 
         /// <summary>1 while steady; a stutter while the battery is low (and a last flicker as it dies).</summary>

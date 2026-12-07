@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Text;
 using NUnit.Framework;
 using PowerCutCrew.Breakdowns;
+using PowerCutCrew.Cables;
+using PowerCutCrew.Generator;
 using PowerCutCrew.Core;
 using PowerCutCrew.Fuel;
 using PowerCutCrew.Hazards;
@@ -33,6 +35,8 @@ namespace PowerCutCrew.Tests.PlayMode
         private NetPrefabCatalog _net;
         private BreakdownCatalog _breakdowns;
         private HazardCatalog _hazards;
+        private CoreLoopCatalog _loop;
+        private GameObject _registry;
         private GameObject _ground;
         private bool _ignoreOtherBodies;
         private readonly HashSet<long> _ignored = new HashSet<long>();
@@ -62,6 +66,7 @@ namespace PowerCutCrew.Tests.PlayMode
             _net = AssetDatabase.LoadAssetAtPath<NetPrefabCatalog>("Assets/_Project/Config/NetPrefabCatalog.asset");
             _breakdowns = Resources.Load<BreakdownCatalog>("BreakdownCatalog");
             _hazards = Resources.Load<HazardCatalog>("HazardCatalog");
+            _loop = Resources.Load<CoreLoopCatalog>("CoreLoopCatalog");
             var all = new List<NetworkManager> { m_ServerNetworkManager };
             all.AddRange(m_ClientNetworkManagers);
             foreach (NetworkManager nm in all)
@@ -71,9 +76,13 @@ namespace PowerCutCrew.Tests.PlayMode
                 nm.AddNetworkPrefab(_breakdowns.Wrench.gameObject);
                 nm.AddNetworkPrefab(_breakdowns.Belt.gameObject);
                 nm.AddNetworkPrefab(_hazards.Extinguisher.gameObject);
+                nm.AddNetworkPrefab(_loop.Generator.gameObject);
+                nm.AddNetworkPrefab(_loop.Cable.gameObject);
             }
             NetworkPhysicsItem.ResetStatics();
             PlayerController.BlockerPaths.Clear();
+            _registry = new GameObject("HoldRegistry");
+            _registry.AddComponent<HoldRegistry>();
             _ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
             _ground.transform.position = new Vector3(0f, -0.5f, 0f);
             _ground.transform.localScale = new Vector3(400f, 1f, 400f);
@@ -92,6 +101,7 @@ namespace PowerCutCrew.Tests.PlayMode
             NetworkPhysicsItem.ResetStatics();
             _ignored.Clear();
             if (_ground != null) { Object.Destroy(_ground); }
+            if (_registry != null) { Object.Destroy(_registry); }
             yield return base.OnTearDown();
         }
 
@@ -410,6 +420,43 @@ namespace PowerCutCrew.Tests.PlayMode
         [UnityTest, Timeout(1800000)] public IEnumerator Extinguisher_Client() { yield return Matrix(_hazards.Extinguisher.gameObject, "extinguisher", false); }
         [UnityTest, Timeout(1800000)] public IEnumerator SpareBelt_Host() { yield return Matrix(_breakdowns.Belt.gameObject, "belt", true); }
         [UnityTest, Timeout(1800000)] public IEnumerator SpareBelt_Client() { yield return Matrix(_breakdowns.Belt.gameObject, "belt", false); }
+
+        // ---------- the plug: taken from a generator reel, carried away on its rope ----------
+
+        private IEnumerator PlugCase(bool onHost)
+        {
+            string role = onHost ? "host" : "client";
+            NetworkManager nm = onHost ? m_ServerNetworkManager : Client;
+            var input = new ScriptedInput();
+            NetPlayer walker = null;
+            yield return SpawnWalker(nm, input, p => walker = p);
+            yield return MeasureBaseline(walker, input, role);
+            // a generator off to the side (the baselines were measured without it), its first reel, the rope trailing behind the walker
+            Vector3 genAt = new Vector3(-9f, 0f, 6f);
+            NetworkObject generator = NetworkObject.InstantiateAndSpawn(_loop.Generator.gameObject, m_ServerNetworkManager, position: genAt, rotation: Quaternion.identity);
+            GeneratorNet gen = generator.GetComponent<GeneratorNet>();
+            NetworkObject cable = NetworkObject.InstantiateAndSpawn(_loop.Cable.gameObject, m_ServerNetworkManager, position: gen.Outlets[0].position, rotation: Quaternion.identity);
+            CableNet hostCable = cable.GetComponent<CableNet>();
+            hostCable.HostInit(0);
+            yield return WaitForConditionOrTimeOut(() => Mirror(nm, generator) != null && Mirror(nm, cable) != null);
+            AssertOnTimeout("the generator and cable did not spawn on the walker's machine");
+            Place(walker, genAt + new Vector3(0f, 0f, -1.5f), 0f);
+            yield return new WaitForSeconds(0.4f);
+            walker.RequestInteract(Mirror(nm, generator).GetComponentsInChildren<CableReel>(true)[0]);
+            yield return WaitForConditionOrTimeOut(() => hostCable.Item.HolderClientId == nm.LocalClientId);
+            AssertOnTimeout("the plug was not taken from the reel");
+            Assert.AreEqual("plug", hostCable.Item.Kind);
+            Place(walker, Vector3.zero, 0f);
+            yield return new WaitForSeconds(0.6f);
+            var table = new StringBuilder();
+            var failures = new List<string>();
+            yield return MeasureWithItem(walker, input, role, "plug", table, failures);
+            Debug.Log("[Move] walked distances:\n" + table);
+            Assert.IsEmpty(failures, $"holding the plug on the {role} blocked walking in {failures.Count} case(s):\n" + string.Join("\n", failures));
+        }
+
+        [UnityTest, Timeout(1800000)] public IEnumerator Plug_Host() { yield return PlugCase(true); }
+        [UnityTest, Timeout(1800000)] public IEnumerator Plug_Client() { yield return PlugCase(false); }
     }
 }
 #endif
