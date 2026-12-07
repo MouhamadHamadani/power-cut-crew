@@ -59,15 +59,17 @@ namespace PowerCutCrew.Shift
                     forced.DevForceStep((TutorialStep)s);
                     if (NetPlayer.Local != null)
                     {
-                        Vector3 at = s == 2 ? g + new Vector3(0f, 0f, -12f) : s == 6 || s == 7 ? g + new Vector3(0f, 0f, -6f) : g + new Vector3(0f, 0f, -1.6f);
-                        NetPlayer.Local.Controller.Teleport(at, s == 2 ? 0f : 0f);
+                        // facing the generator: far for "walk to it", 3.5 m for its own steps (closer, its panel fills the screen), 6 m once a building is powered
+                        Vector3 at = s == 2 ? g + new Vector3(4f, 0f, -10f) : s >= 6 ? g + new Vector3(0f, 0f, -6f) : g + new Vector3(0.8f, 0f, -3.5f);
+                        Vector3 to = g - at;
+                        NetPlayer.Local.Controller.Teleport(at, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
                     }
                     yield return new WaitForSeconds(1.2f);
                     taken.Remove("tut_step" + s);
                     yield return Capture("tut_step" + s, taken);
                 }
-                forced.DevFrozen = false;
-                forced.DevForceStep(TutorialStep.StartShift);
+                // the steps are photographed: finish them, so the contextual tips (sputter, Angry) can show
+                forced.DevForceStep(TutorialStep.Done);
                 forced.DevFrozen = false;
             }
             TutorialStep last = TutorialStep.StartShift;

@@ -227,8 +227,12 @@ namespace PowerCutCrew.Shift
                     // the real way: from the generator's reel (a raw HostGrab leaves the rope solver without its start state)
                     // outlet 0's reel: in Street_01 the outlet-1 rope snapped the moment its plug was taken (docs/DESIGN.md, open item)
                     CableReel reel = System.Array.Find(FindObjectsByType<CableReel>(FindObjectsSortMode.None), r => r.Outlet == 0);
-                    Vector3 o0 = GeneratorNet.Instance.Outlets[0].position;
-                    me.Controller.Teleport(new Vector3(o0.x, GeneratorNet.Instance.transform.position.y, o0.z - 1.5f), 0f);
+                    // stand on the outlet's own side of the generator, facing it (from the far side the generator body is between the reel and the hand)
+                    Vector3 o0 = GeneratorNet.Instance.Outlets[0].position, gc = GeneratorNet.Instance.transform.position;
+                    Vector3 outward = o0 - gc; outward.y = 0f; outward = outward.sqrMagnitude > 0.0001f ? outward.normalized : Vector3.back;
+                    Vector3 standAt = new Vector3(o0.x, gc.y, o0.z) + outward * 1.5f;
+                    Debug.Log($"[Shots] generator at {gc:F2}, yaw {GeneratorNet.Instance.transform.eulerAngles.y:F0}; outlet 0 at {o0:F2}; standing at {standAt:F2} (the old spot, outlet z - 1.5, was {new Vector3(o0.x, gc.y, o0.z - 1.5f):F2})");
+                    me.Controller.Teleport(standAt, Mathf.Atan2(-outward.x, -outward.z) * Mathf.Rad2Deg);
                     yield return new WaitForSeconds(0.5f);
                     if (reel != null) { me.RequestInteract(reel); }
                     float until = Time.time + 3f;
@@ -236,6 +240,34 @@ namespace PowerCutCrew.Shift
                     item = NetworkPhysicsItem.HeldBy(me.PlayerId) ?? item;   // the reel gives its own outlet's plug
                     gotIt = item.IsHeld;
                     Debug.Log($"[Shots] plug from the reel: held {gotIt} (reel found {reel != null})");
+                    if (gotIt)
+                    {
+                        // the spring brings the plug from the reel to the hand: how long it takes, and how close it gets
+                        Transform rh = me.HandPoint(HoldStyle.OneHandRight);
+                        float t0 = Time.time, reached = -1f;
+                        var trace = new System.Text.StringBuilder();
+                        while (Time.time - t0 < 4f)
+                        {
+                            float gap = Vector3.Distance(item.Body.position, rh.position);
+                            if (trace.Length < 600 && Time.frameCount % 15 == 0) { trace.Append($"{Time.time - t0:F2}s {gap * 100f:F0}cm; "); }
+                            if (gap < 0.1f) { reached = Time.time - t0; break; }
+                            yield return null;
+                        }
+                        CableNet heldCable = CableNet.ForOutlet(0);
+                        {
+                            // what holds the plug back: its hold joint, and what it touches
+                            var joints = item.GetComponents<ConfigurableJoint>();
+                            var touch = new System.Text.StringBuilder();
+                            foreach (Collider c in Physics.OverlapSphere(item.Body.position, 0.25f, ~0, QueryTriggerInteraction.Ignore))
+                            {
+                                if (c.attachedRigidbody == item.Body) { continue; }
+                                touch.Append($"{c.transform.root.name}/{c.name} (layer {LayerMask.LayerToName(c.gameObject.layer)}, body {(c.attachedRigidbody != null ? c.attachedRigidbody.name + (c.attachedRigidbody.isKinematic ? " kinematic" : "") : "none")}); ");
+                            }
+                            foreach (ConfigurableJoint j in joints) { touch.Append($"joint to {(j.connectedBody != null ? j.connectedBody.name : "world")} at {(j.connectedBody != null ? j.connectedBody.position.ToString("F2") : "-")} spring {j.xDrive.positionSpring} max {j.xDrive.maximumForce}; "); }
+                            Debug.Log($"[Shots] plug body at {item.Body.position:F2} (kinematic {item.Body.isKinematic}, mass {item.Body.mass}, layer {LayerMask.LayerToName(item.Body.gameObject.layer)}), hand {rh.position:F2}, HoldBody {(me.HoldBody != null ? me.HoldBody.position.ToString("F2") : "none")}; joints {joints.Length}; near: {touch}");
+                        }
+                        Debug.Log($"[Shots] plug to the hand: {(reached < 0f ? "not within 10 cm after 4 s" : $"within 10 cm after {reached:F2} s")}; now {Vector3.Distance(item.Body.position, rh.position) * 100f:F0} cm, cable {(heldCable != null ? heldCable.State.ToString() : "?")}, stretch {(heldCable != null ? heldCable.Stretch : 0f):P0}; {trace}");
+                    }
                 }
                 else { gotIt = item.HostGrab(me.PlayerId); }
                 if (gotIt)

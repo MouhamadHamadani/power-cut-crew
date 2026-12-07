@@ -162,8 +162,14 @@ namespace PowerCutCrew.Tests.PlayMode
         [UnityTest]
         public IEnumerator ThePlugOfOutlet1_OnTheHost_AndSeenByTheOtherClient_IsAtTheRightHandSocket() { yield return PlugCase(1); }
 
-        private IEnumerator PlugCase(int outletIndex)
+        /// <summary>The host player itself holds the plug (in Street_01 the host's plug stayed 122 cm from the hand).</summary>
+        [UnityTest]
+        public IEnumerator ThePlug_HeldByTheHostPlayer_IsAtTheRightHandSocket() { yield return PlugCase(0, hostHolds: true); }
+
+        private IEnumerator PlugCase(int outletIndex, bool hostHolds = false)
         {
+            NetworkManager holderNm = hostHolds ? m_ServerNetworkManager : A;
+            if (hostHolds) { SpawnObject(_net.Player.gameObject, m_ServerNetworkManager); }
             SpawnObject(_net.Player.gameObject, A);
             SpawnObject(_net.Player.gameObject, B);
             Vector3 genAt = new Vector3(-9f, 0f, 6f);
@@ -171,18 +177,18 @@ namespace PowerCutCrew.Tests.PlayMode
             NetworkObject cable = NetworkObject.InstantiateAndSpawn(_loop.Cable.gameObject, m_ServerNetworkManager, position: generator.GetComponent<GeneratorNet>().Outlets[outletIndex].position, rotation: Quaternion.identity);
             CableNet hostCable = cable.GetComponent<CableNet>();
             hostCable.HostInit(outletIndex);
-            yield return WaitForConditionOrTimeOut(() => NetPlayer.ByClient.ContainsKey(A.LocalClientId) && PlayerOf(A) != null && Mirror(A, generator) != null && Mirror(A, cable) != null && Mirror(B, cable) != null);
+            yield return WaitForConditionOrTimeOut(() => NetPlayer.ByClient.ContainsKey(A.LocalClientId) && PlayerOf(holderNm) != null && Mirror(A, generator) != null && Mirror(A, cable) != null && Mirror(B, cable) != null);
             AssertOnTimeout("the world did not spawn on the clients");
-            NetPlayer playerA = PlayerOf(A);
+            NetPlayer playerA = PlayerOf(holderNm);   // the holder (A, or the host itself)
             playerA.Controller.enabled = false;
             foreach (Collider c in playerA.GetComponentsInChildren<Collider>()) { if (!(c is CharacterController)) { c.enabled = false; } }
             Vector3 outletAt = generator.GetComponent<GeneratorNet>().Outlets[outletIndex].position;
             playerA.Controller.Teleport(new Vector3(outletAt.x, 0f, outletAt.z - 1.5f), 0f);
             yield return new WaitForSeconds(0.4f);
-            CableReel reel = System.Array.Find(Mirror(A, generator).GetComponentsInChildren<CableReel>(true), r => r.Outlet == outletIndex);
+            CableReel reel = System.Array.Find(Mirror(holderNm, generator).GetComponentsInChildren<CableReel>(true), r => r.Outlet == outletIndex);
             Assert.IsNotNull(reel, "no reel for outlet " + outletIndex);
             playerA.RequestInteract(reel);
-            yield return WaitForConditionOrTimeOut(() => hostCable.Item.HolderClientId == A.LocalClientId);
+            yield return WaitForConditionOrTimeOut(() => hostCable.Item.HolderClientId == holderNm.LocalClientId);
             AssertOnTimeout("the plug was not taken from the reel");
             Assert.AreEqual("plug", hostCable.Item.Kind);
             yield return new WaitForSeconds(2f);   // the spring brings it to the hand, the rope hangs slack

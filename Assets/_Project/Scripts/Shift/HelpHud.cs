@@ -47,6 +47,7 @@ namespace PowerCutCrew.Shift
         private bool _mirrored;
         private bool _captured;
         private ShiftState _stateShown = (ShiftState)255;
+        private bool? _legendWanted;
 
         public bool CardOpen => _cardOpen;
 
@@ -195,7 +196,7 @@ namespace PowerCutCrew.Shift
             _stateShown = state;
             // the legend is for the lobby and the countdown, but not under the tutorial's step card (the card sits over the same screen area); H opens the full card any time
             bool legend = (state == ShiftState.Lobby || state == ShiftState.Countdown) && !TutorialController.StepCardShowing;
-            if (_legend.activeSelf != legend) { _legend.SetActive(legend); }
+            if (legend != _legendWanted) { _legendWanted = legend; _legend.SetActive(legend); }   // only when the rule's answer changes
             _hint.gameObject.SetActive(_hintOn && (state == ShiftState.Countdown || state == ShiftState.Running) && !_cardOpen);
             ApplyMirror();
         }
