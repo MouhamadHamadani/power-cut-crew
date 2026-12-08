@@ -1135,6 +1135,204 @@ MonoBehaviour:
     m_Localized: Ziad's Butcher Shop
     m_Metadata:
       m_Items: []
+  - m_Id: 21094890803441664
+    m_Localized: How to Play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161920
+    m_Localized: '{0}/{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161921
+    m_Localized: Previous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161922
+    m_Localized: Next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161923
+    m_Localized: Replay tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161924
+    m_Localized: The tutorial runs again at your next shift.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161925
+    m_Localized: Keep the street lit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161926
+    m_Localized: 'The power is cut and your crew runs the neighborhood generator.
+
+      Run
+      cables to the buildings that want power: a lit building pays.
+
+      A shift
+      lasts a few minutes; five shifts make a run.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161927
+    m_Localized: The generator
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161928
+    m_Localized: 'Powered: it pays'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161929
+    m_Localized: 'Dark: it wants power'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161930
+    m_Localized: Controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161931
+    m_Localized: 'WASD to walk, the mouse to look, E to use, F for the flashlight.
+
+      Pouring
+      a can takes both hands, so the flashlight goes off while you pour.
+
+      H
+      shows every control, for the keyboard and the gamepad.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161932
+    m_Localized: 'Flashlight: F'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161933
+    m_Localized: Pouring takes both hands
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161934
+    m_Localized: Generator and fuel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161935
+    m_Localized: 'Carry a can to the tank and hold E to pour.
+
+      Pull the cord
+      to start the motor; it can take a few pulls.
+
+      Too many amps heat it up:
+      if it overheats, it stops.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161936
+    m_Localized: The tank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161937
+    m_Localized: Pull cord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161938
+    m_Localized: 'Drum: fill the cans'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161939
+    m_Localized: Cables and plugs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161940
+    m_Localized: 'Take a plug from a reel and carry it to a building''s socket.
+
+      There
+      are more buildings than outlets: move plugs to who needs power.
+
+      A cable
+      pulled tight pops out; too many amps melt it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161941
+    m_Localized: Cable reel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161942
+    m_Localized: Socket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161943
+    m_Localized: Plugged cable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161944
+    m_Localized: Buildings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161945
+    m_Localized: 'A building asks for power for a while, then goes quiet.
+
+      Left
+      dark too long it gets Angry and stops paying for a while.
+
+      Each shift
+      a new building can join, and everyone asks for 4 % more.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161946
+    m_Localized: 'Lit windows: powered'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161947
+    m_Localized: 'Empty: joins in a later shift'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161948
+    m_Localized: Breakdowns and fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161949
+    m_Localized: 'Coughing engine: hit the glowing spot with the wrench. Snapped
+      belt: fit a spare from the crate.
+
+      Tripped breaker: hold the lever up.
+
+      Spilled
+      fuel can catch fire: spray it with the extinguisher.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161950
+    m_Localized: Wrench
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161951
+    m_Localized: Spare belts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161952
+    m_Localized: Extinguisher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161953
+    m_Localized: Fire!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161954
+    m_Localized: Upgrades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161955
+    m_Localized: 'The money of a shift buys upgrades in the shop at the summary.
+
+      More
+      outlets, a stronger generator, a bigger tank, a faster fan.
+
+      Thicker
+      cables carry big buildings without melting.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161956
+    m_Localized: More outlets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161957
+    m_Localized: Thicker cable
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

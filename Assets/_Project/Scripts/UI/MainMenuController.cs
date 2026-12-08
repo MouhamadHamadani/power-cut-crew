@@ -22,6 +22,7 @@ namespace PowerCutCrew.UI
 
         [SerializeField] private SettingsPanel _settingsPrefab;
         [SerializeField] private CreditsPanel _creditsPrefab;
+        [SerializeField] private HowToPlayPanel _howToPrefab;
         [Tooltip("Shows the version (one constant: Core.BuildInfo.Version).")]
         [SerializeField] private LocalizedRtlText _version;
         [SerializeField] private GameObject _titleRoot;
@@ -33,9 +34,11 @@ namespace PowerCutCrew.UI
 
         private SettingsPanel _settings;
         private CreditsPanel _credits;
+        private HowToPlayPanel _howTo;
 
         public SettingsPanel Settings => _settings;
         public CreditsPanel Credits => _credits;
+        public HowToPlayPanel HowTo => _howTo;
 
         private void OnEnable() => PowerCutCrew.Net.HumanInput.ResetForMenu();   // back from a session: the cursor must be free (it stayed locked after Pause > Leave)
 
@@ -94,6 +97,20 @@ namespace PowerCutCrew.UI
             Focus(_credits.First);
         }
 
+        public void OpenHowToPlay()
+        {
+            if (_howTo == null && _howToPrefab != null)
+            {
+                _howTo = Instantiate(_howToPrefab);   // a canvas of its own
+                _howTo.Closed += ShowTitle;
+            }
+            if (_howTo == null) { return; }
+            if (_titleRoot != null) { _titleRoot.SetActive(false); }
+            _howTo.gameObject.SetActive(true);
+            MenuScreens.Show(MenuScreen.HowToPlay);
+            Focus(_howTo.First);
+        }
+
         public void ToggleLanguage()
         {
             string next = LocalizationSettings.SelectedLocale.Identifier.Code == "ar" ? "en" : "ar";
@@ -115,10 +132,11 @@ namespace PowerCutCrew.UI
             Focus(_settings.First);
         }
 
-        /// <summary>Back one screen: Settings, Credits and Play go back to the Title.</summary>
+        /// <summary>Back one screen: Settings, Credits, How to Play and Play go back to the Title.</summary>
         public void Back()
         {
             if (_settings != null && _settings.gameObject.activeSelf) { _settings.Close(); return; }
+            if (_howTo != null && _howTo.gameObject.activeSelf) { _howTo.Close(); return; }
             if (_credits != null && _credits.gameObject.activeSelf) { _credits.Close(); return; }
             if (_play != null && _play.IsOpen) { _play.Back(); }
         }

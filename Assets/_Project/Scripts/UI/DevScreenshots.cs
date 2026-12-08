@@ -18,9 +18,11 @@ namespace PowerCutCrew.UI
             string dir = LaunchArgs.Get("-shotdir");
             string kind = LaunchArgs.Get("-shot", "playpanel");
             if (kind == "coreloop" || kind == "shift" || kind == "breakdowns" || kind == "upgrades" || kind == "playtest" || kind == "street" || kind == "p15tut") { yield break; }   // CoreLoopShots (Cables), ShiftShots and BreakdownShots (Shift) do those
+            if (kind.StartsWith("howto") && kind != "howtomenu") { yield break; }   // the pictures of the pages: Shift/HowToShots
             Directory.CreateDirectory(dir);
             yield return LocalizationSettings.InitializationOperation;
             SetLocale("en");   // a language saved by an earlier run must not decide the English shot
+            if (kind == "howtomenu") { yield return HowToPages(dir); yield break; }
             if (kind == "menu" || kind == "menusettings" || kind == "credits" || kind == "playpanel")
             {
                 MainMenuController menu = null;
@@ -55,6 +57,26 @@ namespace PowerCutCrew.UI
             else
             {
                 yield return Shoot(dir, kind, "ar");
+            }
+            Application.Quit();
+        }
+
+        /// <summary>-shot howtomenu: How to Play from the main menu, every page in English, then in Arabic (howto_page{n}_{locale}.png).</summary>
+        private IEnumerator HowToPages(string dir)
+        {
+            MainMenuController menu = null;
+            while (menu == null) { menu = FindFirstObjectByType<MainMenuController>(); yield return null; }
+            yield return new WaitForSeconds(3f);
+            menu.OpenHowToPlay();
+            foreach (string locale in new[] { "en", "ar" })
+            {
+                SetLocale(locale);
+                yield return new WaitForSeconds(1f);
+                for (int i = 0; i < menu.HowTo.PageCount; i++)
+                {
+                    menu.HowTo.Show(i);
+                    yield return Shoot(dir, $"howto_page{i + 1}", locale);
+                }
             }
             Application.Quit();
         }

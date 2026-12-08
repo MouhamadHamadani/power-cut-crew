@@ -59,7 +59,8 @@ namespace PowerCutCrew.Menu
             {
                 case MenuScreen.Play: return _play;
                 case MenuScreen.Settings: return _settings;
-                case MenuScreen.Credits: return _credits;
+                case MenuScreen.Credits:
+                case MenuScreen.HowToPlay: return _credits;   // the calm high view: the pages fill the screen
                 default: return _title;
             }
         }

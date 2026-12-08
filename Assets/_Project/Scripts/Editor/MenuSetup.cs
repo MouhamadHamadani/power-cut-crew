@@ -30,7 +30,7 @@ namespace PowerCutCrew.Editor
     /// pause menu. Builds MenuBackdrop, a short cut of Street_01 with no network (the motor, cans, the crew in a row, the camera shots). Re-runnable.
     /// Batch: -executeMethod PowerCutCrew.Editor.MenuSetup.Run
     /// </summary>
-    public static class MenuSetup
+    public static partial class MenuSetup
     {
         private const string Root = "Assets/_Project";
         private const string UiDir = Root + "/Art/UI";
@@ -49,11 +49,13 @@ namespace PowerCutCrew.Editor
         public static void Run()
         {
             Strings();
+            HowToStrings();
             Sprites();
             Theme();
             GameObject settings = SavePrefab(BuildSettings(), SettingsPrefab);
             GameObject credits = SavePrefab(BuildCredits(), CreditsPrefab);
-            SavePrefab(BuildPause(settings.GetComponent<SettingsPanel>()), PausePrefab);
+            GameObject howTo = SavePrefab(BuildHowToPlay(), HowToPrefab);
+            SavePrefab(BuildPause(settings.GetComponent<SettingsPanel>(), howTo.GetComponent<HowToPlayPanel>()), PausePrefab);
             BuildBackdrop();
             BuildMainMenu(settings.GetComponent<SettingsPanel>(), credits.GetComponent<CreditsPanel>());
             BuildSettingsList();
@@ -615,7 +617,7 @@ namespace PowerCutCrew.Editor
 
         // ---------- pause ----------
 
-        private static GameObject BuildPause(SettingsPanel settings)
+        private static GameObject BuildPause(SettingsPanel settings, HowToPlayPanel howToPrefab)
         {
             Canvas canvas = MakeCanvas("PauseMenu", 100);
             var menu = canvas.gameObject.AddComponent<PauseMenu>();
@@ -624,15 +626,17 @@ namespace PowerCutCrew.Editor
             Image dim = Img("Dim", root, null, new Color(_theme.Night.r, _theme.Night.g, _theme.Night.b, 0.55f), true);
             Fill(dim.rectTransform);
             RectTransform panel = Panel("Panel", root, false);
-            Place(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(700f, 620f));
+            Place(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(700f, 734f));
             Place((RectTransform)Header("Title", panel, "pause.title", 68f).transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -26f), new Vector2(620f, 90f));
             Divider(panel, -128f, 620f);
             Button resume = Btn("ResumeButton", panel, "pause.resume", new Vector2(480f, 90f), ButtonKind.Primary);
             Place((RectTransform)resume.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(480f, 90f));
             Button set = Btn("SettingsButton", panel, "menu.settings", new Vector2(480f, 90f), ButtonKind.Cream);
             Place((RectTransform)set.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -284f), new Vector2(480f, 90f));
+            Button how = Btn("HowToPlayButton", panel, "menu.howto", new Vector2(480f, 90f), ButtonKind.Cream);
+            Place((RectTransform)how.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -398f), new Vector2(480f, 90f));
             Button leave = Btn("LeaveButton", panel, "pause.leave", new Vector2(480f, 90f), ButtonKind.Danger, _sparkEnd, isBack: true);
-            Place((RectTransform)leave.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -398f), new Vector2(480f, 90f));
+            Place((RectTransform)leave.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -512f), new Vector2(480f, 90f));
             RTLTextMeshPro warning = Txt("HostWarning", panel, "pause.host_warning", false, 28f, _theme.LampPale);
             warning.textWrappingMode = TextWrappingModes.Normal;
             Place((RectTransform)warning.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 26f), new Vector2(620f, 80f));
@@ -643,6 +647,8 @@ namespace PowerCutCrew.Editor
             so.FindProperty("_leave").objectReferenceValue = leave;
             so.FindProperty("_hostWarning").objectReferenceValue = warning.gameObject;
             so.FindProperty("_settingsPrefab").objectReferenceValue = settings;
+            so.FindProperty("_howTo").objectReferenceValue = how;
+            so.FindProperty("_howToPrefab").objectReferenceValue = howToPrefab;
             so.ApplyModifiedPropertiesWithoutUndo();
             return canvas.gameObject;
         }
@@ -687,17 +693,19 @@ namespace PowerCutCrew.Editor
             vignette.rectTransform.localScale = new Vector3(1f, -1f, 1f);   // dark at the bottom, where the version and the language button sit
             RectTransform logo = Logo(title);
             RectTransform column = Rect("Buttons", title);
-            Place(column, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-130f, -40f), new Vector2(560f, 640f));
+            Place(column, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-130f, -40f), new Vector2(560f, 660f));
             var vlg = column.gameObject.AddComponent<VerticalLayoutGroup>();
-            vlg.spacing = 26f;
+            vlg.spacing = 20f;   // six buttons of 90 in the space five of 100 had
             vlg.childAlignment = TextAnchor.MiddleCenter;
             vlg.childControlWidth = vlg.childControlHeight = true;
             vlg.childForceExpandWidth = vlg.childForceExpandHeight = false;
-            Button solo = Btn("SoloButton", column, "menu.solo", new Vector2(560f, 100f), ButtonKind.Primary, _plug, textSize: 44f);
-            Button play = Btn("PlayButton", column, "menu.play", new Vector2(560f, 100f), ButtonKind.Cream, textSize: 44f);
-            Button set = Btn("SettingsButton", column, "menu.settings", new Vector2(560f, 100f), ButtonKind.Cream, textSize: 44f);
-            Button cred = Btn("CreditsButton", column, "menu.credits", new Vector2(560f, 100f), ButtonKind.Cream, textSize: 44f);
-            Button quit = Btn("QuitButton", column, "menu.quit", new Vector2(560f, 100f), ButtonKind.Danger, _sparkEnd, isBack: true, textSize: 44f);
+            Vector2 big = new Vector2(560f, 90f);
+            Button solo = Btn("SoloButton", column, "menu.solo", big, ButtonKind.Primary, _plug, textSize: 44f);
+            Button play = Btn("PlayButton", column, "menu.play", big, ButtonKind.Cream, textSize: 44f);
+            Button how = Btn("HowToPlayButton", column, "menu.howto", big, ButtonKind.Cream, textSize: 44f);
+            Button set = Btn("SettingsButton", column, "menu.settings", big, ButtonKind.Cream, textSize: 44f);
+            Button cred = Btn("CreditsButton", column, "menu.credits", big, ButtonKind.Cream, textSize: 44f);
+            Button quit = Btn("QuitButton", column, "menu.quit", big, ButtonKind.Danger, _sparkEnd, isBack: true, textSize: 44f);
             Button language = Btn("LanguageToggle", title, "menu.language", new Vector2(240f, 76f), ButtonKind.Quiet, textSize: 34f);
             Place((RectTransform)language.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-50f, 44f), new Vector2(240f, 76f));
             RTLTextMeshPro version = Txt("Version", title, "menu.version", false, 30f, _theme.GreyLight, TextAlignmentOptions.BottomLeft);
@@ -730,6 +738,7 @@ namespace PowerCutCrew.Editor
 
             UnityEventTools.AddPersistentListener(solo.onClick, net.PlaySolo);
             UnityEventTools.AddPersistentListener(play.onClick, controller.OpenPlay);
+            UnityEventTools.AddPersistentListener(how.onClick, controller.OpenHowToPlay);
             UnityEventTools.AddPersistentListener(set.onClick, controller.OpenSettings);
             UnityEventTools.AddPersistentListener(cred.onClick, controller.OpenCredits);
             UnityEventTools.AddPersistentListener(quit.onClick, controller.Quit);
@@ -742,6 +751,8 @@ namespace PowerCutCrew.Editor
             var so = new SerializedObject(controller);
             so.FindProperty("_settingsPrefab").objectReferenceValue = settings;
             so.FindProperty("_creditsPrefab").objectReferenceValue = credits;
+            so.FindProperty("_howToPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<HowToPlayPanel>(HowToPrefab);   // loaded here: the new scene above unloads unused assets, a prefab passed in arrives dead
+            Debug.Log($"[Setup] main menu How to Play prefab: {(so.FindProperty("_howToPrefab").objectReferenceValue != null ? "set" : "MISSING")}");
             so.FindProperty("_version").objectReferenceValue = version.GetComponent<LocalizedRtlText>();
             so.FindProperty("_titleRoot").objectReferenceValue = title.gameObject;
             so.FindProperty("_titleFirst").objectReferenceValue = solo.gameObject;

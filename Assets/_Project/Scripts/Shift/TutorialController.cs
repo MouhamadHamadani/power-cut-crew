@@ -46,6 +46,9 @@ namespace PowerCutCrew.Shift
         /// <summary>What was seen is saved, except for a forced run (-tutorial is a developer switch: it must not change the saved settings).</summary>
         private static bool Persist => !LaunchArgs.Has("-tutorial");
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void RegisterReplay() => UI.HowToPlayPanel.ReplayHandler = Replay;   // UI does not reference Shift: the button calls this through the handler
+
         /// <summary>"Replay tutorial" (How to Play): the steps and the tips run again from the next shift.</summary>
         public static void Replay()
         {
