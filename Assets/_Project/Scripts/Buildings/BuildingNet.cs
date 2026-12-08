@@ -67,6 +67,13 @@ namespace PowerCutCrew.Buildings
         private readonly NetworkVariable<byte> _bubbleTrigger = new NetworkVariable<byte>(0);
         private readonly NetworkVariable<byte> _bubbleLine = new NetworkVariable<byte>(0);
         private readonly NetworkVariable<float> _bubbleStart = new NetworkVariable<float>(-1000f);
+        // the growing street (Prompt 13 D): a vacant building stands in the street but is switched off (never spawned or despawned, so a late joiner sees the same)
+        private readonly NetworkVariable<bool> _active = new NetworkVariable<bool>(true);
+        // what it has subscribed to (the run's schedule rolls it), and what it asks for in this shift of the run (+4 % a shift); 0 = the tuning entry's
+        private readonly NetworkVariable<float> _subscription = new NetworkVariable<float>(0f);
+        private readonly NetworkVariable<float> _demand = new NetworkVariable<float>(1f);
+        // the "+4 %" chip on the marker in the first seconds of a shift (0 = no chip)
+        private readonly NetworkVariable<byte> _growthPercent = new NetworkVariable<byte>(0);
 
         private float _nextHappinessSync;
         private bool _lit;
@@ -80,8 +87,23 @@ namespace PowerCutCrew.Buildings
         /// <summary>Seconds of the Angry cooldown left on this machine (the host: exact), 0 when it is not cooling down.</summary>
         public float CooldownLeft => IsServer && Model != null ? Model.CooldownLeft : _cooldown.Value * 0.25f;
         public float Happiness => IsServer && Model != null ? Model.Happiness : _happiness.Value;
-        public float SubscriptionAmps => Entry.SubscriptionAmps;
+        public float SubscriptionAmps => _subscription.Value > 0f ? _subscription.Value : Entry.SubscriptionAmps;
         public bool Requesting => Window == DemandWindow.Requesting;
+
+        /// <summary>Open for business this shift (false: a vacant slot, dark, no marker, its socket covered).</summary>
+        public bool Active => _active.Value;
+
+        /// <summary>The run's demand factor of this shift (1.04 in shift 2 ...): what the marker shows is the subscription times this.</summary>
+        public float DemandFactor => _demand.Value;
+
+        /// <summary>The amps the marker shows (one decimal): the subscription at this shift's demand.</summary>
+        public float ShownAmps => SubscriptionAmps * DemandFactor;
+
+        /// <summary>The "+4 %" chip on the marker (0 = none).</summary>
+        public int GrowthPercent => _growthPercent.Value;
+
+        /// <summary>Every machine: a building opened (true) or was closed again (a new run).</summary>
+        public static event System.Action<BuildingNet, bool> ActiveChanged;
 
         /// <summary>Host: the rules.</summary>
         public BuildingModel Model { get; private set; }
@@ -151,6 +173,8 @@ namespace PowerCutCrew.Buildings
             _index.OnValueChanged += (previous, now) => ApplyLayout();
             _angry.OnValueChanged += (previous, now) => { if (now && Primary) { BecameAngry?.Invoke(this); } };
             _bubbleId.OnValueChanged += (previous, now) => { if (now != 0 && Primary) { BubbleShown?.Invoke(this, (BubbleTrigger)_bubbleTrigger.Value); } };
+            _active.OnValueChanged += (previous, now) => { _socketArtShown = false; if (Primary) { ActiveChanged?.Invoke(this, now); } };
+            _subscription.OnValueChanged += (previous, now) => _socketArtShown = false;
             _window.OnValueChanged += (previous, now) =>
             {
                 if ((DemandWindow)previous == DemandWindow.Requesting && (DemandWindow)now == DemandWindow.Quiet && !Angry && Primary) { RequestPaid?.Invoke(this); }
@@ -218,6 +242,28 @@ namespace PowerCutCrew.Buildings
             }
         }
 
+        /// <summary>
+        /// Host, between shifts: open or close the building for the coming shift, with the amps the run's schedule rolled for it and the run's demand factor.
+        /// A closed building's socket gets its cover (no plug goes in). Called after the street reset, so no cable is plugged in.
+        /// </summary>
+        public void HostSetup(bool active, float subscriptionAmps, float demandFactor)
+        {
+            if (!IsServer) { return; }
+            if (_active.Value != active) { _active.Value = active; }
+            if (!Mathf.Approximately(_subscription.Value, subscriptionAmps)) { _subscription.Value = subscriptionAmps; }
+            if (!Mathf.Approximately(_demand.Value, demandFactor)) { _demand.Value = demandFactor; }
+            if (Model != null) { Model.Subscription = subscriptionAmps; }
+            PowerSocket socket = Socket;
+            if (socket != null) { socket.HostSetClosed(!active); }
+        }
+
+        /// <summary>Host: the "+4 %" chip on (the percent) or off (0).</summary>
+        public void HostSetGrowthChip(int percent)
+        {
+            byte p = (byte)Mathf.Clamp(percent, 0, 255);
+            if (IsServer && _growthPercent.Value != p) { _growthPercent.Value = p; }
+        }
+
         /// <summary>Doc screenshots, in the lobby (nothing ticks the model): show this building as Angry.</summary>
         public void HostDevAngry(bool angry) { if (IsServer) { _angry.Value = angry; } }
 
@@ -277,7 +323,11 @@ namespace PowerCutCrew.Buildings
                     if (r != null) { r.sharedMaterial = m; }
                 }
             }
-            if (_marker != null) { _marker.Show(Marker, SubscriptionAmps * (Spiking ? BuildingTuning.Instance.SpikeMultiplier : 1f), Spiking, Entry.NameKey, Angry ? CooldownLeft : -1f); }
+            if (_marker != null)
+            {
+                if (!Active) { if (!_marker.Hidden) { _marker.Hide(); } }   // a vacant slot has no marker
+                else { _marker.Show(Marker, ShownAmps * (Spiking ? BuildingTuning.Instance.SpikeMultiplier : 1f), Spiking, Entry.NameKey, Angry ? CooldownLeft : -1f, GrowthPercent); }
+            }
             if (_bubble != null)
             {
                 float left = BubbleSecondsLeft;

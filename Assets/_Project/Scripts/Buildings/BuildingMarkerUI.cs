@@ -123,6 +123,37 @@ namespace PowerCutCrew.Buildings
             }
         }
 
+        private LocalizedRtlText _growth;
+        private int _growthShown;
+
+        /// <summary>The "+4 %" chip of a building whose demand grew this shift (0 = no chip): a copy of the spike badge in the other top corner.</summary>
+        public void SetGrowth(int percent)
+        {
+            if (_spike == null) { return; }
+            if (_growth == null && percent > 0)
+            {
+                GameObject chip = Instantiate(_spike.gameObject, _spike.transform.parent);
+                chip.name = "Growth";
+                var rt = (RectTransform)chip.transform;
+                Vector2 p = ((RectTransform)_spike.transform).anchoredPosition;
+                rt.anchoredPosition = new Vector2(-p.x, p.y);
+                rt.sizeDelta = new Vector2(rt.sizeDelta.x + 20f, rt.sizeDelta.y);
+                _growth = chip.GetComponent<LocalizedRtlText>();
+                _growth.SetKey("bld.growth_chip");
+                _growthShown = -1;
+            }
+            if (_growth == null) { return; }
+            bool on = percent > 0 && _mode == MarkerMode.Full;
+            if (_growth.gameObject.activeSelf != on) { _growth.gameObject.SetActive(on); }
+            if (percent > 0 && percent != _growthShown)
+            {
+                _growthShown = percent;
+                string shown = percent.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                _growth.Format = text => string.Format(System.Globalization.CultureInfo.InvariantCulture, text, shown);
+                _growth.Refresh();
+            }
+        }
+
         public void SetBubble(string key)
         {
             bool show = !string.IsNullOrEmpty(key);

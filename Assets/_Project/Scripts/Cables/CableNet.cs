@@ -733,7 +733,7 @@ namespace PowerCutCrew.Cables
         public bool HostPlugIn(PowerSocket socket)
         {
             GeneratorNet gen = GeneratorNet.Instance;
-            if (_model == null || _model.State != CableState.Held || socket.Occupied) { return false; }
+            if (_model == null || _model.State != CableState.Held || socket.Occupied || socket.Closed) { return false; }
             if (!gen.Grid.Connect(Outlet, socket.Id)) { return false; }
             _item.HostForceRelease();
             _item.Body.isKinematic = true;

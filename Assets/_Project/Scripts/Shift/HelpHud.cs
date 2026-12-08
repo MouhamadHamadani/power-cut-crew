@@ -81,6 +81,9 @@ namespace PowerCutCrew.Shift
             if (open) { FillBindings(); ApplyMirror(); }
         }
 
+        /// <summary>Screenshot tools: hide the lobby legend until the shift state next changes.</summary>
+        public void HideLegend() { if (_legend != null) { _legend.SetActive(false); } }
+
         private void SetCapture(bool on)
         {
             if (_captured == on) { return; }

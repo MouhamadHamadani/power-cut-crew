@@ -149,6 +149,7 @@ namespace PowerCutCrew.Shift
                 TankFuelFraction = gen.Capacity > 0f ? gen.Fuel / gen.Capacity : 0f,
                 GeneratorRunning = gen.IsRunning,
                 ShopOpen = shift.State == ShiftState.Summary && shift.ShopOpen,
+                BuildingJoined = shift.NewBuildingsMask != 0 && shift.State != ShiftState.Summary,   // a building opened for this shift (the banner says which)
             };
             NetworkPhysicsItem held = NetworkPhysicsItem.HeldByLocal();
             i.PlugHeldOrPlugged = held != null && held.Kind == "plug";
@@ -295,7 +296,7 @@ namespace PowerCutCrew.Shift
                     {
                         if (b != null && b.IsSpawned && b.Requesting && !b.Powered && b.Socket != null) { return b.Socket.transform; }
                     }
-                    foreach (BuildingNet b in BuildingNet.All) { if (b != null && b.IsSpawned && !b.Powered && b.Socket != null) { return b.Socket.transform; } }
+                    foreach (BuildingNet b in BuildingNet.All) { if (b != null && b.IsSpawned && b.Active && !b.Powered && b.Socket != null) { return b.Socket.transform; } }
                     return null;
                 default: return null;
             }

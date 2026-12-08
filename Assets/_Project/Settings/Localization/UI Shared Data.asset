@@ -1055,6 +1055,58 @@ MonoBehaviour:
     m_Key: key.rightclick
     m_Metadata:
       m_Items: []
+  - m_Id: 20990244583780352
+    m_Key: bld.name.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860736
+    m_Key: bld.name.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860737
+    m_Key: bld.name.6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860738
+    m_Key: bld.growth_chip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860739
+    m_Key: shift.next.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860740
+    m_Key: shift.next.row
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860741
+    m_Key: shift.next.row_new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860742
+    m_Key: shift.next.badge_new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860743
+    m_Key: shift.next.total
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860744
+    m_Key: shift.newbuilding
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990250627772416
+    m_Key: street.sign.10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990250627772417
+    m_Key: street.sign.11
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990250627772418
+    m_Key: street.sign.12
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

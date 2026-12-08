@@ -1071,7 +1071,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17786281207488526
-    m_Localized: A new building joined the street
+    m_Localized: 'A new building joined the street: its marker shows what it asks
+      for. More buildings than outlets: move a plug to whoever is asking.'
     m_Metadata:
       m_Items: []
   - m_Id: 17786281207488527
@@ -1080,6 +1081,58 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 20676859900080128
     m_Localized: Right click
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244583780352
+    m_Localized: Abu Fadi's building
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860736
+    m_Localized: Rima's building
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860737
+    m_Localized: Ziad's building
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860738
+    m_Localized: +{0} %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860739
+    m_Localized: Next shift ({0}/{1})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860740
+    m_Localized: '{0}: {1} to {2} A'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860741
+    m_Localized: '{0}: {2} A'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860742
+    m_Localized: NEW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860743
+    m_Localized: 'Total: {0} A'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860744
+    m_Localized: 'New building: {0} ({1} A)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990250627772416
+    m_Localized: Abu Fadi Sweets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990250627772417
+    m_Localized: Rima's Laundry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990250627772418
+    m_Localized: Ziad's Butcher Shop
     m_Metadata:
       m_Items: []
   references:

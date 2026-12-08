@@ -513,7 +513,7 @@ namespace PowerCutCrew.Tests.EditMode
         {
             BuildingTuning t = UnityEngine.Resources.Load<BuildingTuning>("BuildingTuning");
             Assert.IsNotNull(t);
-            Assert.AreEqual(4, t.Buildings.Length);
+            Assert.AreEqual(7, t.Buildings.Length, "four built, three vacant slots of the growing street");
             Assert.AreEqual(new[] { 5f, 5f, 5f, 10f }, new[] { t.Buildings[0].SubscriptionAmps, t.Buildings[1].SubscriptionAmps, t.Buildings[2].SubscriptionAmps, t.Buildings[3].SubscriptionAmps });
             Assert.AreEqual(60f, t.RequestMin); Assert.AreEqual(120f, t.RequestMax);
             Assert.AreEqual(30f, t.QuietMin); Assert.AreEqual(60f, t.QuietMax);

@@ -28,7 +28,7 @@ namespace PowerCutCrew.Buildings
             var found = new List<BuildingNet>();
             foreach (BuildingNet b in BuildingNet.All)
             {
-                if (b != null && b.IsServer && b.Model != null) { found.Add(b); }
+                if (b != null && b.IsServer && b.Model != null && b.Active) { found.Add(b); }   // a vacant slot sits the shift out
             }
             found.Sort((a, b) => a.Index.CompareTo(b.Index));
             foreach (BuildingNet b in found)

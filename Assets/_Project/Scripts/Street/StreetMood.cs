@@ -92,7 +92,7 @@ namespace PowerCutCrew.Street
             for (int i = 0; i < 8; i++)
             {
                 BuildingDress d = BuildingDress.For(i);
-                if (d == null) { continue; }
+                if (d == null || d.Vacant) { continue; }   // a vacant building is not part of the street's mood
                 n++;
                 lit += d.Level;
             }

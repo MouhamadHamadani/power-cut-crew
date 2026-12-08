@@ -127,6 +127,14 @@ namespace PowerCutCrew.Shift
         private readonly NetworkVariable<bool> _runScreen = new NetworkVariable<bool>(false);
         private readonly NetworkVariable<RunSummaryData> _runSummary = new NetworkVariable<RunSummaryData>();
 
+        // the growing street (Prompt 13 D): the buildings that open this shift (bit i = building i joined), and the summary's "Next shift" panel
+        private readonly NetworkVariable<byte> _newBuildings = new NetworkVariable<byte>(0);
+        private NetworkList<NextShiftRow> _nextShift;
+        private BuildingSchedule _schedule;
+        private int _scheduleSlots = -1;
+        private int _runsStarted;
+        private float _chipUntil;
+
         private ShiftModel _model;
         private BuildingDirector _director;
         private RunModel _run;
@@ -179,6 +187,20 @@ namespace PowerCutCrew.Shift
         /// <summary>Host: the buildings' rules, while a shift runs.</summary>
         public BuildingDirector Director => _director;
 
+        /// <summary>The buildings that opened for this shift (bit i = building i); 0 in the first shift of a run.</summary>
+        public int NewBuildingsMask => _newBuildings.Value;
+
+        /// <summary>The summary's "Next shift" rows (empty while a shift runs and after the last shift of a run).</summary>
+        public NetworkList<NextShiftRow> NextShift => _nextShift;
+
+        /// <summary>Host: the run's building schedule (tests and the bots look).</summary>
+        public BuildingSchedule Schedule => _schedule;
+
+        private void Awake()
+        {
+            _nextShift = new NetworkList<NextShiftRow>();
+        }
+
         public override void OnNetworkSpawn()
         {
             if (IsServer || Instance == null || !Instance.IsServer) { Instance = this; }
@@ -206,6 +228,7 @@ namespace PowerCutCrew.Shift
                 BreakdownNet.Started += OnBreakdownStarted;
                 CableNet.Melted += OnCableMelted;
                 if (Upgrades != null) { Upgrades.ShopAllowed = () => _model != null && _model.State == ShiftState.Summary; }
+                ApplySchedule(_run.ShiftInRun);
             }
             if (_hudPrefab != null)
             {
@@ -243,6 +266,8 @@ namespace PowerCutCrew.Shift
             {
                 // "Play again": a new run in the same session (the wallet and the upgrades are the session's and stay)
                 _run.Reset();
+                _runsStarted++;
+                _schedule = null;   // a new run rolls a new street
                 _runSessionShifts.Clear();
                 _lastEvent = ShiftEventKind.None;
                 _runOver.Value = false;
@@ -261,6 +286,78 @@ namespace PowerCutCrew.Shift
             return true;
         }
 
+        // ---------- host: the growing street (Prompt 13 D) ----------
+
+        private static System.Collections.Generic.List<BuildingNet> HostBuildings()
+        {
+            var list = new System.Collections.Generic.List<BuildingNet>();
+            foreach (BuildingNet b in BuildingNet.All) { if (b != null && b.IsServer && b.Model != null) { list.Add(b); } }
+            list.Sort((a, b) => a.Index.CompareTo(b.Index));
+            return list;
+        }
+
+        private static int HostBuildingCount()
+        {
+            int n = 0;
+            foreach (BuildingNet b in BuildingNet.All) { if (b != null && b.IsServer && b.Model != null) { n++; } }
+            return n;
+        }
+
+        /// <summary>
+        /// Host: open the buildings the run's schedule has for this shift and close the rest (vacant slots), with their rolled amps and the shift's demand factor.
+        /// The schedule is rolled once per run (seeded); a scene with four slots keeps its four.
+        /// </summary>
+        private void ApplySchedule(int shiftInRun)
+        {
+            System.Collections.Generic.List<BuildingNet> buildings = HostBuildings();
+            if (buildings.Count == 0) { return; }
+            if (_schedule == null || _scheduleSlots != buildings.Count)
+            {
+                _scheduleSlots = buildings.Count;
+                _schedule = new BuildingSchedule(ShiftTuning.Instance.ToScheduleSettings(), LaunchArgs.Seed * 61 + 17 + _runsStarted * 7919, _scheduleSlots);
+                var amps = new System.Text.StringBuilder();
+                for (int i = 0; i < _schedule.CountFor(_schedule.Shifts); i++) { amps.Append(_schedule.AmpsOf(i).ToString("0", System.Globalization.CultureInfo.InvariantCulture)).Append(' '); }
+                Debug.Log($"[Run] street schedule for {_scheduleSlots} slots: buildings per shift {string.Join(",", System.Linq.Enumerable.Select(System.Linq.Enumerable.Range(1, _schedule.Shifts), s => _schedule.CountFor(s)))}, amps {amps}");
+            }
+            float demand = _run.DemandScale(shiftInRun);
+            int last = _schedule.CountFor(_schedule.Shifts);
+            foreach (BuildingNet b in buildings)
+            {
+                float amps = b.Index < last ? _schedule.AmpsOf(b.Index) : b.Entry.SubscriptionAmps;
+                b.HostSetup(_schedule.IsActive(b.Index, shiftInRun), amps, demand);
+            }
+            int mask = 0;
+            if (shiftInRun > 1) { foreach (int i in _schedule.NewIn(shiftInRun)) { if (i < 8) { mask |= 1 << i; } } }
+            if (_newBuildings.Value != (byte)mask) { _newBuildings.Value = (byte)mask; }
+        }
+
+        /// <summary>Host, when the summary opens: roll out what the next shift of the run asks for (nothing after the last shift).</summary>
+        private void PublishNextShift(int shiftJustPlayed)
+        {
+            _nextShift.Clear();
+            if (_run.Finished || _schedule == null) { return; }
+            float total = 0f;
+            foreach (PreviewRow r in _schedule.Preview(shiftJustPlayed, _run.DemandScale(shiftJustPlayed), _run.DemandScale(shiftJustPlayed + 1)))
+            {
+                _nextShift.Add(NextShiftRow.From(r));
+                total += r.NextAmps;
+            }
+            Debug.Log($"[Run] next shift {shiftJustPlayed + 1}: {_nextShift.Count} buildings, {total:F1} A in all, demand x{_run.DemandScale(shiftJustPlayed + 1):F3}");
+        }
+
+        private bool _chipsOn;
+
+        private void SetGrowthChips(bool on)
+        {
+            int percent = on ? Mathf.RoundToInt(ShiftTuning.Instance.RunDemandPerShift * 100f) : 0;
+            foreach (BuildingNet b in HostBuildings())
+            {
+                bool isNew = (_newBuildings.Value & (1 << b.Index)) != 0;
+                b.HostSetGrowthChip(on && b.Active && !isNew ? percent : 0);
+            }
+            _chipsOn = on;
+        }
+
         private void ResetEverything()
         {
             if (_director != null) { _director.End(); _director = null; }
@@ -274,6 +371,9 @@ namespace PowerCutCrew.Shift
             StopEvent();
             _eventKind.Value = 0;
             _runShift.Value = (byte)_run.ShiftInRun;
+            SetGrowthChips(false);
+            _nextShift.Clear();
+            ApplySchedule(_run.ShiftInRun);
             _model.Reset();
             _moneyExact = 0f;
             _summary.Value = default;
@@ -290,6 +390,8 @@ namespace PowerCutCrew.Shift
         private void FixedUpdate()
         {
             if (!IsSpawned || !IsServer || _model == null) { return; }
+            // buildings that spawn after this manager (scene spawn order is not fixed) still get their slot's state before anybody plays
+            if (_model.State == ShiftState.Lobby && HostBuildingCount() != _scheduleSlots) { ApplySchedule(_run.ShiftInRun); }
             float dt = Time.fixedDeltaTime;
             float modelDt = dt;
             if (_forceEnd && _model.State == ShiftState.Running) { modelDt = _model.TimeLeft + 0.01f; _forceEnd = false; }
@@ -302,6 +404,8 @@ namespace PowerCutCrew.Shift
                 _moneyExact += paid;
                 if (Upgrades != null && Upgrades.Wallet != null) { Upgrades.Wallet.Earn(paid); }
                 TrackOverload();
+                _peakRequesting = Mathf.Max(_peakRequesting, _director.Group.RequestingCount);
+                if (_chipsOn && _model.Duration - _model.TimeLeft >= ShiftTuning.Instance.GrowthChipSeconds) { SetGrowthChips(false); }
                 TickPacing(dt);
                 Uptime(out float wantedAfter, out float poweredAfter);
                 TickEvent(dt, wantedAfter - wantedBefore, poweredAfter - poweredBefore, paid);
@@ -311,6 +415,7 @@ namespace PowerCutCrew.Shift
         }
 
         private bool _forceEnd;
+        private int _peakRequesting;
 
         // ---------- host: the pacing director (Prompt 13 C2) ----------
 
@@ -443,7 +548,7 @@ namespace PowerCutCrew.Shift
                     // the warning: a neighbor saw somebody at the cables
                     foreach (BuildingNet b in BuildingNet.All)
                     {
-                        if (b != null && b.IsServer && b.IsSpawned && b.Model != null) { b.HostShowBubble(BubbleTrigger.Sabotage, _bubbleRng); break; }
+                        if (b != null && b.IsServer && b.IsSpawned && b.Model != null && b.Active) { b.HostShowBubble(BubbleTrigger.Sabotage, _bubbleRng); break; }
                     }
                 }
             }
@@ -508,6 +613,10 @@ namespace PowerCutCrew.Shift
         {
             int shiftInRun = _run.ShiftInRun;
             _runShift.Value = (byte)shiftInRun;
+            _nextShift.Clear();
+            ApplySchedule(shiftInRun);   // (already done in the lobby; again here for buildings that spawned after the shift)
+            SetGrowthChips(shiftInRun > 1);
+            _peakRequesting = 0;
             _director = new BuildingDirector(LaunchArgs.Seed * 31 + 7 + (shiftInRun - 1) * 1013, _run.ExtraRequests(shiftInRun));
             _director.Begin();
             ShiftEventKind forced = ShiftEventDirector.Parse(LaunchArgs.Get("-event"));
@@ -581,8 +690,12 @@ namespace PowerCutCrew.Shift
                 Bonus = _bonusPaid,
             };
             StopEvent();
+            SetGrowthChips(false);
             _summary.Value = summary;
             _runSessionShifts.Add(_shiftsStarted);
+            int played = _runShift.Value;
+            NetMetrics.Sample("peakRequesting_shift" + played, _peakRequesting);
+            Debug.Log($"[Run] shift {played}: {(_director != null ? _director.Buildings.Count : 0)} buildings, at most {_peakRequesting} asked at once (allowed {(_director != null ? _director.Group.MaxRequesting : 0)})");
             if (_run.Add(summary.UptimePercent, summary.Money, summary.BreakdownsFixed, summary.CablesMelted, summary.FiresPutOut))
             {
                 RunTotals totals = _run.Totals;
@@ -598,6 +711,7 @@ namespace PowerCutCrew.Shift
                 _runOver.Value = true;
                 Debug.Log($"[Run] over after {totals.Shifts} shifts: money {totals.TotalMoney}, average uptime {totals.AverageUptime:F1} %, breakdowns fixed {totals.BreakdownsFixed}, cables melted {totals.CablesMelted}, fires put out {totals.FiresPutOut}, best shift {totals.BestShift} ({totals.BestUptime:F1} %), worst shift {totals.WorstShift} ({totals.WorstUptime:F1} %)");
             }
+            PublishNextShift(played);
             NetMetrics.Sample("shiftUptimePct", summary.UptimePercent);
             NetMetrics.Sample("shiftMoney", summary.Money);
             NetMetrics.Sample("shiftAngry", summary.AngryBuildings);
@@ -640,7 +754,7 @@ namespace PowerCutCrew.Shift
             {
                 foreach (BuildingNet b in BuildingNet.All)
                 {
-                    if (b != null && b.IsServer && b.IsSpawned && b.Model != null) { candidates.Add(b); }
+                    if (b != null && b.IsServer && b.IsSpawned && b.Model != null && b.Active) { candidates.Add(b); }
                 }
             }
             if (candidates.Count == 0) { yield break; }
@@ -652,6 +766,8 @@ namespace PowerCutCrew.Shift
         private void OnCableMelted(int outlet, int socketId)
         {
             if (outlet >= 0 && outlet < MeltsByOutlet.Length) { MeltsByOutlet[outlet]++; }
+            NetMetrics.Count("melt_socket" + socketId);   // where cables melt (Prompt 15 report)
+            Debug.Log($"[Run] shift {_runShift.Value}: the cable of outlet {outlet} melted at socket {socketId}");
             foreach (BuildingNet b in BuildingNet.All)
             {
                 if (b != null && b.IsServer && b.IsSpawned && b.Model != null && b.Index == socketId) { b.HostShowBubble(BubbleTrigger.Melt, _bubbleRng); break; }

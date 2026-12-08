@@ -104,6 +104,10 @@ namespace PowerCutCrew.Buildings
             new BuildingEntry { NameKey = "bld.name.1", SubscriptionAmps = 5f, SeedOffset = 23, HeightMeters = 6.4f },
             new BuildingEntry { NameKey = "bld.name.2", SubscriptionAmps = 5f, SeedOffset = 37, HeightMeters = 4.8f },
             new BuildingEntry { NameKey = "bld.name.3", SubscriptionAmps = 10f, SeedOffset = 53, HeightMeters = 8.0f },
+            // the growing street (Prompt 13 D): vacant slots in Street_01 that open in later shifts (their amps come from the run's schedule)
+            new BuildingEntry { NameKey = "bld.name.4", SubscriptionAmps = 5f, SeedOffset = 71, HeightMeters = 5.2f },
+            new BuildingEntry { NameKey = "bld.name.5", SubscriptionAmps = 5f, SeedOffset = 89, HeightMeters = 4.2f },
+            new BuildingEntry { NameKey = "bld.name.6", SubscriptionAmps = 5f, SeedOffset = 97, HeightMeters = 7.0f },
         };
 
         public BuildingSettings ToSettings()

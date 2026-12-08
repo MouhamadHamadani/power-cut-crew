@@ -85,8 +85,9 @@ namespace PowerCutCrew.Buildings
         }
 
         /// <summary>The building's mood and what it asks for. <paramref name="cooldownLeft"/> (seconds, -1 for none): an Angry building shows how long it sits out instead of its amps.</summary>
-        public void Show(MarkerState state, float amps, bool spiking, string nameKey, float cooldownLeft = -1f)
+        public void Show(MarkerState state, float amps, bool spiking, string nameKey, float cooldownLeft = -1f, int growthPercent = 0)
         {
+            if (_ui != null) { _ui.SetGrowth(growthPercent); }
             _hidden = false;
             if (_ui == null) { _state = state; return; }
             if (state != _state)
@@ -107,7 +108,7 @@ namespace PowerCutCrew.Buildings
                 else
                 {
                     float shown = amps;
-                    _ui.AmpsText.Format = text => string.Format(CultureInfo.InvariantCulture, text, shown.ToString("0.#", CultureInfo.InvariantCulture));
+                    _ui.AmpsText.Format = text => string.Format(CultureInfo.InvariantCulture, text, shown.ToString("0.0", CultureInfo.InvariantCulture));   // one decimal: 5.2 A in shift 2
                 }
                 _ui.AmpsText.Refresh();
             }

@@ -39,6 +39,9 @@ namespace PowerCutCrew.Buildings
         /// <summary>How lit the building is right now, 0..1 (what the last frame showed).</summary>
         public float Level => Mathf.Max(0f, _level);
 
+        /// <summary>Its building is a vacant slot this shift (dark, nobody home).</summary>
+        public bool Vacant { get; private set; }
+
         private void OnEnable()
         {
             _byIndex[Index] = this;
@@ -76,7 +79,8 @@ namespace PowerCutCrew.Buildings
             bool powered = Demo ? DemoPowered : b != null && b.Powered;
             bool angry = Demo ? DemoAngry : b != null && b.Angry;
             float flicker = Mathf.PerlinNoise(Time.time * 9f, _seed);
-            float target = LevelFor(StreetState.PowerCut, powered, angry, flicker);
+            Vacant = b != null && !b.Active;
+            float target = Vacant ? 0f : LevelFor(StreetState.PowerCut, powered, angry, flicker);   // a vacant building stays dark, mains or not
             // lights come on with a short warm-up and go out at once (a sputtering engine makes them blink through the powered state itself)
             float level = target >= _level ? Mathf.MoveTowards(Mathf.Max(0f, _level), target, Time.deltaTime * 6f) : target;
             if (Mathf.Approximately(level, _level)) { return; }

@@ -81,6 +81,10 @@ namespace PowerCutCrew.Shift
         private UnityEngine.Rendering.AmbientMode _ambientModeDay;
 
         public bool SummaryVisible => _summaryRoot != null && _summaryRoot.activeSelf;
+        public bool SummaryCardVisible => SummaryVisible && _summaryCard != null && _summaryCard.activeSelf;
+
+        /// <summary>The growing street's panel and banner (Prompt 13 D).</summary>
+        public GrowthHud Growth { get; private set; }
         public bool ShopVisible => _shopPanel != null && _shopPanel.gameObject.activeSelf;
         public ShopPanel Shop => _shopPanel;
         public Button ShopButton => _shopButton;
@@ -121,6 +125,8 @@ namespace PowerCutCrew.Shift
             _countdown.gameObject.SetActive(false);
             var help = GetComponent<HelpHud>();
             if (help != null) { help.Bind(shift); }
+            Growth = gameObject.AddComponent<GrowthHud>();
+            Growth.Bind(shift, this);
         }
 
         // ---------- events, fire, the run ----------

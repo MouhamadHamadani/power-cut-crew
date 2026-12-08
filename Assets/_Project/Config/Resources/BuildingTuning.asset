@@ -64,3 +64,15 @@ MonoBehaviour:
     SubscriptionAmps: 10
     SeedOffset: 53
     HeightMeters: 8
+  - NameKey: bld.name.4
+    SubscriptionAmps: 5
+    SeedOffset: 71
+    HeightMeters: 5.2
+  - NameKey: bld.name.5
+    SubscriptionAmps: 5
+    SeedOffset: 89
+    HeightMeters: 4.2
+  - NameKey: bld.name.6
+    SubscriptionAmps: 5
+    SeedOffset: 97
+    HeightMeters: 7

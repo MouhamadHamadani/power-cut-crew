@@ -73,8 +73,8 @@ namespace PowerCutCrew.Buildings
             Stop();
         }
 
-        /// <summary>Amps this building has subscribed to (and pays for).</summary>
-        public float Subscription { get; }
+        /// <summary>Amps this building has subscribed to (and pays for). The growing street sets it from the run's schedule between shifts.</summary>
+        public float Subscription { get; set; }
 
         public DemandWindow Window { get; private set; }
         public bool Spiking { get; private set; }

@@ -25,6 +25,8 @@ namespace PowerCutCrew.Characters
         [SerializeField] private Transform _armR;
 
         private BuildingNet _net;
+        private Renderer[] _renderers;
+        private bool _home = true;
         private bool _wasPowered;
         private float _waveUntil;
         private float _lean, _raise;
@@ -85,6 +87,9 @@ namespace PowerCutCrew.Characters
         {
             CharacterTuning t = CharacterTuning.Instance;
             BuildingNet b = Net();
+            bool home = Demo || b == null || b.Active;   // nobody lives in a vacant building yet
+            if (_renderers == null) { _renderers = GetComponentsInChildren<Renderer>(true); }
+            if (home != _home) { _home = home; foreach (Renderer r in _renderers) { if (r != null) { r.enabled = home; } } }
             bool powered = b != null && b.Powered, requesting = b != null && b.Requesting, angry = b != null && b.Angry;
             if (powered && !_wasPowered && requesting && StreetState.PowerCut) { _waveUntil = Time.time + t.WaveSeconds; }
             _wasPowered = powered;

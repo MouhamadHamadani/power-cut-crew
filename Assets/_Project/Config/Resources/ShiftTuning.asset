@@ -33,6 +33,10 @@ MonoBehaviour:
   NewBuilding5AWeight: 75
   NewBuilding10AWeight: 25
   MaxNewBigPerShift: 1
+  NewSmallAmps: 5
+  NewBigAmps: 10
+  GrowthChipSeconds: 30
+  NewBuildingBannerSeconds: 6
   HeatwaveSeconds: 90
   HeatwaveDemand: 1.35
   HeatwaveCooling: 0.8

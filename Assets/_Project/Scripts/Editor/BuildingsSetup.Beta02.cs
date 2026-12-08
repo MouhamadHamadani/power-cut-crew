@@ -45,7 +45,8 @@ namespace PowerCutCrew.Editor
             Add(ui, "tut.tip.fire", "Fuel on the ground can catch fire! Grab the extinguisher by the crate and spray it", "الوقود على الأرض قد يشتعل! خذ الطفّاية بجانب الصندوق ورشّ بها");
             Add(ui, "tut.tip.angry", "A building got angry and stopped paying. It calms down after a while: keep the others lit", "غضب أحد المباني وتوقّف عن الدفع. يهدأ بعد قليل: أبقِ الباقين مضاءين");
             Add(ui, "tut.tip.cablehot", "A cable is too hot: use a thicker cable or unplug one", "أحد الكابلات ساخن جداً: استخدم كابلاً أسمك أو افصل أحدها");
-            Add(ui, "tut.tip.newbuilding", "A new building joined the street", "انضمّ مبنى جديد إلى الشارع");
+            Add(ui, "tut.tip.newbuilding", "A new building joined the street: its marker shows what it asks for. More buildings than outlets: move a plug to whoever is asking.",
+                "انضمّ مبنى جديد إلى الشارع: تُظهر علامته ما يطلبه. المباني أكثر من المخارج: انقل القابس إلى من يطلب الكهرباء.");
             Add(ui, "tut.tip.shop", "Spend your money on upgrades (only the host can buy)", "اصرف مالك على التحسينات (للمضيف فقط)");
             Add(ui, "key.rightclick", "Right click", "النقر الأيمن");   // the name of the mouse button in a tip; a gamepad shows its own button
             TuningAssets.Run();

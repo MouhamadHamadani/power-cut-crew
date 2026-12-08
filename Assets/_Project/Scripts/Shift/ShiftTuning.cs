@@ -46,6 +46,13 @@ namespace PowerCutCrew.Shift
         public float NewBuilding10AWeight = 25f;
         [Tooltip("At most this many of the buildings that join in one shift ask for 10 A.")]
         public int MaxNewBigPerShift = 1;
+        [Tooltip("The amps of a small and a big newcomer.")]
+        public float NewSmallAmps = 5f;
+        public float NewBigAmps = 10f;
+        [Tooltip("The \"+4 %\" chip stays on the markers this long into a shift (s).")]
+        public float GrowthChipSeconds = 30f;
+        [Tooltip("The \"New building\" banner stays this long at the start of a shift (s).")]
+        public float NewBuildingBannerSeconds = 6f;
 
         [Header("Shift events (Proposed, Prompt 10)")]
         public float HeatwaveSeconds = 90f;
@@ -70,7 +77,7 @@ namespace PowerCutCrew.Shift
 
         public ScheduleSettings ToScheduleSettings() => new ScheduleSettings
         {
-            BuildingsPerShift = BuildingsPerShift, StartAmps = StartAmps, Weight5A = NewBuilding5AWeight, Weight10A = NewBuilding10AWeight, SmallAmps = 5f, BigAmps = 10f, MaxBigPerShift = MaxNewBigPerShift,
+            BuildingsPerShift = BuildingsPerShift, StartAmps = StartAmps, Weight5A = NewBuilding5AWeight, Weight10A = NewBuilding10AWeight, SmallAmps = NewSmallAmps, BigAmps = NewBigAmps, MaxBigPerShift = MaxNewBigPerShift,
         };
 
         public RunSettings ToRunSettings() => new RunSettings { Shifts = RunShifts, DemandPerShift = RunDemandPerShift, ExtraRequestEvery = RunExtraRequestEvery };

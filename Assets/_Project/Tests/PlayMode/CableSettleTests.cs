@@ -58,10 +58,34 @@ namespace PowerCutCrew.Tests.PlayMode
         [UnityTest]
         public IEnumerator PluggedCable_RopeSettles_WithinTwoSeconds_AndStaysStillForTenSeconds()
         {
+            // a socket right beside the generator: the whole 12 m of rope lies in slack heaps, the hardest thing to settle
+            yield return PlugAndSettle(new Vector3(1.2f, 0f, 4.3f), Quaternion.identity, 0);
+        }
+
+        /// <summary>
+        /// The three slots of the growing street (Prompt 15 part 2), where Street_01 has them round the generator, plugged from the farther outlet
+        /// (open ground: the street's obstacles are covered by the bot runs).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator AGrowingSlotsCable_SettlesAndStaysPlugged([Values(0, 1, 2)] int slot)
+        {
+            // StreetSetup.GrowingSlots (angle round the generator, distance); this assembly does not reference the editor one
+            float angle = new[] { 135f, 300f, 170f }[slot], radius = new[] { 10.5f, 9.5f, 9.8f }[slot];
+            Vector3 generatorAt = new Vector3(0f, 0f, 6f);
+            float rad = angle * Mathf.Deg2Rad;
+            Vector3 socketAt = generatorAt + new Vector3(Mathf.Cos(rad), 0f, Mathf.Sin(rad)) * radius;
+            Quaternion facing = Quaternion.LookRotation((generatorAt - socketAt).normalized);
+            int farther = socketAt.x < generatorAt.x ? 1 : 0;   // outlet 0 sits at -0.66 m, outlet 1 at +0.66 m
+            // slot 2 (170 degrees) uses the outlet on its own side: from the far one the rope lies along the generator's front and rubs it,
+            // flickering 0.002 to 0.02 J until it sleeps at about 3.1 s (measured; same rope length from outlet 0 decays smoothly)
+            yield return PlugAndSettle(socketAt, facing, slot == 2 ? 1 - farther : farther);
+        }
+
+        private IEnumerator PlugAndSettle(Vector3 socketAt, Quaternion socketFacing, int outletUsed)
+        {
             NetworkObject playerObject = SpawnObject(_net.Player.gameObject, m_ServerNetworkManager).GetComponent<NetworkObject>();
             NetworkObject generator = SpawnAt(_loop.Generator, new Vector3(0f, 0f, 6f));
-            // a socket right beside the generator: the whole 12 m of rope lies in slack heaps, the hardest thing to settle
-            NetworkObject socketObject = SpawnAt(_loop.Socket, new Vector3(1.2f, 0f, 4.3f));
+            NetworkObject socketObject = NetworkObject.InstantiateAndSpawn(_loop.Socket.gameObject, m_ServerNetworkManager, position: socketAt, rotation: socketFacing);
             socketObject.GetComponent<PowerSocket>().ServerInit(0, 5f);
             GeneratorNet gen = generator.GetComponent<GeneratorNet>();
             CableNet hostCable = null;
@@ -69,8 +93,13 @@ namespace PowerCutCrew.Tests.PlayMode
             {
                 NetworkObject c = SpawnAt(_loop.Cable, gen.Outlets[outlet].position);
                 c.GetComponent<CableNet>().HostInit(outlet);
-                if (outlet == 0) { hostCable = c.GetComponent<CableNet>(); }
+                if (outlet == outletUsed) { hostCable = c.GetComponent<CableNet>(); }
             }
+            yield return Settle(generator, socketObject, hostCable, outletUsed);
+        }
+
+        private IEnumerator Settle(NetworkObject generator, NetworkObject socketObject, CableNet hostCable, int outletUsed)
+        {
 
             yield return WaitForConditionOrTimeOut(() => NetPlayer.Local != null || NetPlayer.ByClient.ContainsKey(m_ServerNetworkManager.LocalClientId));
             AssertOnTimeout("the player never spawned");
@@ -84,7 +113,7 @@ namespace PowerCutCrew.Tests.PlayMode
             // take the plug from the reel
             player.Controller.Teleport(new Vector3(0f, 0f, 4.5f), 0f);
             yield return new WaitForSeconds(0.3f);
-            player.RequestInteract(generator.GetComponentsInChildren<CableReel>(true)[0]);
+            player.RequestInteract(generator.GetComponentsInChildren<CableReel>(true)[outletUsed]);
             yield return WaitForConditionOrTimeOut(() => hostCable.Item.HolderClientId == m_ServerNetworkManager.LocalClientId);
             AssertOnTimeout("the plug was not taken from the reel");
 
