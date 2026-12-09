@@ -334,7 +334,7 @@ Figures are third-party estimates as of October 2026; sources are listed in the 
 - [ ] Outlet 1 snaps in `Street_01` (every snap of the 50-minute solo bot run; see "Prompt 15: where a held cable plug sits"): a prop the rope catches on, or the reel path?
 - [ ] A plug taken from in front of the generator can hang on its corner until the player steps aside: change the reel spot or the starting coil?
 - [ ] Cables catch on each other: carrying a fourth cable across three plugged ones snapped it (`hit_by_CableSegments`, stretch 16 to 57 %) in 3 of 5 How to Play shot runs (the shot tool now tries the next socket). Funny or frustrating? Needs a human to judge in play.
-- [ ] The "drum" entry of `HoldStyleTuning` is unused (the drum is a fixed refill point): keep it for a carriable drum later, or drop it?
+- [x] The "drum" entry of `HoldStyleTuning` is unused (the drum is a fixed refill point) → kept for a possible carriable drum, unused in Beta 0.2 (Prompt 16, Decision B, default)
 - [ ] How to Play in Arabic and the tutorial on a fresh profile in Arabic, by a native reader.
 
 ## Beta 0.2 (Prompt 13), decisions of Nov 29, 2026
