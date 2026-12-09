@@ -80,13 +80,16 @@ namespace PowerCutCrew.Editor
             var net = AssetDatabase.LoadAssetAtPath<NetTuning>($"{Root}/Config/Resources/NetTuning.asset");
             net.GameScene = "Street_01";
             EditorUtility.SetDirty(net);
-            EditorBuildSettings.scenes = new[]
+            var scenes = new List<EditorBuildSettingsScene>
             {
                 new EditorBuildSettingsScene($"{Root}/Scenes/Bootstrap.unity", true),
                 new EditorBuildSettingsScene($"{Root}/Scenes/MainMenu.unity", true),
-                new EditorBuildSettingsScene(Street, true),
-                new EditorBuildSettingsScene(Greybox, true),
             };
+            string backdrop = $"{Root}/Scenes/MenuBackdrop.unity";   // MenuSetup's (Prompt 12): a re-run must not drop it
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(backdrop) != null) { scenes.Add(new EditorBuildSettingsScene(backdrop, true)); }
+            scenes.Add(new EditorBuildSettingsScene(Street, true));
+            scenes.Add(new EditorBuildSettingsScene(Greybox, true));
+            EditorBuildSettings.scenes = scenes.ToArray();
             AssetDatabase.SaveAssets();
             Debug.Log("[StreetSetup] Street_01 built");
         }
@@ -96,12 +99,13 @@ namespace PowerCutCrew.Editor
         public static IEnumerable<string> StringKeys()
         {
             foreach (string[] s in Signs) { yield return s[0]; }
+            foreach (string[] s in GrowingSigns) { yield return s[0]; }
         }
 
         private static void CreateStrings()
         {
             StringTableCollection ui = LocalizationEditorSettings.GetStringTableCollection("UI");
-            foreach (string[] s in Signs)
+            foreach (string[] s in System.Linq.Enumerable.Concat(Signs, GrowingSigns))
             {
                 if (ui.SharedData.GetEntry(s[0]) == null) { ui.SharedData.AddKey(s[0]); }
                 ((StringTable)ui.GetTable("en")).AddEntry(s[0], s[1]);
@@ -276,6 +280,7 @@ namespace PowerCutCrew.Editor
             Perimeter();
             Backdrop();
             Furniture();
+            AddGrowingSlots();   // after everything that draws from the seeded random numbers, so the rest of the street stays as it was
             OverheadWires();
 
             var mood = _art.gameObject.AddComponent<StreetMood>();
@@ -521,10 +526,67 @@ namespace PowerCutCrew.Editor
             finally { NeighborSpots.Remove(probes); }
         }
 
+        /// <summary>
+        /// The growing street (Prompt 13 D): Street_01 has three more building slots than the grey box, each with its own socket anchor (building i owns socket i), placed
+        /// round the generator by angle (degrees from +x towards +z) and distance (m). Vacant until the run's schedule opens them. The grey box keeps its four.
+        /// </summary>
+        public static readonly (float angle, float radius, bool lampLeft)[] GrowingSlots = { (135f, 10.5f, false), (300f, 9.5f, true), (170f, 9.8f, true) };   // slot 6 at 9.8 m: from the far outlet 10.5 m of the 12 m rope (at 10.5 m the near-taut rope took 2.25 s to settle)
+
+        /// <summary>The shop signs of the growing slots (kept apart from <see cref="Signs"/> so the background signs stay as they were).</summary>
+        public static readonly string[][] GrowingSigns =
+        {
+            new[] { "street.sign.10", "Abu Fadi Sweets", "حلويات أبو فادي" },
+            new[] { "street.sign.11", "Rima's Laundry", "مصبغة ريما" },
+            new[] { "street.sign.12", "Ziad's Butcher Shop", "ملحمة زياد" },
+        };
+
+        private static void AddGrowingSlots()
+        {
+            CoreLoopAnchors anchors = Object.FindFirstObjectByType<CoreLoopAnchors>();
+            Transform first = anchors.Sockets[0];
+            var so = new SerializedObject(anchors);
+            SerializedProperty sockets = so.FindProperty("_sockets"), amps = so.FindProperty("_socketAmps");
+            int start = sockets.arraySize;
+            for (int k = 0; k < GrowingSlots.Length; k++)
+            {
+                int i = start + k;
+                float rad = GrowingSlots[k].angle * Mathf.Deg2Rad;
+                Vector3 at = anchors.Generator.position + new Vector3(Mathf.Cos(rad), 0f, Mathf.Sin(rad)) * GrowingSlots[k].radius;
+                at.y = first.position.y;
+                var anchor = new GameObject($"SocketAnchor{i}").transform;
+                anchor.SetParent(first.parent, false);
+                Vector3 toGenerator = anchors.Generator.position - at;
+                toGenerator.y = 0f;
+                anchor.SetPositionAndRotation(at, Quaternion.LookRotation(toGenerator.normalized));   // the socket faces the generator
+                sockets.arraySize = i + 1;
+                sockets.GetArrayElementAtIndex(i).objectReferenceValue = anchor;
+                amps.arraySize = i + 1;
+                amps.GetArrayElementAtIndex(i).floatValue = 5f;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            for (int k = 0; k < GrowingSlots.Length; k++) { GameplayBuilding(anchors, start + k, GrowingSigns[k], GrowingSlots[k].lampLeft); }
+            Debug.Log($"[StreetSetup] {GrowingSlots.Length} growing slots: sockets {start}..{start + GrowingSlots.Length - 1}");
+        }
+
         private static void GameplayBuildings()
         {
             CoreLoopAnchors anchors = Object.FindFirstObjectByType<CoreLoopAnchors>();
-            for (int i = 0; i < anchors.Sockets.Length && i < 4; i++)
+            for (int i = 0; i < anchors.Sockets.Length && i < 4; i++) { GameplayBuilding(anchors, i, Signs[i], false); }
+            // the generator's work lamp
+            var work = new GameObject("WorkLight");
+            work.transform.SetParent(_art, false);
+            work.transform.position = anchors.Generator.position + new Vector3(0.36f, 1.55f, 0.36f);
+            var wl = work.AddComponent<Light>();
+            wl.type = LightType.Point;
+            wl.range = 9f;
+            wl.intensity = 14f;
+            wl.color = new Color(1f, 0.74f, 0.42f);
+            wl.shadows = LightShadows.None;
+            _lights.Add(new StreetMood.StreetLight { Light = wl, Power = LightPower.Generator, Building = -1 });
+        }
+
+        private static void GameplayBuilding(CoreLoopAnchors anchors, int i, string[] signText, bool lampLeft)
+        {
             {
                 Transform s = anchors.Sockets[i];
                 Vector3 p = s.position - s.forward * 2.15f;   // exactly where BuildingsWorld spawns the networked building
@@ -538,17 +600,17 @@ namespace PowerCutCrew.Editor
 
                 Transform signAt = model.transform.Find("Sign");
                 GameObject sign = Place("Street", "shop_sign", signAt.position, signAt.rotation, holder.transform);
-                SignText(sign, Signs[i]);
+                SignText(sign, signText);
                 dress.Glows = sign.transform.Find("SignGlow").GetComponents<Renderer>();
 
                 // a flat pavement island under it (no collider: the cables lie here)
                 Box($"Island{i}", holder.transform.position + Vector3.up * 0.012f, new Vector3(6.4f, 0.004f, 6.4f), _sidewalk, false, holder.transform.rotation);
 
                 Transform roof0 = model.transform.Find("Roof_0"), roof1 = model.transform.Find("Roof_1");
-                if (i == 1 || i == 3) { Place("Street", "water_tank", roof0.position, holder.transform.rotation * Quaternion.Euler(0f, 35f * i, 0f), holder.transform); }
-                if (i != 1) { Place("Street", "satellite_dish", roof1.position, holder.transform.rotation * Quaternion.Euler(0f, 150f + 40f * i, 0f), holder.transform); }
+                if (i == 1 || i == 3 || i == 6) { Place("Street", "water_tank", roof0.position, holder.transform.rotation * Quaternion.Euler(0f, 35f * i, 0f), holder.transform); }
+                if (i != 1 && i != 5) { Place("Street", "satellite_dish", roof1.position, holder.transform.rotation * Quaternion.Euler(0f, 150f + 40f * i, 0f), holder.transform); }
                 Transform ac = model.transform.Find("Ac_0");
-                if (i == 1 || i == 3) { Place("Street", "ac_unit", ac.position, ac.rotation, holder.transform); }
+                if (i == 1 || i == 3 || i == 5) { Place("Street", "ac_unit", ac.position, ac.rotation, holder.transform); }
                 foreach (Transform child in model.transform)
                 {
                     if (child.name.StartsWith("Balcony_")) { Place("Street", i % 2 == 0 ? "balcony_chair" : "flower_pot", child.position + child.right * 0.5f, child.rotation, holder.transform); }
@@ -557,7 +619,7 @@ namespace PowerCutCrew.Editor
                 if (i == 2) { Place("Street", "barber_pole", holder.transform.TransformPoint(new Vector3(-1.95f, 2.1f, -2.02f)), holder.transform.rotation * Quaternion.Euler(0f, 180f, 0f), holder.transform); }
 
                 // its own street lamp, a little to the side of the shop (no collider this close to the cables)
-                GameObject lamp = Place("Street", "streetlight", holder.transform.TransformPoint(new Vector3(2.9f, 0f, -1.3f)), holder.transform.rotation * Quaternion.Euler(0f, 180f, 0f), holder.transform);
+                GameObject lamp = Place("Street", "streetlight", holder.transform.TransformPoint(new Vector3(lampLeft ? -2.9f : 2.9f, 0f, -1.3f)), holder.transform.rotation * Quaternion.Euler(0f, 180f, 0f), holder.transform);
                 StreetLamp(lamp.transform.Find("Lamp"), LightPower.Building, i, lamp.transform.Find("LampGlow").GetComponent<Renderer>(), 26f, 12f);
                 PlaceNeighbors(i, holder.transform, model.transform);
                 for (int w = 0; w < 2; w++)
@@ -566,17 +628,6 @@ namespace PowerCutCrew.Editor
                     if (wire != null) { _facadeWires.Add(wire.position); }
                 }
             }
-            // the generator's work lamp
-            var work = new GameObject("WorkLight");
-            work.transform.SetParent(_art, false);
-            work.transform.position = anchors.Generator.position + new Vector3(0.36f, 1.55f, 0.36f);
-            var wl = work.AddComponent<Light>();
-            wl.type = LightType.Point;
-            wl.range = 9f;
-            wl.intensity = 14f;
-            wl.color = new Color(1f, 0.74f, 0.42f);
-            wl.shadows = LightShadows.None;
-            _lights.Add(new StreetMood.StreetLight { Light = wl, Power = LightPower.Generator, Building = -1 });
         }
 
         /// <summary>Raised pavements along the four edges (beyond the reach of any cable), kerbs, and corrugated fences in the corners.</summary>

@@ -32,6 +32,8 @@ namespace PowerCutCrew.Audio
         VoiceGrumble, VoiceShout, VoiceThanks, VoicePayUp,
         // hazards
         FireIgnite, FireLoop, ExtinguisherLoop, FuelSplash,
+        // flashlight
+        FlashlightClick, FlashlightDying,
     }
 
     public enum AudioBus { Master = 0, Music = 1, Sfx = 2, Ambience = 3, Voice = 4 }

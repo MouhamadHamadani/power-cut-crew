@@ -1,6 +1,9 @@
 # PowerCutCrew.Cables
 
-Physics rope from generator to building: attach, detach, snap.
+Physics rope from generator to building: attach, detach, snap. May reference `Core`, `Net`, `Fuel`, `Generator` and `Localization`; `Buildings`, `Hazards`, `Characters`, `Street`, `Shift`, `Audio`, `Vfx`, `Editor` and the tests reference it.
+
+- `CableModel` (plain C#, unit tested: grab, plug, snap, pop-out, respawn timers), `PlugRules` (may this plug go in), `CableNet` (thin; the rope is host-only, `SnapshotStream` sends it), `CableSpline` + `CableTubeMesh` (one tube per cable on every machine), `PowerSocket` / `SocketInteractable` (a socket of a vacant building is `Closed`: it refuses plugs and bots), `CableReel`. All numbers in `CableTuning`.
+- `CoreLoopWorld` (spawns the core loop), the core-loop bots and `-verify` hooks, `CoreLoopShots` (`-shot coreloop`).
 
 ## Rating, heat and melting (Prompt 08)
 

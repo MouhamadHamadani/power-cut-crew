@@ -128,10 +128,86 @@ namespace PowerCutCrew.Tests.EditMode
             Assert.AreEqual(0f, m.Happiness, 1e-4f);
             Assert.IsTrue((events & BuildingEvent.BecameAngry) != 0);
             float earned = m.Earned;
-            Run(m, 20f, true);                            // powered again, but angry: no payment, no recovery
+            Run(m, 10f, true);                            // powered again, but sitting out its cooldown: no payment, no recovery yet
             Assert.AreEqual(earned, m.Earned, 1e-4f);
             Assert.AreEqual(0f, m.Happiness, 1e-4f);
             Assert.IsTrue(m.Angry);
+        }
+
+        // ---------- Prompt 13 C1: the Angry cooldown ----------
+
+        private static BuildingModel AngryModel(out BuildingSettings s)
+        {
+            s = Fast();
+            s.RequestMin = 120f; s.RequestMax = 120f;
+            s.AngryCooldownSeconds = 25f; s.RecoveredHappiness = 50f;
+            var m = new BuildingModel(s, 5f, 1);
+            m.Start();
+            Run(m, 1.2f, true);
+            Run(m, 75f, false);
+            Assert.IsTrue(m.Angry, "set-up: angry");
+            return m;
+        }
+
+        [Test]
+        public void AnAngryBuilding_SitsOutItsCooldown_NoRequestNoPaymentNoAngrier()
+        {
+            BuildingModel m = AngryModel(out _);
+            Assert.AreEqual(DemandWindow.Quiet, m.Window, "the window it lost is over");
+            Assert.AreEqual(0f, m.Amps, "it does not draw");
+            Assert.IsTrue(m.InCooldown);
+            Assert.Greater(m.CooldownLeft, 20f);
+            float earned = m.Earned;
+            Run(m, 10f, true);
+            Assert.AreEqual(earned, m.Earned, 1e-4f, "no payment while cooling down");
+            Assert.AreEqual(0, m.RecoveredTimes);
+            Assert.AreEqual(1, m.AngryTimes);
+        }
+
+        [Test]
+        public void AfterTheCooldown_TheBuildingIsBackAtRecoveredHappiness_AndOpensANewWindow()
+        {
+            BuildingModel m = AngryModel(out BuildingSettings s);
+            BuildingEvent events = Run(m, 26f, true);
+            Assert.IsTrue((events & BuildingEvent.Recovered) != 0);
+            Assert.IsFalse(m.Angry);
+            Assert.AreEqual(1, m.RecoveredTimes);
+            Assert.GreaterOrEqual(m.Happiness, s.RecoveredHappiness - 1e-3f);
+            events = Run(m, 1f, true);
+            Assert.AreEqual(DemandWindow.Requesting, m.Window, "a new demand window opens at once");
+            float earned = m.Earned;
+            Run(m, 5f, true);
+            Assert.Greater(m.Earned, earned, "it pays again");
+        }
+
+        [Test]
+        public void ACooldownOfZero_KeepsTheBuildingAngryForTheShift()
+        {
+            BuildingSettings s = Fast();
+            s.RequestMin = 120f; s.RequestMax = 120f;
+            s.AngryCooldownSeconds = 0f;
+            var m = new BuildingModel(s, 5f, 1);
+            m.Start();
+            Run(m, 1.2f, true);
+            Run(m, 75f, false);
+            Run(m, 200f, true);
+            Assert.IsTrue(m.Angry);
+            Assert.AreEqual(0, m.RecoveredTimes);
+        }
+
+        [Test]
+        public void ARecoveredBuildingCanTurnAngryAgain_AndTheGroupCountsEveryTime()
+        {
+            BuildingSettings s = BuildingSettings.Defaults;
+            s.InitialDelayMin = 0.1f; s.InitialDelayMax = 0.1f;
+            s.RequestMin = 300f; s.RequestMax = 300f;
+            var g = new BuildingGroup(3);
+            g.Add(new BuildingModel(s, 5f, 1));
+            g.StartAll();
+            var events = new BuildingEvent[1];
+            for (int i = 0; i < 3000; i++) { g.Tick(0.1f, new[] { false }, events); }   // 300 s in the dark: angry, back, angry again, ...
+            Assert.GreaterOrEqual(g.AngryCount, 2);
+            Assert.GreaterOrEqual(g.Models[0].RecoveredTimes, 1);
         }
 
         [Test]
@@ -437,7 +513,7 @@ namespace PowerCutCrew.Tests.EditMode
         {
             BuildingTuning t = UnityEngine.Resources.Load<BuildingTuning>("BuildingTuning");
             Assert.IsNotNull(t);
-            Assert.AreEqual(4, t.Buildings.Length);
+            Assert.AreEqual(7, t.Buildings.Length, "four built, three vacant slots of the growing street");
             Assert.AreEqual(new[] { 5f, 5f, 5f, 10f }, new[] { t.Buildings[0].SubscriptionAmps, t.Buildings[1].SubscriptionAmps, t.Buildings[2].SubscriptionAmps, t.Buildings[3].SubscriptionAmps });
             Assert.AreEqual(60f, t.RequestMin); Assert.AreEqual(120f, t.RequestMax);
             Assert.AreEqual(30f, t.QuietMin); Assert.AreEqual(60f, t.QuietMax);

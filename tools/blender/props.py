@@ -278,13 +278,16 @@ def socket_20a():
     return m
 
 
+CLIPBOARD_LEAN_BACK = 8   # degrees (Prompt 13 A1); BuildingsSetup uses the same angle for the collider
+
+
 def clipboard_stand():
-    """The shift clipboard on its stand: the board's centre is 1.05 m up, leaning back 12 degrees, its face towards -z."""
+    """The shift clipboard on its stand: the board's centre is 1.05 m up, leaning back 8 degrees, its face towards -z."""
     m = Model("clipboard_stand")
     m.cyl(0.2, 0.04, (0, 0.02, 0.1), "steel_dark", segs=10)
     m.box((0.06, 0.96, 0.06), (0, 0.5, 0.13), "steel_dark")
     m.box((0.06, 0.06, 0.12), (0, 0.95, 0.09), "steel_dark")
-    tilt = (348, 0, 0)
+    tilt = (CLIPBOARD_LEAN_BACK, 0, 0)   # +x tips the top away from the player (-12 leaned forward: the text faced the ground)
     m.box((0.55, 0.75, 0.04), (0, 1.05, 0), "wood", rot=tilt, bevel=0.012)
     m.box((0.45, 0.6, 0.012), (0, 1.03, -0.026), "cream", rot=tilt)
     m.box((0.2, 0.08, 0.05), (0, 1.39, -0.085), "steel", rot=tilt, bevel=0.01)

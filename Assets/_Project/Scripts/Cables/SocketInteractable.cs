@@ -16,7 +16,7 @@ namespace PowerCutCrew.Cables
             get
             {
                 PowerSocket s = Socket;
-                if (s == null) { return null; }
+                if (s == null || s.Closed) { return null; }   // a vacant building: nothing to do here
                 if (LocalHolding.Holds("plug") && !s.Occupied) { return "cable.plug_in"; }
                 if (s.Occupied && LocalHolding.Item == null) { return "cable.unplug"; }
                 return null;
@@ -26,6 +26,7 @@ namespace PowerCutCrew.Cables
         public override bool IsAvailable(in InteractionContext context)
         {
             PowerSocket s = Socket;
+            if (s.Closed) { return false; }
             if (s.Occupied) { return !NetworkPhysicsItem.PlayerHoldsAnything(context.PlayerId); }
             NetworkPhysicsItem held = NetworkPhysicsItem.HeldBy(context.PlayerId);
             CableNet cable = held != null ? held.GetComponent<CableNet>() : null;

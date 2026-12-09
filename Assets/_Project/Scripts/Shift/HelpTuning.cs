@@ -23,9 +23,5 @@ namespace PowerCutCrew.Shift
         [Tooltip("The overheat tip appears above this heat (the generator stalls at 100).")]
         public float HeatWarn = 70f;
 
-        public TipSettings ToSettings()
-        {
-            return new TipSettings { TipSeconds = TipSeconds, GapSeconds = TipGapSeconds, FuelWarnFraction = FuelWarnFraction, HeatWarn = HeatWarn };
-        }
     }
 }

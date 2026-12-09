@@ -92,7 +92,7 @@ def _parapet(m, w, d, y, color, rebar_rng=None):
                             m.box((0.03, 0.9 + rebar_rng.random() * 0.5, 0.03), (cx + bx, y + 1.1, cz + bz), "rust", rot=(rebar_rng.uniform(-6, 6), 0, rebar_rng.uniform(-6, 6)))
 
 
-# ---------- the four gameplay buildings (4 x 4 m, heights from BuildingTuning) ----------
+# ---------- the seven gameplay buildings (4 x 4 m, heights from BuildingTuning) ----------
 
 GAMEPLAY = [
     # height, wall, awning, shutters
@@ -100,6 +100,10 @@ GAMEPLAY = [
     (6.4, "plaster_pink", "awning_green", "shutter_brown"),
     (4.8, "plaster_blue", "awning_yellow", "shutter_brown"),
     (8.0, "plaster_green", "awning_blue", "shutter_green"),
+    # the growing street (Prompt 13 D): vacant slots in Street_01 that open in later shifts
+    (5.2, "sand", "awning_red", "shutter_brown"),
+    (4.2, "concrete", "awning_blue", "shutter_green"),
+    (7.0, "plaster_pink", "awning_yellow", "shutter_green"),
 ]
 
 
@@ -169,7 +173,19 @@ def building_3():
     return _shop_building(3)
 
 
-for _f in (building_0, building_1, building_2, building_3):
+def building_4():
+    return _shop_building(4)
+
+
+def building_5():
+    return _shop_building(5)
+
+
+def building_6():
+    return _shop_building(6)
+
+
+for _f in (building_0, building_1, building_2, building_3, building_4, building_5, building_6):
     _f.view = (215.0, 12.0)
 
 
@@ -392,6 +408,6 @@ def manhole():
 
 
 MODELS = {
-    "Buildings": [building_0, building_1, building_2, building_3, block_a, block_b, block_c, block_d, block_e, block_f, minaret, corner_shop],
+    "Buildings": [building_0, building_1, building_2, building_3, building_4, building_5, building_6, block_a, block_b, block_c, block_d, block_e, block_f, minaret, corner_shop],
     "Street": [barber_pole, planter_box, skip_bin, barrier_wall, power_cabinet, manhole],
 }

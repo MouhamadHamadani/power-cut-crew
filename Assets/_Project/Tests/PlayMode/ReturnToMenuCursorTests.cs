@@ -65,7 +65,7 @@ namespace PowerCutCrew.Tests.PlayMode
             NetSession.EnsureExists().StartHost(ConnectionMode.Local, true);
             yield return Until(() => ShiftNet.Instance != null && ShiftNet.Instance.IsSpawned && Object.FindFirstObjectByType<ShiftHud>() != null && PauseMenu.Instance != null, 30f, "the street");
             yield return null;
-            Assert.AreEqual(CursorLockMode.Locked, Cursor.lockState, "playing: the cursor is locked (the test would prove nothing otherwise)");
+            Assert.IsTrue(HumanInput.ShouldLockCursor, "playing: the game wants the cursor locked (the test would prove nothing otherwise; Unity itself ignores a lock without window focus in batch runs)");
         }
 
         private static IEnumerator LeaveThroughThePauseMenu()

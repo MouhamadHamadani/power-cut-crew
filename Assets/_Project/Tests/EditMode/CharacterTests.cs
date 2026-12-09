@@ -140,7 +140,7 @@ namespace PowerCutCrew.Tests.EditMode
             Scene scene = EditorSceneManager.OpenScene(StreetSetup.Street, OpenSceneMode.Additive);
             try
             {
-                var count = new int[4];
+                var count = new int[7];
                 foreach (GameObject root in scene.GetRootGameObjects())
                 {
                     foreach (NeighborFigure n in root.GetComponentsInChildren<NeighborFigure>(true))
@@ -150,7 +150,7 @@ namespace PowerCutCrew.Tests.EditMode
                         Assert.Greater(n.transform.position.y, 2.5f, "neighbors are up on the building, out of the way");
                     }
                 }
-                for (int i = 0; i < 4; i++) { Assert.GreaterOrEqual(count[i], 1, $"building {i} has no neighbor"); }
+                for (int i = 0; i < 7; i++) { Assert.GreaterOrEqual(count[i], 1, $"building {i} has no neighbor"); }
             }
             finally { EditorSceneManager.CloseScene(scene, true); }
         }
@@ -164,7 +164,7 @@ namespace PowerCutCrew.Tests.EditMode
             try
             {
                 var figures = new List<NeighborFigure>();
-                var dress = new Transform[4];
+                var dress = new Transform[7];
                 foreach (GameObject root in scene.GetRootGameObjects())
                 {
                     figures.AddRange(root.GetComponentsInChildren<NeighborFigure>(true));
@@ -172,7 +172,7 @@ namespace PowerCutCrew.Tests.EditMode
                     probes.AddRange(NeighborSpots.AddProbes(root.transform));
                 }
                 Assert.IsNotEmpty(figures);
-                var count = new int[4];
+                var count = new int[7];
                 foreach (NeighborFigure n in figures)
                 {
                     count[n.Building]++;
@@ -186,7 +186,7 @@ namespace PowerCutCrew.Tests.EditMode
                     float angle = Vector3.Angle(Vector3.ProjectOnPlane(n.transform.forward, Vector3.up), street);
                     Assert.Less(angle, 60f, who + $" faces {angle:F0} degrees away from the street");
                 }
-                for (int i = 0; i < 4; i++) { Assert.GreaterOrEqual(count[i], 1, $"building {i} has no neighbor"); }
+                for (int i = 0; i < 7; i++) { Assert.GreaterOrEqual(count[i], 1, $"building {i} has no neighbor"); }
             }
             finally
             {

@@ -174,7 +174,7 @@ namespace PowerCutCrew.Cables
             float bestScore = float.MinValue;
             foreach (PowerSocket s in PowerSocket.All)
             {
-                if (s.Occupied) { continue; }
+                if (s.Occupied || s.Closed) { continue; }
                 // prefer the hungry sockets (they overload the generator), with some randomness
                 float score = s.Id * 0.5f + R() * 3f;
                 if (score > bestScore) { bestScore = score; best = s; }
@@ -324,7 +324,7 @@ namespace PowerCutCrew.Cables
         {
             NetworkPhysicsItem held = BotBrain.HeldByMe();
             if (held == null || held.Kind != "plug") { return true; }
-            if (_targetSocket == null || _targetSocket.Occupied) { PickSocket(); if (_targetSocket == null) { f.Drop = true; return true; } }
+            if (_targetSocket == null || _targetSocket.Occupied || _targetSocket.Closed) { PickSocket(); if (_targetSocket == null) { f.Drop = true; return true; } }
             Transform sock = _targetSocket.transform;
             Vector3 stand = sock.position + Flat(sock.forward).normalized * 1.5f;
             if (Approach(me, stand, _targetSocket.PlugPoint.position, ref f, dt)) { PressInteract(ref f, 0.8f); }

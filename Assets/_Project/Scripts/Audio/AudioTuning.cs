@@ -14,7 +14,7 @@ namespace PowerCutCrew.Audio
             get
             {
                 if (_instance == null) { _instance = Resources.Load<AudioTuning>("AudioTuning"); }
-                if (_instance == null) { _instance = CreateInstance<AudioTuning>(); }   // a project without the asset still runs on the defaults
+                if (_instance == null) { _instance = Fallback<AudioTuning>(); }   // a project without the asset still runs on the defaults
                 return _instance;
             }
         }

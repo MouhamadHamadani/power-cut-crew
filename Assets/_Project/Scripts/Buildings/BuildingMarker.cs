@@ -84,8 +84,10 @@ namespace PowerCutCrew.Buildings
             }
         }
 
-        public void Show(MarkerState state, float amps, bool spiking, string nameKey)
+        /// <summary>The building's mood and what it asks for. <paramref name="cooldownLeft"/> (seconds, -1 for none): an Angry building shows how long it sits out instead of its amps.</summary>
+        public void Show(MarkerState state, float amps, bool spiking, string nameKey, float cooldownLeft = -1f, int growthPercent = 0)
         {
+            if (_ui != null) { _ui.SetGrowth(growthPercent); }
             _hidden = false;
             if (_ui == null) { _state = state; return; }
             if (state != _state)
@@ -93,11 +95,21 @@ namespace PowerCutCrew.Buildings
                 _state = state;
                 _ui.SetState((int)state);
             }
-            if (!Mathf.Approximately(amps, _shownAmps))
+            // an Angry building on cooldown shows the seconds it has left (a small timer in the amps slot); otherwise the amps it asks for
+            float key = cooldownLeft > 0f ? -Mathf.Ceil(cooldownLeft) : amps;
+            if (!Mathf.Approximately(key, _shownAmps))
             {
-                _shownAmps = amps;
-                float shown = amps;
-                _ui.AmpsText.Format = text => string.Format(CultureInfo.InvariantCulture, text, shown.ToString("0.#", CultureInfo.InvariantCulture));
+                _shownAmps = key;
+                if (cooldownLeft > 0f)
+                {
+                    string seconds = Mathf.CeilToInt(cooldownLeft).ToString(CultureInfo.InvariantCulture);
+                    _ui.AmpsText.Format = text => seconds + " " + CooldownUnit();
+                }
+                else
+                {
+                    float shown = amps;
+                    _ui.AmpsText.Format = text => string.Format(CultureInfo.InvariantCulture, text, shown.ToString("0.0", CultureInfo.InvariantCulture));   // one decimal: 5.2 A in shift 2
+                }
                 _ui.AmpsText.Refresh();
             }
             if (nameKey != _shownName)
@@ -106,6 +118,12 @@ namespace PowerCutCrew.Buildings
                 _ui.NameText.SetKey(nameKey);
             }
             _ui.SetSpike(spiking, BuildingTuning.Instance.SpikeMultiplier);
+        }
+
+        private static string CooldownUnit()
+        {
+            var locale = UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale;
+            return locale != null && locale.Identifier.Code == "ar" ? "ث" : "s";
         }
 
         private void Update()

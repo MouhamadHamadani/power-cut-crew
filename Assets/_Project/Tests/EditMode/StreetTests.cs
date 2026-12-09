@@ -63,14 +63,30 @@ namespace PowerCutCrew.Tests.EditMode
             Layout dressed = Read(StreetSetup.Street, out Scene dressedScene);
             try
             {
+                // the grey box keeps its four; the dressed street has the same four, where they were, and the three slots of the growing street (Prompt 13 D)
                 Assert.AreEqual(4, grey.Sockets.Count);
-                Assert.AreEqual(grey.Sockets.Count, dressed.Sockets.Count);
+                Assert.AreEqual(4 + StreetSetup.GrowingSlots.Length, dressed.Sockets.Count);
                 for (int i = 0; i < grey.Sockets.Count; i++)
                 {
                     Assert.Less(Vector3.Distance(grey.Sockets[i], dressed.Sockets[i]), 0.0001f, $"socket {i} moved");
                     Assert.Less(Quaternion.Angle(grey.SocketRotations[i], dressed.SocketRotations[i]), 0.01f, $"socket {i} turned");
+                }
+                for (int i = 0; i < dressed.Sockets.Count; i++)
+                {
                     float reach = Vector3.Distance(dressed.Generator, dressed.Sockets[i]);
                     Assert.That(reach, Is.InRange(4.5f, 11.5f), $"socket {i} is {reach:F1} m from the generator");
+                    if (i < 4) { continue; }
+                    // a new slot is 4 to 11.5 m from both outlets (0.66 m either side of the generator) and faces it
+                    foreach (float side in new[] { -0.66f, 0.66f })
+                    {
+                        Vector3 outlet = dressed.Generator + new Vector3(side, 0f, 0f);
+                        float d = Vector3.Distance(new Vector3(outlet.x, 0f, outlet.z), new Vector3(dressed.Sockets[i].x, 0f, dressed.Sockets[i].z));
+                        Assert.That(d, Is.InRange(4f, 11.5f), $"socket {i} is {d:F2} m from an outlet");
+                    }
+                    Vector3 toGenerator = dressed.Generator - dressed.Sockets[i];
+                    toGenerator.y = 0f;
+                    Assert.Less(Vector3.Angle(dressed.SocketRotations[i] * Vector3.forward, toGenerator), 0.5f, $"socket {i} faces the generator");
+                    for (int j = 0; j < i; j++) { Assert.Greater(Vector3.Distance(dressed.Sockets[i], dressed.Sockets[j]), 4f, $"sockets {j} and {i} are apart"); }
                 }
                 Assert.AreEqual(grey.Generator, dressed.Generator);
                 Assert.AreEqual(grey.Drum, dressed.Drum);
@@ -117,7 +133,7 @@ namespace PowerCutCrew.Tests.EditMode
                     }
                 }
                 Assert.AreEqual(0, solidTooClose, "nothing solid is added where the cables reach");
-                Assert.AreEqual(4, dresses.Count);
+                Assert.AreEqual(7, dresses.Count, "four gameplay buildings and three slots of the growing street");
                 BuildingEntry[] entries = BuildingTuning.Instance.Buildings;
                 foreach (BuildingDress d in dresses)
                 {
@@ -153,10 +169,10 @@ namespace PowerCutCrew.Tests.EditMode
                     Assert.IsNotNull(l.Light);
                     Assert.AreEqual(LightShadows.None, l.Light.shadows);
                     if (l.Power == LightPower.Generator) { generator++; }
-                    if (l.Power == LightPower.Building) { building++; Assert.That(l.Building, Is.InRange(0, 3)); }
+                    if (l.Power == LightPower.Building) { building++; Assert.That(l.Building, Is.InRange(0, 6)); }
                 }
                 Assert.AreEqual(1, generator, "the generator's work lamp");
-                Assert.AreEqual(4, building, "one street lamp per gameplay building");
+                Assert.AreEqual(7, building, "one street lamp per gameplay building");
             }
             finally { EditorSceneManager.CloseScene(scene, true); }
         }

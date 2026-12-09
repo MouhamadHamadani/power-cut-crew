@@ -14,7 +14,7 @@ namespace PowerCutCrew.Street
             get
             {
                 if (_instance == null) { _instance = Resources.Load<StreetTuning>("StreetTuning"); }
-                if (_instance == null) { _instance = CreateInstance<StreetTuning>(); }
+                if (_instance == null) { _instance = Fallback<StreetTuning>(); }
                 return _instance;
             }
         }
@@ -22,6 +22,8 @@ namespace PowerCutCrew.Street
         [Header("Mood: mains on (lobby, summary) and the power cut")]
         public Color MainsAmbient = new Color(0.17f, 0.18f, 0.25f);
         public Color CutAmbient = new Color(0.055f, 0.07f, 0.12f);
+        [Tooltip("The ambient light never goes below this, so the street is dark in a power cut but never black (Prompt 13 B).")]
+        public Color MinAmbient = new Color(0.075f, 0.085f, 0.14f);
         [Tooltip("Added to the ambient light in the cut, scaled by the share of the buildings that have power.")]
         public Color PoweredAmbientBonus = new Color(0.07f, 0.05f, 0.02f);
         public float MainsMoon = 0.35f;

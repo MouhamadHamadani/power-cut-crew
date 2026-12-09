@@ -959,6 +959,310 @@ MonoBehaviour:
     m_Key: menu.solo_hint
     m_Metadata:
       m_Items: []
+  - m_Id: 17737340998868992
+    m_Key: bld.line.recovered.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17737341116309504
+    m_Key: bld.line.recovered.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17784921766453248
+    m_Key: fl.key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17784921829367808
+    m_Key: fl.hint.busy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17784921829367809
+    m_Key: fl.hint.dead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17784921829367810
+    m_Key: fl.hint.low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281144573952
+    m_Key: tut.skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488512
+    m_Key: tut.step.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488513
+    m_Key: tut.step.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488514
+    m_Key: tut.step.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488515
+    m_Key: tut.step.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488516
+    m_Key: tut.step.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488517
+    m_Key: tut.step.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488518
+    m_Key: tut.step.6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488519
+    m_Key: tut.step.7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488520
+    m_Key: tut.tip.sputter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488521
+    m_Key: tut.tip.belt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488522
+    m_Key: tut.tip.breaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488523
+    m_Key: tut.tip.fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488524
+    m_Key: tut.tip.angry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488525
+    m_Key: tut.tip.cablehot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488526
+    m_Key: tut.tip.newbuilding
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17786281207488527
+    m_Key: tut.tip.shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20676859900080128
+    m_Key: key.rightclick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244583780352
+    m_Key: bld.name.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860736
+    m_Key: bld.name.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860737
+    m_Key: bld.name.6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860738
+    m_Key: bld.growth_chip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860739
+    m_Key: shift.next.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860740
+    m_Key: shift.next.row
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860741
+    m_Key: shift.next.row_new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860742
+    m_Key: shift.next.badge_new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860743
+    m_Key: shift.next.total
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990244671860744
+    m_Key: shift.newbuilding
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990250627772416
+    m_Key: street.sign.10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990250627772417
+    m_Key: street.sign.11
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20990250627772418
+    m_Key: street.sign.12
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890803441664
+    m_Key: menu.howto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161920
+    m_Key: howto.page
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161921
+    m_Key: howto.previous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161922
+    m_Key: howto.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161923
+    m_Key: howto.replay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161924
+    m_Key: howto.replay_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161925
+    m_Key: howto.p1.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161926
+    m_Key: howto.p1.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161927
+    m_Key: howto.p1.c1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161928
+    m_Key: howto.p1.c2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161929
+    m_Key: howto.p1.c3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161930
+    m_Key: howto.p2.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161931
+    m_Key: howto.p2.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161932
+    m_Key: howto.p2.c1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161933
+    m_Key: howto.p2.c2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161934
+    m_Key: howto.p3.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161935
+    m_Key: howto.p3.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161936
+    m_Key: howto.p3.c1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161937
+    m_Key: howto.p3.c2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161938
+    m_Key: howto.p3.c3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161939
+    m_Key: howto.p4.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161940
+    m_Key: howto.p4.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161941
+    m_Key: howto.p4.c1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161942
+    m_Key: howto.p4.c2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161943
+    m_Key: howto.p4.c3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161944
+    m_Key: howto.p5.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161945
+    m_Key: howto.p5.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161946
+    m_Key: howto.p5.c1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161947
+    m_Key: howto.p5.c2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161948
+    m_Key: howto.p6.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161949
+    m_Key: howto.p6.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161950
+    m_Key: howto.p6.c1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161951
+    m_Key: howto.p6.c2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161952
+    m_Key: howto.p6.c3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161953
+    m_Key: howto.p6.c4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161954
+    m_Key: howto.p7.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161955
+    m_Key: howto.p7.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161956
+    m_Key: howto.p7.c1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21094890862161957
+    m_Key: howto.p7.c2
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

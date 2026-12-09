@@ -61,12 +61,16 @@ namespace PowerCutCrew.Audio
             MomentRecorder.MarkedMoment += OnMoment;
             NetworkPhysicsItem.HeldChanged += OnHeldChanged;
             Hazards.HazardNet.Spilled += OnSpilled;
+            FlashlightState.Clicked += OnFlashlightClicked;
+            FlashlightState.Died += OnFlashlightDied;
             Hazards.HazardNet.Ignited += OnIgnited;
             Hazards.HazardNet.Stumbled += OnStumbled;
             ShiftNet.EventChanged += OnEventChanged;
             ShiftNet.BonusPaid += OnBonusPaid;
         }
 
+        private void OnFlashlightClicked(bool on) => _audio.Play(SoundId.FlashlightClick);
+        private void OnFlashlightDied() => _audio.Play(SoundId.FlashlightDying);
         private void OnSpilled(Vector3 at) => _audio.Play(SoundId.FuelSplash, at);
         private void OnIgnited(Vector3 at) => _audio.Play(SoundId.FireIgnite, at);
         private void OnStumbled() => _audio.Play(SoundId.Bump, NetPlayer.Local != null ? NetPlayer.Local.transform.position : Vector3.zero);
@@ -119,6 +123,8 @@ namespace PowerCutCrew.Audio
             MomentRecorder.MarkedMoment -= OnMoment;
             NetworkPhysicsItem.HeldChanged -= OnHeldChanged;
             Hazards.HazardNet.Spilled -= OnSpilled;
+            FlashlightState.Clicked -= OnFlashlightClicked;
+            FlashlightState.Died -= OnFlashlightDied;
             Hazards.HazardNet.Ignited -= OnIgnited;
             Hazards.HazardNet.Stumbled -= OnStumbled;
             ShiftNet.EventChanged -= OnEventChanged;

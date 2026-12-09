@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7bc11967449a0f499142be42af6192f, type: 3}
+  m_Name: HowToPlayPages
+  m_EditorClassIdentifier: PowerCutCrew.UI::PowerCutCrew.UI.HowToPlayPages
+  Pages:
+  - Picture: {fileID: 2800000, guid: 261bbf667ed37fd4f853e62b3c383546, type: 3}
+    TitleKey: howto.p1.title
+    BodyKey: howto.p1.body
+    Callouts:
+    - Key: howto.p1.c1
+      Target: {x: 0.5, y: 0.46}
+      Label: {x: 0.3, y: 0.4}
+    - Key: howto.p1.c2
+      Target: {x: 0.71, y: 0.52}
+      Label: {x: 0.8, y: 0.8}
+    - Key: howto.p1.c3
+      Target: {x: 0.33, y: 0.72}
+      Label: {x: 0.27, y: 0.9}
+  - Picture: {fileID: 2800000, guid: 8c43c29437cde404ebbf5e0cb0af34ea, type: 3}
+    TitleKey: howto.p2.title
+    BodyKey: howto.p2.body
+    Callouts:
+    - Key: howto.p2.c1
+      Target: {x: 0.53, y: 0.49}
+      Label: {x: 0.4, y: 0.8}
+    - Key: howto.p2.c2
+      Target: {x: 0.78, y: 0.28}
+      Label: {x: 0.52, y: 0.12}
+  - Picture: {fileID: 2800000, guid: bea999ef0cdd80b439779e254f6b8c74, type: 3}
+    TitleKey: howto.p3.title
+    BodyKey: howto.p3.body
+    Callouts:
+    - Key: howto.p3.c1
+      Target: {x: 0.53, y: 0.58}
+      Label: {x: 0.7, y: 0.82}
+    - Key: howto.p3.c2
+      Target: {x: 0.47, y: 0.65}
+      Label: {x: 0.36, y: 0.88}
+    - Key: howto.p3.c3
+      Target: {x: 0.2, y: 0.64}
+      Label: {x: 0.2, y: 0.42}
+  - Picture: {fileID: 2800000, guid: f37f0ede7a3ea004286358d9a2046f10, type: 3}
+    TitleKey: howto.p4.title
+    BodyKey: howto.p4.body
+    Callouts:
+    - Key: howto.p4.c1
+      Target: {x: 0.4, y: 0.26}
+      Label: {x: 0.2, y: 0.16}
+    - Key: howto.p4.c2
+      Target: {x: 0.53, y: 0.68}
+      Label: {x: 0.27, y: 0.74}
+    - Key: howto.p4.c3
+      Target: {x: 0.545, y: 0.58}
+      Label: {x: 0.78, y: 0.6}
+  - Picture: {fileID: 2800000, guid: 1c488c82549f88f4991630b8f0b46976, type: 3}
+    TitleKey: howto.p5.title
+    BodyKey: howto.p5.body
+    Callouts:
+    - Key: howto.p5.c1
+      Target: {x: 0.36, y: 0.32}
+      Label: {x: 0.3, y: 0.88}
+    - Key: howto.p5.c2
+      Target: {x: 0.65, y: 0.38}
+      Label: {x: 0.72, y: 0.7}
+  - Picture: {fileID: 2800000, guid: 6b3b2fa26349cb641913fd8ad4086400, type: 3}
+    TitleKey: howto.p6.title
+    BodyKey: howto.p6.body
+    Callouts:
+    - Key: howto.p6.c1
+      Target: {x: 0.37, y: 0.59}
+      Label: {x: 0.18, y: 0.75}
+    - Key: howto.p6.c2
+      Target: {x: 0.645, y: 0.47}
+      Label: {x: 0.8, y: 0.7}
+    - Key: howto.p6.c3
+      Target: {x: 0.668, y: 0.4}
+      Label: {x: 0.72, y: 0.18}
+    - Key: howto.p6.c4
+      Target: {x: 0.4, y: 0.25}
+      Label: {x: 0.18, y: 0.4}
+  - Picture: {fileID: 2800000, guid: 4a9735ff4fb0aed4684100fbf9184863, type: 3}
+    TitleKey: howto.p7.title
+    BodyKey: howto.p7.body
+    Callouts:
+    - Key: howto.p7.c1
+      Target: {x: 0.594, y: 0.514}
+      Label: {x: 0.78, y: 0.8}
+    - Key: howto.p7.c2
+      Target: {x: 0.44, y: 0.17}
+      Label: {x: 0.2, y: 0.3}

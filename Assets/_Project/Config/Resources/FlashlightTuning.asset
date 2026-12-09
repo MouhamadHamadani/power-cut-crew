@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8012ce4f8f884f4d94866310bdb955a, type: 3}
+  m_Name: FlashlightTuning
+  m_EditorClassIdentifier: PowerCutCrew.Core::PowerCutCrew.Core.FlashlightTuning
+  DrainSeconds: 90
+  RechargeSlowdown: 1.5
+  FlickerBelow: 0.2
+  DeadLockSeconds: 3
+  MinChargeToSwitchOn: 0.1
+  AimMaxDistance: 14
+  SpotAngle: 55
+  Range: 18
+  Intensity: 25
+  MaxRemoteLights: 2

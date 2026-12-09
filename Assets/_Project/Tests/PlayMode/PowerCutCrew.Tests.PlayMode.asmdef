@@ -11,6 +11,7 @@
         "Unity.ResourceManager",
         "PowerCutCrew.Net",
         "Unity.Netcode.Runtime",
+        "Unity.Netcode.Components",
         "Unity.Collections",
         "Unity.Netcode.Runtime.Tests",
         "PowerCutCrew.Fuel",

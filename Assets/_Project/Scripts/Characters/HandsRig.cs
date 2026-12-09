@@ -22,6 +22,7 @@ namespace PowerCutCrew.Characters
         private Vector3 _lastPosition;
         private float _phase, _pullStart = -10f, _speed;
         private bool _looked;
+        private PlayerFlashlight _flash;
 
         /// <summary>What the hands are doing (tests and the screenshots read it).</summary>
         public string State { get; private set; } = "idle";
@@ -102,7 +103,7 @@ namespace PowerCutCrew.Characters
 
             NetworkPhysicsItem held = NetworkPhysicsItem.HeldByLocal();
             // a client holds a local copy in the hand; the host holds the item itself
-            Transform copy = held == null ? null : (held.HeldCopy != null ? held.HeldCopy.transform : (held.VisualRoot != null ? held.VisualRoot : held.transform));
+            Transform copy = held == null ? null : (held.HeldCopy != null ? held.HeldCopy.transform : (held.VisualRoot != null ? held.VisualRoot : (held.Body != null ? held.Body.transform : held.transform)));   // the plug's item root is not the plug: the body is
             Interactable focus = InteractionFocus.Current;
             float pull = (Time.time - _pullStart) / Mathf.Max(0.05f, t.PullSeconds);
             Vector3 left, right;
@@ -111,7 +112,7 @@ namespace PowerCutCrew.Characters
                 // the hands go to the thing in the hand: both for a can, the right one for a tool or a plug
                 State = "hold";
                 Vector3 item = transform.InverseTransformPoint(copy.position);
-                bool twoHands = held.Kind == "can" || held.Kind == "belt";
+                bool twoHands = held.CurrentHoldStyle == HoldStyle.TwoHand;   // the same style the avatar reads (HoldStyleTuning)
                 right = item + new Vector3(twoHands ? 0.17f : 0.03f, twoHands ? 0.02f : -0.03f, -0.12f);
                 left = twoHands ? item + new Vector3(-0.17f, 0.02f, -0.12f) : HandTarget(false, "idle", 0f, bob, t);
                 if (focus != null && focus.IsHold) { State = "press"; }
@@ -127,6 +128,23 @@ namespace PowerCutCrew.Characters
                 State = focus == null ? "idle" : (focus.IsHold ? "press" : "reach");
                 left = HandTarget(false, State, 0f, bob, t);
                 right = HandTarget(true, State, 0f, bob, t);
+            }
+            // the flashlight is in the left hand: it comes up, to the left of the view
+            if (_flash == null) { _flash = _player.GetComponentInChildren<PlayerFlashlight>(); }
+            if (_flash != null && _flash.Raise01 > 0.001f && !(copy != null && held.CurrentHoldStyle == HoldStyle.TwoHand))
+            {
+                left = Vector3.Lerp(left, new Vector3(-0.3f, -0.2f, 0.55f), _flash.Raise01);
+            }
+            // the hands follow the look pitch only in part (clamped, with a small lag): rest and reach poses turn against the view
+            if (copy == null)
+            {
+                Quaternion rel = Quaternion.Euler(_player.Controller.HandPitchRelative, 0f, 0f);
+                left = rel * left;
+                right = rel * right;
+            }
+            else if (!(held.CurrentHoldStyle == HoldStyle.TwoHand))
+            {
+                left = Quaternion.Euler(_player.Controller.HandPitchRelative, 0f, 0f) * left;
             }
             float k = 1f - Mathf.Exp(-t.HandFollowPerSecond * dt);
             _targetL = Vector3.Lerp(_targetL, left, k);

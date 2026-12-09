@@ -157,8 +157,14 @@ namespace PowerCutCrew.Buildings
             for (int k = 0; k < placed; k++)
             {
                 if (_slot[k] < 0) { continue; }
-                BuildingMarkerUI ui = _markers[_slot[k]].Ui;
+                BuildingMarker marker = _markers[_slot[k]];
+                BuildingMarkerUI ui = marker.Ui;
                 ui.SetPosition(_pos[k] / factor);
+                // never draw over a HUD panel (the generator's "10 / 10 A"): fade the marker where it would cover one
+                if (cam != null && PowerCutCrew.Core.ScreenAvoid.Covers(_pos[k], _size[k], cam))
+                {
+                    ui.SetAlpha(Mathf.Min(marker.State == MarkerState.Quiet ? t.QuietAlpha : 1f, t.HudOverlapAlpha));
+                }
                 // nudged far from its building: a thin line leads back to the anchor
                 float moved = (_pos[k].y - _anchor[k].y) / factor;
                 Vector2 toAnchor = (_anchor[k] - _pos[k]) / (factor * Mathf.Max(0.01f, _scale[k]));

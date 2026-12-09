@@ -8,7 +8,8 @@
         "PowerCutCrew.Buildings",
         "PowerCutCrew.Breakdowns",
         "PowerCutCrew.Cables",
-        "Unity.Netcode.Runtime"
+        "Unity.Netcode.Runtime",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

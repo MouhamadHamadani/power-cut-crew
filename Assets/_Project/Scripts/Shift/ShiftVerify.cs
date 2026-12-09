@@ -41,6 +41,14 @@ namespace PowerCutCrew.Shift
             return list;
         }
 
+        private static List<NetPlayer> Players()
+        {
+            var list = new List<NetPlayer>();
+            foreach (NetPlayer p in NetPlayer.ByClient.Values) { if (p != null && p.IsSpawned) { list.Add(p); } }
+            list.Sort((a, b) => a.OwnerClientId.CompareTo(b.OwnerClientId));
+            return list;
+        }
+
         private static string Bubble(BuildingNet b) => b.HasBubble ? b.BubbleKey : "-";
 
         private static string BuildReport()
@@ -53,8 +61,23 @@ namespace PowerCutCrew.Shift
                 ShiftSummaryData s = shift.Summary;
                 sb.Append($";sum={s.BreakdownsFixed},{F(s.AvgFixSeconds)},{F(s.UptimePercent)},{s.CablesMelted}");
             }
+            sb.Append(";fl=");
+            foreach (NetPlayer pl in Players()) { sb.Append($"{pl.OwnerClientId}:{(pl.FlashlightOn ? 1 : 0)}|"); }
             sb.Append(";bld=");
-            foreach (BuildingNet b in Sorted()) { sb.Append($"{b.Index}:{b.Window}:{(b.Powered ? 1 : 0)}:{F(b.Happiness)}:{(b.Angry ? 1 : 0)}:{Bubble(b)}|"); }
+            foreach (BuildingNet b in Sorted()) { sb.Append($"{b.Index}:{b.Window}:{(b.Powered ? 1 : 0)}:{F(b.Happiness)}:{(b.Angry ? 1 : 0)}:{Bubble(b)}:{F(b.CooldownLeft)}:{Slot(b)}|"); }
+            sb.Append(";next=").Append(Next(shift));
+            return sb.ToString();
+        }
+
+        /// <summary>The growing street (Prompt 15 part 2): open or vacant, the amps the marker shows, the +4 % chip, the socket's cover.</summary>
+        private static string Slot(BuildingNet b) => $"{(b.Active ? 1 : 0)},{F(b.ShownAmps)},{b.GrowthPercent},{(b.Socket != null && b.Socket.Closed ? 1 : 0)}";
+
+        /// <summary>The Next shift rows the summary shows (empty outside the summary).</summary>
+        private static string Next(ShiftNet shift)
+        {
+            if (shift == null || shift.NextShift == null) { return ""; }
+            var sb = new StringBuilder();
+            foreach (NextShiftRow r in shift.NextShift) { sb.Append($"{r.Building},{r.CurrentTenths},{r.NextTenths},{(r.IsNew ? 1 : 0)}/"); }
             return sb.ToString();
         }
 
@@ -91,11 +114,22 @@ namespace PowerCutCrew.Shift
                 v.Field("sum.uptime", changing, sum[2] == F(h.UptimePercent), $"summary uptime {sum[2]} vs host {F(h.UptimePercent)}");
                 v.Field("sum.melted", changing, sum[3] == h.CablesMelted.ToString(CultureInfo.InvariantCulture), $"summary cables melted {sum[3]} vs host {h.CablesMelted}");
             }
+            foreach (string entry in Part(report, "fl").Split('|'))
+            {
+                string[] f = entry.Split(':');
+                if (f.Length != 2) { continue; }
+                ulong id = ulong.Parse(f[0], CultureInfo.InvariantCulture);
+                foreach (NetPlayer pl in Players())
+                {
+                    if (pl.OwnerClientId != id) { continue; }
+                    v.Field($"player{id}.flashlight", Changing($"player{id}.flashlight"), f[1] == (pl.FlashlightOn ? "1" : "0"), $"player {id} flashlight {f[1]} vs host {pl.FlashlightOn}");
+                }
+            }
             List<BuildingNet> mine = Sorted();
             foreach (string entry in Part(report, "bld").Split('|'))
             {
                 string[] f = entry.Split(':');
-                if (f.Length != 6) { continue; }
+                if (f.Length != 8) { continue; }
                 int index = int.Parse(f[0], CultureInfo.InvariantCulture);
                 BuildingNet b = mine.Find(x => x.Index == index);
                 if (b == null) { continue; }
@@ -104,8 +138,13 @@ namespace PowerCutCrew.Shift
                 v.Field($"bld{index}.powered", Changing($"bld{index}.powered"), f[2] == (b.Powered ? "1" : "0"), $"building {index} powered {f[2]} vs host {b.Powered}");
                 v.Field($"bld{index}.happiness", false, Mathf.Abs(happy - b.Happiness) <= HappinessTolerance, $"building {index} happiness {happy:F0} vs host {b.Happiness:F0}");
                 v.Field($"bld{index}.angry", Changing($"bld{index}.angry"), f[4] == (b.Angry ? "1" : "0"), $"building {index} angry {f[4]} vs host {b.Angry}");
+                float cooldown = float.Parse(f[6], CultureInfo.InvariantCulture);
+                v.Field($"bld{index}.cooldown", Changing($"bld{index}.angry"), Mathf.Abs(cooldown - b.CooldownLeft) <= 2f, $"building {index} angry cooldown {cooldown:F1} s vs host {b.CooldownLeft:F1} s");
                 v.Field($"bld{index}.bubble", Changing($"bld{index}.bubble"), f[5] == Bubble(b), $"building {index} bubble {f[5]} vs host {Bubble(b)}");
+                v.Field($"bld{index}.slot", Changing($"bld{index}.slot"), f[7] == Slot(b), $"building {index} slot (active, amps, growth, cover) {f[7]} vs host {Slot(b)}");
             }
+            string next = Part(report, "next");
+            v.Field("shift.next", Changing("shift.next"), next == Next(shift), $"next shift rows {next} vs host {Next(shift)}");
         }
 
         /// <summary>Host: note when each discrete value last changed, so a report is compared for the fields that have been quiet.</summary>
@@ -114,12 +153,15 @@ namespace PowerCutCrew.Shift
             ShiftNet shift = ShiftNet.Instance;
             if (shift == null || !shift.IsServer) { return; }
             Clock.Observe("shift.state", shift.State.ToString(), Time.time);
+            Clock.Observe("shift.next", Next(shift), Time.time);
+            foreach (NetPlayer pl in Players()) { Clock.Observe($"player{pl.OwnerClientId}.flashlight", pl.FlashlightOn.ToString(), Time.time); }
             foreach (BuildingNet b in Sorted())
             {
                 Clock.Observe($"bld{b.Index}.window", b.Window.ToString(), Time.time);
                 Clock.Observe($"bld{b.Index}.powered", b.Powered.ToString(), Time.time);
                 Clock.Observe($"bld{b.Index}.angry", b.Angry.ToString(), Time.time);
                 Clock.Observe($"bld{b.Index}.bubble", Bubble(b), Time.time);
+                Clock.Observe($"bld{b.Index}.slot", Slot(b), Time.time);
             }
         }
     }

@@ -70,6 +70,7 @@ MonoBehaviour:
     rgba: 4280187632
   - serializedVersion: 2
     rgba: 4279174917
+  IdleGlow: 0.22
   TierRadius:
   - 0.7
   - 1

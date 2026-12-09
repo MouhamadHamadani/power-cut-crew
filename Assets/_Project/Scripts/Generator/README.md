@@ -1,6 +1,6 @@
 # PowerCutCrew.Generator
 
-Fuel, load (amps), heat, overload and the breakdown hooks of the generator.
+Fuel, load (amps), heat, overload and the breakdown hooks of the generator. May reference `Core`, `Net`, `Fuel` and `Localization`; nearly every gameplay assembly references it (not `Economy`, `UI`, `Menu`).
 
 - `GeneratorModel` (plain C#): pull-cord odds, fuel burn, load, heat, overheat. Breakdown hooks (Prompt 07): `OutputDip` (the engine coughs: nothing delivered or drawn, `OutputLive` is false), `CoolingBroken` + `BrokenCoolingExtraHeat` (no cooling, extra heat while running). Both are off by default, so nothing changes without the breakdowns.
 - `PowerGrid` (plain C#): which outlet feeds which socket and the draw of each. A tripped outlet (`SetTripped`) delivers no power: its socket is unfed and its draw is not part of `Load`; `LoadIfNothingTripped` is what the breaker reset compares with the rating. `IsConnected` says a cable runs to a socket whether or not the outlet is live.

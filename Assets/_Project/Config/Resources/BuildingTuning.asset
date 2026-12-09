@@ -27,6 +27,8 @@ MonoBehaviour:
   FallPerSecond: 1
   RatePerAmpPerMinute: 10
   UnpoweredLineSeconds: 10
+  AngryCooldownSeconds: 25
+  RecoveredHappiness: 50
   BubbleSeconds: 3
   MarkerAnchorAboveRoof: 1.2
   MarkerAnchorFront: 2
@@ -34,6 +36,7 @@ MonoBehaviour:
   FarDistance: 55
   FarScale: 0.85
   QuietAlpha: 0.75
+  HudOverlapAlpha: 0.12
   ScreenMargin: 70
   CompactInset: 90
   CompactReach: 115
@@ -61,3 +64,15 @@ MonoBehaviour:
     SubscriptionAmps: 10
     SeedOffset: 53
     HeightMeters: 8
+  - NameKey: bld.name.4
+    SubscriptionAmps: 5
+    SeedOffset: 71
+    HeightMeters: 5.2
+  - NameKey: bld.name.5
+    SubscriptionAmps: 5
+    SeedOffset: 89
+    HeightMeters: 4.2
+  - NameKey: bld.name.6
+    SubscriptionAmps: 5
+    SeedOffset: 97
+    HeightMeters: 7

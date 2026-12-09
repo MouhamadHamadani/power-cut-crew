@@ -249,7 +249,7 @@ namespace PowerCutCrew.Tests.EditMode
             var run = new RunModel(RunSettings.Defaults);
             Assert.AreEqual(5, run.Length);
             Assert.AreEqual(1f, run.DemandScale(1), 0.0001f);
-            Assert.AreEqual(1.32f, run.DemandScale(5), 0.0001f, "+8 % a shift");
+            Assert.AreEqual(1.1699f, run.DemandScale(5), 0.001f, "+4 % a shift, compounding");
             Assert.AreEqual(new[] { 0, 0, 1, 1, 2 }, new[] { run.ExtraRequests(1), run.ExtraRequests(2), run.ExtraRequests(3), run.ExtraRequests(4), run.ExtraRequests(5) },
                 "one more building may ask at the same time every second shift");
             float[] uptime = { 40f, 75f, 20f, 60f, 55f };
@@ -328,7 +328,7 @@ namespace PowerCutCrew.Tests.EditMode
         [Test]
         public void TheVersionIsBeta01_InThePlayerSettingsToo()
         {
-            Assert.AreEqual("Beta 0.1", BuildInfo.Version);
+            Assert.AreEqual("Beta 0.2", BuildInfo.Version);
             Assert.AreEqual(BuildInfo.Version, PlayerSettings.bundleVersion, "the handshake compares Application.version");
         }
 

@@ -28,7 +28,7 @@ namespace PowerCutCrew.Buildings
             var found = new List<BuildingNet>();
             foreach (BuildingNet b in BuildingNet.All)
             {
-                if (b != null && b.IsServer && b.Model != null) { found.Add(b); }
+                if (b != null && b.IsServer && b.Model != null && b.Active) { found.Add(b); }   // a vacant slot sits the shift out
             }
             found.Sort((a, b) => a.Index.CompareTo(b.Index));
             foreach (BuildingNet b in found)
@@ -129,6 +129,7 @@ namespace PowerCutCrew.Buildings
             if ((e & BuildingEvent.SpikeStarted) != 0) { NetMetrics.Count("spikes"); }
             if ((e & BuildingEvent.BecameAngry) != 0) { NetMetrics.Count("angryBuildings"); }
             // one line at a time per building: the most important trigger wins
+            if ((e & BuildingEvent.Recovered) != 0) { NetMetrics.Count("recoveredBuildings"); b.HostShowBubble(BubbleTrigger.Recovered, _rng); return; }
             if ((e & BuildingEvent.BecameAngry) != 0) { b.HostShowBubble(BubbleTrigger.Angry, _rng); }
             else if ((e & BuildingEvent.SpikeStarted) != 0) { b.HostShowBubble(BubbleTrigger.Spike, _rng); }
             else if ((e & BuildingEvent.UnpoweredLong) != 0) { b.HostShowBubble(BubbleTrigger.Unpowered, _rng); }

@@ -9,6 +9,9 @@ namespace PowerCutCrew.Cables
     {
         [SerializeField] private int _outlet;
 
+        /// <summary>The generator outlet whose plug this reel gives.</summary>
+        public int Outlet => _outlet;
+
         public override string CurrentPromptKey
         {
             get

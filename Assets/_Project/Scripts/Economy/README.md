@@ -1,6 +1,6 @@
 # PowerCutCrew.Economy
 
-The session wallet and the upgrade shop. May reference `Core` (and `Net` for the network object); `Shift` and `Editor` reference it, the systems that use the levels do not.
+The session wallet and the upgrade shop. May reference `Core` (and `Net` for the network object); `Shift`, `Audio`, `Vfx` and `Editor` reference it, the systems that use the levels do not.
 
 - `Wallet` (plain C#): the crew's money for the session, host only; never negative.
 - `UpgradeModel` (plain C#, unit tested): the eight upgrades (outlets, rating, tank, fan, one cable per outlet), their levels, prices, prerequisites (a cable needs its outlet) and what the levels come to (`OutletCount`, `RatedAmps`, `TankCapacity`, `CoolingFactor`, `CableAmps(outlet)`). `PurchaseResult` says why a purchase failed.

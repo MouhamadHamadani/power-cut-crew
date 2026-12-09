@@ -236,11 +236,18 @@ namespace PowerCutCrew.Cables
             else if (now == CableState.Snapped) { _snapSoundAt = Time.time + 0.25f; }
         }
 
-        /// <summary>Players walk through cables: their kinematic push capsule would fling the light rope and pop the plug out of its socket.</summary>
+        /// <summary>Players walk through cables: their kinematic push capsule would fling the light rope and pop the plug out of its socket, and the segment
+        /// hanging under a carried plug stopped its holder's CharacterController (Prompt 15: sprinting while looking up, `Seg29` blocked the walk at 88 %).</summary>
         private void IgnorePlayer(Collider push)
         {
             if (push == null || _colliders == null) { return; }
-            foreach (Collider rope in _colliders) { if (rope != null) { Physics.IgnoreCollision(rope, push); } }
+            CharacterController body = push.GetComponentInParent<CharacterController>();
+            foreach (Collider rope in _colliders)
+            {
+                if (rope == null) { continue; }
+                Physics.IgnoreCollision(rope, push);
+                if (body != null) { Physics.IgnoreCollision(rope, body); }
+            }
         }
 
         public override void OnNetworkDespawn()
@@ -733,7 +740,7 @@ namespace PowerCutCrew.Cables
         public bool HostPlugIn(PowerSocket socket)
         {
             GeneratorNet gen = GeneratorNet.Instance;
-            if (_model == null || _model.State != CableState.Held || socket.Occupied) { return false; }
+            if (_model == null || _model.State != CableState.Held || socket.Occupied || socket.Closed) { return false; }
             if (!gen.Grid.Connect(Outlet, socket.Id)) { return false; }
             _item.HostForceRelease();
             _item.Body.isKinematic = true;

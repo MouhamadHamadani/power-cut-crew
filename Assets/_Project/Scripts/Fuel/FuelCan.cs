@@ -10,7 +10,7 @@ namespace PowerCutCrew.Fuel
     /// quantised NetworkVariable at a low rate. A small bar on the can (also on the holder's local copy) shows the fill.
     /// </summary>
     [RequireComponent(typeof(NetworkPhysicsItem))]
-    public class FuelCan : NetworkBehaviour, IFuelContainerView
+    public class FuelCan : NetworkBehaviour, IFuelContainerView, IHoldStyleOverride
     {
         private readonly NetworkVariable<float> _fuel = new NetworkVariable<float>(0f);
         private readonly NetworkVariable<byte> _pour = new NetworkVariable<byte>(0);
@@ -26,6 +26,9 @@ namespace PowerCutCrew.Fuel
 
         /// <summary>Every machine: fuel is leaving this can right now (it is being poured), read from the synced amount.</summary>
         public bool Pouring => PourState != PourTarget.None;   // the host's pour state, not a guess from the amount (Prompt 12)
+
+        /// <summary>Pouring a can takes both hands (Prompt 13 A2): the hold style the arms and the item follow read it.</summary>
+        public bool TwoHandedNow => IsSpawned && Pouring;
 
         /// <summary>Every machine: fuel is going into this can right now (at the drum).</summary>
         public bool Filling => Time.time < _fillingUntil;

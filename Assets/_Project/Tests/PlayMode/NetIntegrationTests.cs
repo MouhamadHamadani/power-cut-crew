@@ -28,8 +28,8 @@ namespace PowerCutCrew.Tests.PlayMode
         private NetworkObject _hostDrum;
         private BuildingsCatalog _buildings;
         private NetworkObject _hostManager;
-        private readonly NetworkObject[] _hostBuildings = new NetworkObject[4];
-        private readonly NetworkObject[] _hostSockets = new NetworkObject[4];
+        private readonly NetworkObject[] _hostBuildings = new NetworkObject[7];
+        private readonly NetworkObject[] _hostSockets = new NetworkObject[7];
 
         protected override int NumberOfClients => 2;
 
@@ -41,19 +41,8 @@ namespace PowerCutCrew.Tests.PlayMode
             _net = AssetDatabase.LoadAssetAtPath<NetPrefabCatalog>("Assets/_Project/Config/NetPrefabCatalog.asset");
             _loop = Resources.Load<CoreLoopCatalog>("CoreLoopCatalog");
             _buildings = Resources.Load<BuildingsCatalog>("BuildingsCatalog");
-            var nms = new System.Collections.Generic.List<NetworkManager> { m_ServerNetworkManager };
-            nms.AddRange(m_ClientNetworkManagers);
-            foreach (NetworkManager nm in nms)
-            {
-                nm.AddNetworkPrefab(_net.Player.gameObject);
-                nm.AddNetworkPrefab(_net.Can.gameObject);
-                nm.AddNetworkPrefab(_loop.Generator.gameObject);
-                nm.AddNetworkPrefab(_loop.Drum.gameObject);
-                nm.AddNetworkPrefab(_loop.Socket.gameObject);
-                nm.AddNetworkPrefab(_loop.Cable.gameObject);
-                nm.AddNetworkPrefab(_buildings.Building.gameObject);
-                nm.AddNetworkPrefab(_buildings.ShiftManager.gameObject);
-            }
+            AddPrefabs(m_ServerNetworkManager);
+            foreach (NetworkManager nm in m_ClientNetworkManagers) { AddPrefabs(nm); }
             NetworkPhysicsItem.ResetStatics();
             _ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
             _ground.transform.position = new Vector3(0f, -0.5f, 0f);
@@ -61,6 +50,24 @@ namespace PowerCutCrew.Tests.PlayMode
             _registry = new GameObject("HoldRegistry");
             _registry.AddComponent<HoldRegistry>();
             CableNet.RespawnRequested += OnRespawn;
+        }
+
+        private void AddPrefabs(NetworkManager nm)
+        {
+            nm.AddNetworkPrefab(_net.Player.gameObject);
+            nm.AddNetworkPrefab(_net.Can.gameObject);
+            nm.AddNetworkPrefab(_loop.Generator.gameObject);
+            nm.AddNetworkPrefab(_loop.Drum.gameObject);
+            nm.AddNetworkPrefab(_loop.Socket.gameObject);
+            nm.AddNetworkPrefab(_loop.Cable.gameObject);
+            nm.AddNetworkPrefab(_buildings.Building.gameObject);
+            nm.AddNetworkPrefab(_buildings.ShiftManager.gameObject);
+        }
+
+        protected override void OnNewClientCreated(NetworkManager networkManager)
+        {
+            AddPrefabs(networkManager);
+            base.OnNewClientCreated(networkManager);
         }
 
         protected override IEnumerator OnTearDown()
@@ -367,24 +374,32 @@ namespace PowerCutCrew.Tests.PlayMode
             SetTuning(c);
         }
 
-        private IEnumerator SpawnShiftWorld(float shiftSeconds = 10f)
+        /// <summary>
+        /// The shift world with 4 slots (sockets in a row) or 7, the growing street (socket 0 where it always is, the others round the generator 5.4 m out,
+        /// all in reach of one cable).
+        /// </summary>
+        private IEnumerator SpawnShiftWorld(float shiftSeconds = 10f, int slots = 4)
         {
             UseFastTuning(shiftSeconds);
             yield return SpawnWorld();
             _hostSockets[0] = _hostSocket;
-            for (int i = 1; i < 4; i++)
+            Vector3 generatorAt = _hostGenerator.transform.position;
+            Vector3 first = _hostSocket.transform.position - generatorAt;
+            for (int i = 1; i < slots; i++)
             {
-                _hostSockets[i] = SpawnAt(_loop.Socket, new Vector3(5f + 4f * i, 1f, 8f));
+                Vector3 at = slots == 4 ? new Vector3(5f + 4f * i, 1f, 8f) : generatorAt + Quaternion.Euler(0f, -360f / slots * i, 0f) * first;
+                _hostSockets[i] = SpawnAt(_loop.Socket, at);
                 _hostSockets[i].GetComponent<PowerSocket>().ServerInit(i, 5f);
             }
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < slots; i++)
             {
                 _hostBuildings[i] = SpawnAt(_buildings.Building, new Vector3(5f + 4f * i, 0f, 12f));
                 _hostBuildings[i].GetComponent<BuildingNet>().ServerInit(i);
             }
             _hostManager = SpawnAt(_buildings.ShiftManager, new Vector3(0f, 0f, 3f));
+            int last = slots - 1;
             yield return WaitForConditionOrTimeOut(() => Mirror(A, _hostManager) != null && Mirror(B, _hostManager) != null
-                && Mirror(A, _hostBuildings[3]) != null && Mirror(B, _hostBuildings[3]) != null && Mirror(A, _hostSockets[3]) != null);
+                && Mirror(A, _hostBuildings[last]) != null && Mirror(B, _hostBuildings[last]) != null && Mirror(A, _hostSockets[last]) != null && Mirror(B, _hostSockets[last]) != null);
             AssertOnTimeout("the shift world did not reach the clients");
         }
 
@@ -506,6 +521,107 @@ namespace PowerCutCrew.Tests.PlayMode
             }
         }
 
+        // ---------- the growing street (Prompt 15 part 2) ----------
+
+        private static void AssertSlots(string who, System.Func<int, BuildingNet> building, System.Func<int, PowerSocket> socket, int open)
+        {
+            for (int i = 0; i < 7; i++)
+            {
+                Assert.AreEqual(i < open, building(i).Active, $"{who}: building {i} active");
+                Assert.AreEqual(i >= open, socket(i).Closed, $"{who}: socket {i} covered");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator GrowingStreet_VacantSlotsAndTheNextShift_ReachEveryPeer_AndALateJoiner()
+        {
+            yield return SpawnShiftWorld(shiftSeconds: 6f, slots: 7);
+            yield return new WaitForSeconds(0.4f);
+            ShiftNet host = ShiftOn(null);
+            BuildingSchedule schedule = host.Schedule;
+            Assert.IsNotNull(schedule, "the host rolled the street");
+            Assert.AreEqual(4, schedule.CountFor(1));
+            foreach (NetworkManager nm in new NetworkManager[] { null, A, B })
+            {
+                AssertSlots(nm == null ? "host" : nm == A ? "A" : "B", i => BuildingOn(nm, i), i => nm == null ? _hostSockets[i].GetComponent<PowerSocket>() : Find<PowerSocket>(nm, _hostSockets[i]), 4);
+            }
+
+            host.HostStart();
+            yield return WaitForConditionOrTimeOut(() => host.State == ShiftState.Summary && ShiftOn(A).State == ShiftState.Summary, new TimeoutHelper(30f));
+            AssertOnTimeout("the first shift did not end");
+            yield return WaitForConditionOrTimeOut(() => host.NextShift.Count > 0 && ShiftOn(A).NextShift.Count == host.NextShift.Count);
+            AssertOnTimeout("the next shift did not reach client A");
+            Assert.AreEqual(schedule.CountFor(2), host.NextShift.Count);
+            int newOnes = 0;
+            foreach (NextShiftRow r in host.NextShift)
+            {
+                if (r.IsNew) { newOnes++; Assert.AreEqual(4, (int)r.Building, "slot 4 opens first"); continue; }
+                Assert.AreEqual(schedule.AmpsOf(r.Building) * 1.04f, r.NextAmps, 0.051f, $"building {r.Building} grows 4 %");
+            }
+            Assert.AreEqual(1, newOnes);
+
+            // somebody joins during the summary: the slots, the covers and the next shift are all there
+            CreateAndStartNewClient();
+            NetworkManager late = m_ClientNetworkManagers[m_ClientNetworkManagers.Length - 1];
+            yield return WaitForConditionOrTimeOut(() => late.IsConnectedClient && Mirror(late, _hostManager) != null && Mirror(late, _hostBuildings[6]) != null && Mirror(late, _hostSockets[6]) != null);
+            AssertOnTimeout("the late joiner did not get the street");
+            yield return WaitForConditionOrTimeOut(() => ShiftOn(late).NextShift.Count == host.NextShift.Count);
+            AssertOnTimeout("the late joiner did not get the next shift");
+            for (int i = 0; i < host.NextShift.Count; i++) { Assert.IsTrue(host.NextShift[i].Equals(ShiftOn(late).NextShift[i]), $"row {i}"); }
+            AssertSlots("late", i => BuildingOn(late, i), i => Find<PowerSocket>(late, _hostSockets[i]), 4);
+
+            // the next shift: slot 4 opens on every peer, everybody else's amps grow, the new building is flagged
+            Assert.IsTrue(host.HostAnotherShift());
+            yield return WaitForConditionOrTimeOut(() => ShiftOn(late).State == ShiftState.Lobby && BuildingOn(late, 4).Active && BuildingOn(B, 4).Active);
+            AssertOnTimeout("slot 4 did not open on every peer");
+            foreach (NetworkManager nm in new[] { A, B, late })
+            {
+                AssertSlots("shift 2", i => BuildingOn(nm, i), i => Find<PowerSocket>(nm, _hostSockets[i]), 5);
+                Assert.AreEqual(1 << 4, ShiftOn(nm).NewBuildingsMask);
+                Assert.AreEqual(0, ShiftOn(nm).NextShift.Count, "the preview is gone once the summary is");
+                Assert.AreEqual(schedule.AmpsOf(0) * 1.04f, BuildingOn(nm, 0).ShownAmps, 0.01f);
+                Assert.AreEqual(schedule.AmpsOf(4) * 1.04f, BuildingOn(nm, 4).ShownAmps, 0.01f);
+            }
+        }
+
+        /// <summary>More buildings than outlets is intended: one cable goes into every socket in turn, out again, and on to the next; a covered socket refuses it.</summary>
+        [UnityTest]
+        public IEnumerator OneCable_PlugsIntoEverySocket_UnplugsAndMovesOn_AndACoveredSocketRefusesIt()
+        {
+            yield return SpawnShiftWorld(slots: 7);
+            yield return new WaitForSeconds(0.3f);
+            yield return TakePlug(A, 0);
+            NetPlayer pa = PlayerOf(A);
+            CableNet cable = CableNet.ForOutlet(0);
+
+            // slot 5 is still vacant: its covered socket refuses the plug
+            PowerSocket covered = _hostSockets[5].GetComponent<PowerSocket>();
+            Assert.IsTrue(covered.Closed);
+            MoveHandTo(pa, covered.PlugPoint.position);
+            yield return new WaitForSeconds(0.4f);
+            pa.RequestInteract(Find<SocketInteractable>(A, _hostSockets[5]));
+            yield return new WaitForSeconds(0.5f);
+            Assert.IsFalse(covered.Occupied, "a covered socket takes no plug");
+            Assert.AreEqual(A.LocalClientId, cable.Item.HolderClientId, "the plug stays in the hand");
+
+            // the rest of the run's slots open (as by shift 5), then every socket in turn
+            for (int i = 4; i < 7; i++) { BuildingOn(null, i).HostSetup(true, 5f, 1f); }
+            yield return WaitForConditionOrTimeOut(() => !Find<PowerSocket>(A, _hostSockets[6]).Closed);
+            AssertOnTimeout("the covers did not come off on client A");
+            for (int i = 0; i < 7; i++)
+            {
+                PowerSocket socket = _hostSockets[i].GetComponent<PowerSocket>();
+                MoveHandTo(pa, socket.PlugPoint.position);
+                yield return new WaitForSeconds(0.4f);
+                pa.RequestInteract(Find<SocketInteractable>(A, _hostSockets[i]));
+                yield return WaitForConditionOrTimeOut(() => socket.Occupied && Find<PowerSocket>(B, _hostSockets[i]).Occupied);
+                AssertOnTimeout($"the plug did not go into socket {i} (seen by B)");
+                pa.RequestInteract(Find<SocketInteractable>(A, _hostSockets[i]));
+                yield return WaitForConditionOrTimeOut(() => !socket.Occupied && !Find<PowerSocket>(B, _hostSockets[i]).Occupied && cable.Item.HolderClientId == A.LocalClientId);
+                AssertOnTimeout($"could not take the plug out of socket {i}");
+            }
+        }
+
         // ---------- grab / holder-leaves (the Prompt 03 tests; one NetcodeIntegrationTest fixture per editor session) ----------
 
         [UnityTest]
@@ -540,6 +656,26 @@ namespace PowerCutCrew.Tests.PlayMode
             clientPlayer.RequestDrop();
             yield return WaitForConditionOrTimeOut(() => !serverCan2.IsHeld && !clientCan.IsHeld);
             AssertOnTimeout("can was not released");
+        }
+
+        [UnityTest]
+        public IEnumerator HeldItem_SeenByTheOtherClient_SitsAtTheHoldersRightHandSocket()
+        {
+            yield return SpawnWorld();
+            NetworkObject canObj = SpawnAt(_net.Can, new Vector3(0f, 0.5f, 3f));
+            yield return WaitForConditionOrTimeOut(() => Mirror(A, canObj) != null && Mirror(B, canObj) != null);
+            AssertOnTimeout("can not spawned on clients");
+            NetPlayer playerA = PlayerOf(A);
+            Teleport(playerA, new Vector3(0f, 0f, 3f));
+            yield return Grab(A, Mirror(A, canObj).GetComponentInChildren<Interactable>(), Mirror(A, canObj).GetComponent<NetworkPhysicsItem>());
+            Assert.AreEqual(HoldStyle.OneHandRight, Mirror(B, canObj).GetComponent<NetworkPhysicsItem>().CurrentHoldStyle);
+
+            // client B reads the world position of the can A holds: the right-hand socket (Prompt 13 A2), not the midpoint of the hands
+            Transform socket = playerA.HandPoint(HoldStyle.OneHandRight);
+            Transform seenByB = Mirror(B, canObj).transform;
+            yield return WaitForConditionOrTimeOut(() => Vector3.Distance(seenByB.position, socket.position) < 0.06f);
+            AssertOnTimeout("B sees the can " + Vector3.Distance(seenByB.position, socket.position) * 100f + " cm from A's right-hand socket");
+            Assert.Greater(Vector3.Distance(socket.position, playerA.HandPoint(HoldStyle.TwoHand).position), 0.15f, "the sockets must differ, or the test proves nothing");
         }
 
         [UnityTest]

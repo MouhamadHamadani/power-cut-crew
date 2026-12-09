@@ -26,6 +26,8 @@ namespace PowerCutCrew.Cables
         [SerializeField] private GameObject[] _tierArt;
         [Tooltip("The soft halo round the lamp: on with the lamp.")]
         [SerializeField] private GameObject _halo;
+        [Tooltip("The cover over a vacant building's socket (shown while the socket is closed).")]
+        [SerializeField] private GameObject _cover;
 
         /// <summary>Every machine: show the socket model that fits this many amps (the smallest tier that carries them).</summary>
         public void ShowAmps(float amps)
@@ -44,12 +46,26 @@ namespace PowerCutCrew.Cables
         private readonly NetworkVariable<int> _id = new NetworkVariable<int>(-1);
         private readonly NetworkVariable<bool> _powered = new NetworkVariable<bool>(false);
         private readonly NetworkVariable<bool> _occupied = new NetworkVariable<bool>(false);
+        private readonly NetworkVariable<bool> _closed = new NetworkVariable<bool>(false);
 
         private CableNet _cable;
 
         public int Id => _id.Value;
         public bool Powered => _powered.Value;
         public bool Occupied => _occupied.Value;
+        /// <summary>The building behind it is vacant: the cover is on and no plug goes in.</summary>
+        public bool Closed => _closed.Value;
+
+        /// <summary>Host: the building behind it opened (false) or is vacant (true).</summary>
+        public void HostSetClosed(bool closed)
+        {
+            if (IsServer && _closed.Value != closed) { _closed.Value = closed; }
+        }
+
+        private void ApplyCover()
+        {
+            if (_cover != null && _cover.activeSelf != _closed.Value) { _cover.SetActive(_closed.Value); }
+        }
         public Transform PlugPoint => _plugPoint;
 
         private Rigidbody _anchorBody;
@@ -100,6 +116,8 @@ namespace PowerCutCrew.Cables
                 if (ById(Id) == this) { PoweredChanged?.Invoke(this, n); }
             };
             ApplyLamp();
+            _closed.OnValueChanged += (p, n) => ApplyCover();
+            ApplyCover();
         }
 
         public override void OnNetworkDespawn()

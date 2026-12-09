@@ -14,7 +14,7 @@ namespace PowerCutCrew.Hazards
             get
             {
                 if (_instance == null) { _instance = Resources.Load<HazardTuning>("HazardTuning"); }
-                if (_instance == null) { _instance = CreateInstance<HazardTuning>(); }
+                if (_instance == null) { _instance = Fallback<HazardTuning>(); }
                 return _instance;
             }
         }

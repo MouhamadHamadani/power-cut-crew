@@ -33,6 +33,14 @@ namespace PowerCutCrew.Net
         public const ulong NoHolder = ulong.MaxValue;
         private const int IgnoreRaycastLayer = 2;
 
+        /// <summary>
+        /// The layer of every item somebody holds (and of a plugged plug). Raycasts skip it, and every <see cref="PlayerController"/> excludes it from its own
+        /// collisions: what a player carries sits right in front of the body and used to block them (Prompt 14b). The item keeps colliding with the world,
+        /// the cables and the other items on this layer; it is back on its own layer the moment it is let go.
+        /// </summary>
+        public const int HeldLayer = IgnoreRaycastLayer;
+        private bool _raycastable = true;
+
         /// <summary>Host-side arbitration of who holds what (player id = client id).</summary>
         public static readonly InteractionArbiter Arbiter = new InteractionArbiter();
 
@@ -59,7 +67,8 @@ namespace PowerCutCrew.Net
         private readonly NetworkVariable<bool> _locked = new NetworkVariable<bool>(false);
 
         private Rigidbody _rb;
-        private Transform _follow;
+        private NetPlayer _followPlayer;
+        private IHoldStyleOverride _styleOverride;
         private ConfigurableJoint _holdJoint;
         private GameObject _heldCopy;
         private Coroutine _blend;
@@ -75,6 +84,17 @@ namespace PowerCutCrew.Net
         private float _netSpeed;
 
         public string Kind => _kind;
+
+        /// <summary>How this item sits in the hands right now: its kind's style from <see cref="HoldStyleTuning"/>, two-handed while it says so (a pouring can).</summary>
+        public HoldStyle CurrentHoldStyle
+        {
+            get
+            {
+                if (_styleOverride == null) { _styleOverride = GetComponent<IHoldStyleOverride>(); }
+                if (_styleOverride != null && _styleOverride.TwoHandedNow) { return HoldStyle.TwoHand; }
+                return HoldStyleTuning.Instance.StyleFor(_kind);
+            }
+        }
         public bool IgnoredByWanderBots => _ignoredByWanderBots;
         public ulong HolderClientId => _holder.Value;
         public bool IsHeld => _holder.Value != NoHolder;
@@ -153,8 +173,10 @@ namespace PowerCutCrew.Net
             _rb.isKinematic = !IsServer;
             _rb.interpolation = IsServer ? RigidbodyInterpolation.Interpolate : RigidbodyInterpolation.None;
             _lastNetPos = transform.position;
+            ApplyLayer();
             _holder.OnValueChanged += (previous, current) =>
             {
+                ApplyLayer();
                 // the host's copy speaks for the process when two network managers share it (tests)
                 if ((previous == NoHolder) != (current == NoHolder) && (IsServer || !NetworkManager.IsServer)) { HeldChanged?.Invoke(this, current != NoHolder); }
             };
@@ -194,7 +216,7 @@ namespace PowerCutCrew.Net
             }
             else
             {
-                _follow = player.HoldPoint;
+                _followPlayer = player;
                 _rb.isKinematic = true;
             }
             SetHolder((ulong)playerId);
@@ -257,7 +279,7 @@ namespace PowerCutCrew.Net
 
         private void Detach()
         {
-            _follow = null;
+            _followPlayer = null;
             if (_holdJoint != null) { Destroy(_holdJoint); _holdJoint = null; }
         }
 
@@ -349,10 +371,11 @@ namespace PowerCutCrew.Net
 
         private void FixedUpdate()
         {
-            if (IsSpawned && IsServer && _follow != null)
+            if (IsSpawned && IsServer && _followPlayer != null)
             {
-                _rb.MovePosition(_follow.position);
-                _rb.MoveRotation(_follow.rotation);
+                Transform follow = _followPlayer.HandPoint(CurrentHoldStyle);
+                _rb.MovePosition(follow.position);
+                _rb.MoveRotation(follow.rotation);
             }
         }
 
@@ -536,7 +559,14 @@ namespace PowerCutCrew.Net
         /// <summary>The holder's own held item must not block their interaction raycast (it sits in front of the camera).</summary>
         public void SetRaycastable(bool raycastable)
         {
-            int layer = raycastable ? _originalLayer : IgnoreRaycastLayer;
+            _raycastable = raycastable;
+            ApplyLayer();
+        }
+
+        /// <summary>Held by anybody, or asked not to be raycast: the held layer; otherwise the item's own layer.</summary>
+        private void ApplyLayer()
+        {
+            int layer = _raycastable && !IsHeld ? _originalLayer : HeldLayer;
             foreach (Collider c in GetComponentsInChildren<Collider>(true)) { c.gameObject.layer = layer; }
         }
 

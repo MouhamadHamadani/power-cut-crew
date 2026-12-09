@@ -9,7 +9,7 @@ namespace PowerCutCrew.Tests.EditMode
     public class LedgerTests
     {
         private const string Root = "Assets/_Project/";
-        private static readonly string[] Folders = { "Audio", "Art/Models", "Art/Textures", "Art/Brand", "Art/UI" };   // Brand and UI: Prompt 12
+        private static readonly string[] Folders = { "Audio", "Art/Models", "Art/Textures", "Art/Brand", "Art/UI", "Art/HowToPlay" };   // Brand and UI: Prompt 12; HowToPlay: Prompt 15
 
         private static List<string> Files()
         {

@@ -1,6 +1,6 @@
 # PowerCutCrew.Audio
 
-Sound on every machine, never networked: each machine plays its own sounds from the state it already has. Nothing references this assembly except the editor setup and the tests; it starts itself (`AudioManager.Create`, before the first scene).
+Sound on every machine, never networked: each machine plays its own sounds from the state it already has. Only `Menu` (the backdrop's sounds), `Editor` and the tests reference this assembly; it starts itself (`AudioManager.Create`, before the first scene).
 
 - `AudioManager`: a pool of `AudioTuning.MaxVoices` (24) one-shot sources behind a `VoiceLimiter` (a cue cannot repeat inside its minimum interval; when all voices are busy the one that ends soonest is taken over), one fading source per loop, the mixer volumes and the ducking (stingers and voice lines push the music down 6 dB).
 - `SoundCue` (clips, no-immediate-repeat pick through `ClipPicker`, volume / pitch jitter, bus, 2D / 3D, loop, ducks) and one `SoundLibrary` (`Config/Resources/SoundLibrary.asset`: `SoundId` to cue, the mixer and its five groups). `AudioTuning` (`Config/Resources`) has every number.
