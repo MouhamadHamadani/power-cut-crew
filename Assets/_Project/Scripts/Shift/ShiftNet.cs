@@ -666,6 +666,9 @@ namespace PowerCutCrew.Shift
             }
             Debug.Log($"[Shift] start state: money {_money.Value}, happiness {happy}, bubbles {bubbles}, held items {held}{breakdownState}");
             Debug.Log($"[Shift] the power cut begins ({_model.Duration:F0} s, {_director.Buildings.Count} buildings)");
+            int active = 0;
+            foreach (BuildingNet b in BuildingNet.All) { if (b != null && b.IsServer && b.Active) { active++; } }
+            PerfLog.Context = $"shift {_shiftsStarted}, {active} buildings";
         }
 
         private void EndShift()
@@ -712,6 +715,7 @@ namespace PowerCutCrew.Shift
                 Debug.Log($"[Run] over after {totals.Shifts} shifts: money {totals.TotalMoney}, average uptime {totals.AverageUptime:F1} %, breakdowns fixed {totals.BreakdownsFixed}, cables melted {totals.CablesMelted}, fires put out {totals.FiresPutOut}, best shift {totals.BestShift} ({totals.BestUptime:F1} %), worst shift {totals.WorstShift} ({totals.WorstUptime:F1} %)");
             }
             PublishNextShift(played);
+            PerfLog.Context = "summary";
             NetMetrics.Sample("shiftUptimePct", summary.UptimePercent);
             NetMetrics.Sample("shiftMoney", summary.Money);
             NetMetrics.Sample("shiftAngry", summary.AngryBuildings);

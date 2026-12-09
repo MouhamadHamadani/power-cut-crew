@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using PowerCutCrew.Core;
 using UnityEngine;
 
 namespace PowerCutCrew.Net
@@ -115,11 +116,22 @@ namespace PowerCutCrew.Net
             if (Time.realtimeSinceStartup - _windowStart < Window) { return; }
             _windowStart = Time.realtimeSinceStartup;
             string cpu = _cpuCount > 0 ? string.Format(CultureInfo.InvariantCulture, ", CPU main thread {0:F2} ms, GPU {1:F2} ms", _cpuSum / _cpuCount, _waitSum / _cpuCount) : "";
-            Write(Line("t " + Time.realtimeSinceStartup.ToString("F0", CultureInfo.InvariantCulture) + " s " + scene, _window) + cpu);
+            Write(Line("t " + Time.realtimeSinceStartup.ToString("F0", CultureInfo.InvariantCulture) + " s " + scene + (Context != null ? " (" + Context + ")" : ""), _window) + cpu
+                + ", flashlights on " + FlashlightsOn() + " (" + FlashlightState.LightsOn + " drawn as real lights)");
             _window.Clear();
             _cpuSum = 0;
             _waitSum = 0;
             _cpuCount = 0;
+        }
+
+        /// <summary>What the game is doing, for the perf lines (set by Shift: "shift 5, 7 buildings", "summary").</summary>
+        public static string Context;
+
+        private static int FlashlightsOn()
+        {
+            int on = 0;
+            foreach (NetPlayer p in FindObjectsByType<NetPlayer>(FindObjectsSortMode.None)) { if (p.FlashlightOn) { on++; } }
+            return on;
         }
 
         private static string Line(string label, FrameStats s)
