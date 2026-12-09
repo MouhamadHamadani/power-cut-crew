@@ -213,6 +213,7 @@ namespace PowerCutCrew.Net
                 var drive = new JointDrive { positionSpring = _holdSpring, positionDamper = _holdDamper, maximumForce = _holdMaxForce };
                 _holdJoint.xMotion = _holdJoint.yMotion = _holdJoint.zMotion = ConfigurableJointMotion.Free;
                 _holdJoint.xDrive = _holdJoint.yDrive = _holdJoint.zDrive = drive;
+                player.HoldBody.position = _rb.position;   // the hold body starts at the item and comes to the hand at NetTuning.HoldBodyMaxSpeed (NetPlayer)
             }
             else
             {
@@ -371,6 +372,13 @@ namespace PowerCutCrew.Net
 
         private void FixedUpdate()
         {
+            if (IsSpawned && IsServer && _holdJoint != null && _holdJoint.connectedBody != null)
+            {
+                // the spring pulls toward a point at most HoldSpringMaxLead ahead of the item, never straight at a hand far away
+                Rigidbody hold = _holdJoint.connectedBody;
+                Vector3 lead = Vector3.ClampMagnitude(hold.position - _rb.position, NetTuning.Instance.HoldSpringMaxLead);
+                _holdJoint.connectedAnchor = Quaternion.Inverse(hold.rotation) * (_rb.position + lead - hold.position);
+            }
             if (IsSpawned && IsServer && _followPlayer != null)
             {
                 Transform follow = _followPlayer.HandPoint(CurrentHoldStyle);

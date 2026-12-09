@@ -17,7 +17,7 @@ MonoBehaviour:
   SegmentMass: 0.5
   PlugMass: 2
   SegmentThickness: 0.06
-  SegmentSpring: 1000
+  SegmentSpring: 4000
   SegmentDamper: 80
   AngularLimitDegrees: 80
   SolverIterations: 24
@@ -30,6 +30,7 @@ MonoBehaviour:
   MaxDepenetrationVelocity: 0.5
   MaxPlugToSegmentMassRatio: 10
   PlugBackOffset: 0.15
+  UpperCoilBehind: 3.2
   SlackFraction: 0.05
   MaxSlackScale: 1.25
   PlugSlideSpeed: 1.5

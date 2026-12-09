@@ -19,8 +19,8 @@ namespace PowerCutCrew.Cables
         public float SegmentMass = 0.3f;
         public float PlugMass = 1f;
         public float SegmentThickness = 0.06f;
-        [Tooltip("Linear spring between neighbouring segments (N/m): the cable stretches under load, which is what the tension rules measure.")]
-        public float SegmentSpring = 2500f;
+        [Tooltip("Linear spring between neighbouring segments (N/m): the cable stretches under load, which is what the tension rules measure. 4000 (Prompt 16, 1a): at 1000 the drag of a rope dragged round a prop or across other cables read as 15 to 25 % stretch and snapped it inside its reach.")]
+        public float SegmentSpring = 4000f;
         public float SegmentDamper = 20f;
         public float AngularLimitDegrees = 80f;
 
@@ -42,6 +42,8 @@ namespace PowerCutCrew.Cables
         public float MaxPlugToSegmentMassRatio = 10f;
         [Tooltip("Where the rope is attached to the plug: this far behind the plug's pivot (m).")]
         public float PlugBackOffset = 0.15f;
+        [Tooltip("The fresh coils of the third and fourth cable lie this far behind the generator (m), clear of the first two coils (Prompt 16, 1a).")]
+        public float UpperCoilBehind = 3.2f;
         [Tooltip("When plugged, the rope is at least this much longer than the straight line from the outlet to the socket, so it sags (0.05 = 5 %).")]
         public float SlackFraction = 0.05f;
         [Tooltip("The rope can be lengthened to this many times its rest length to make that slack.")]

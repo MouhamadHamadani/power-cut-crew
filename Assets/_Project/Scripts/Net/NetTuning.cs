@@ -58,6 +58,10 @@ namespace PowerCutCrew.Net
         public float HeldBlendSeconds = 0.15f;
         [Tooltip("A release (drop, throw, plug-in) carries the holder's local hand pose; the host trusts it when it is this close (m) to where the host knows the holder is.")]
         public float ReleasePoseTolerance = 2.5f;
+        [Tooltip("The body a spring-held item (a cable plug) hangs from moves to the hand at most this fast (m/s), and starts where the item is taken. A hand that jumps (a quick turn, a pick-up 2 to 4 m away) would fling the item through the spring's damper at 20 to 50 m/s, and a plug drags its rope past the snap limit (Prompt 16, 1a).")]
+        public float HoldBodyMaxSpeed = 8f;
+        [Tooltip("A spring-held item is pulled toward a point at most this far ahead of it (m), on the line to the hand. A plug held back (a snag, a corner) and then freed would otherwise fly at the hand at 30 to 50 m/s and snap its rope (Prompt 16, 1a).")]
+        public float HoldSpringMaxLead = 1f;
         public float ThrowSpeedMargin = 1.15f;
         [Tooltip("After a local release the holder's copy keeps simulating until the networked item matches it (m) or this long (s).")]
         public float GhostHandoverDistance = 0.05f;

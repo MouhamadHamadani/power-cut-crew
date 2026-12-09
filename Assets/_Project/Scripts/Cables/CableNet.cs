@@ -250,6 +250,26 @@ namespace PowerCutCrew.Cables
             }
         }
 
+        private static readonly List<Collider> PassThroughColliders = new List<Collider>();
+
+        /// <summary>
+        /// Host: every rope, now and later, passes through this collider, as through the generator. For light props right next to the generator that a rope rising
+        /// to the hand hooks on: the clipboard board (Prompt 16, 1a: outlet 1's rope caught on it and snapped on the way to socket 2).
+        /// </summary>
+        public static void PassThrough(Collider other)
+        {
+            if (other == null || PassThroughColliders.Contains(other)) { return; }
+            PassThroughColliders.RemoveAll(c => c == null);
+            PassThroughColliders.Add(other);
+            foreach (CableNet cable in All) { cable.IgnoreAll(other); }
+        }
+
+        private void IgnoreAll(Collider other)
+        {
+            if (other == null || _colliders == null) { return; }
+            foreach (Collider rope in _colliders) { if (rope != null) { Physics.IgnoreCollision(rope, other); } }
+        }
+
         public override void OnNetworkDespawn()
         {
             PlayerPushCollider.Added -= IgnorePlayer;
@@ -285,8 +305,10 @@ namespace PowerCutCrew.Cables
             Vector3 outwards = outletT.forward;
             outwards.y = 0f;
             outwards.Normalize();
-            // the third and fourth cable lie on top of the first two (their outlets are above): the same coil, a little higher, so they never start inside each other
-            Vector3[] pos = Coil(outletT.position, outwards, n + 1, length, outlet >= 2 ? 0.25f : 0.05f);
+            // the third and fourth cable (their outlets are above the first two) are coiled behind the generator, not on the first two coils:
+            // a coil lying on another pins the lower rope, and carrying that one out snaps it (Prompt 16, 1a)
+            Vector3 shift = outlet >= 2 ? gen.transform.forward * t.UpperCoilBehind : Vector3.zero;
+            Vector3[] pos = Coil(outletT.position, outwards, n + 1, length, shift);
 
             _rbs = new Rigidbody[n + 1];
             _joints = new ConfigurableJoint[n + 1];
@@ -342,6 +364,7 @@ namespace PowerCutCrew.Cables
             {
                 foreach (Collider c in colliders) { Physics.IgnoreCollision(c, g); }
             }
+            foreach (Collider other in PassThroughColliders) { IgnoreAll(other); }
         }
 
         private static PhysicsMaterial _ropeMaterial;
@@ -381,16 +404,35 @@ namespace PowerCutCrew.Cables
             j.highAngularXLimit = lim;
         }
 
-        /// <summary>A flat spiral on the ground starting at the outlet: bodies spaced one segment length apart.</summary>
-        private static Vector3[] Coil(Vector3 outlet, Vector3 outwards, int count, float step, float height = 0.05f)
+        /// <summary>
+        /// A flat spiral on the ground starting at the outlet: bodies spaced one segment length apart. With a shift the spiral lies that far away, and a lead
+        /// runs to it from inside the generator (ropes ignore the generator's colliders), above the outlet's lower neighbour's coil.
+        /// </summary>
+        private static Vector3[] Coil(Vector3 outlet, Vector3 outwards, int count, float step, Vector3 shift)
         {
+            const float height = 0.05f;
             var pos = new Vector3[count];
             pos[0] = outlet;
             Vector3 side = Vector3.Cross(Vector3.up, outwards);
-            Vector3 centre = new Vector3(outlet.x, height, outlet.z) + outwards * 0.9f;
+            Vector3 ground = new Vector3(outlet.x, height, outlet.z);
+            Vector3 centre = ground + outwards * 0.9f + shift;
+            int i = 1;
+            if (shift.sqrMagnitude > 1e-4f)
+            {
+                // into the generator (0.56 m in from the outlet: 0.1 m from its middle), up over the lower coil, along the shift, out to the spiral's start
+                Vector3 inner = ground - outwards * 0.56f;
+                Vector3[] path = { outlet, inner + Vector3.up * 0.2f, inner + shift, centre - outwards * 0.5f };
+                float along = step;
+                for (int k = 0; k < path.Length - 1 && i < count; k++)
+                {
+                    float len = Vector3.Distance(path[k], path[k + 1]);
+                    while (along <= len && i < count) { pos[i++] = Vector3.Lerp(path[k], path[k + 1], along / len); along += step; }
+                    along -= len;
+                }
+            }
             float theta = Mathf.PI;               // start on the generator side of the coil
             float r = 0.5f;
-            for (int i = 1; i < count; i++)
+            for (; i < count; i++)
             {
                 theta += step / r;
                 r = 0.5f + 0.09f * (theta - Mathf.PI);
