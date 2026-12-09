@@ -20,6 +20,7 @@ namespace PowerCutCrew.Tests.PlayMode
     public class StreetCableTests
     {
         private const float WalkSpeed = 4f;
+        private float _speed = WalkSpeed;
         private readonly List<string> _causes = new List<string>();
         private readonly StringBuilder _probe = new StringBuilder();
         private int _probeLines;
@@ -125,7 +126,7 @@ namespace PowerCutCrew.Tests.PlayMode
         {
             Vector3 delta = target - me.Controller.Hand.position;
             delta.y = 0f;
-            int steps = Mathf.Max(1, Mathf.CeilToInt(delta.magnitude / (WalkSpeed * Time.fixedDeltaTime)));
+            int steps = Mathf.Max(1, Mathf.CeilToInt(delta.magnitude / (_speed * Time.fixedDeltaTime)));
             for (int i = 0; i < steps; i++)
             {
                 me.Controller.Teleport(me.transform.position + delta / steps, yaw);
@@ -332,7 +333,7 @@ namespace PowerCutCrew.Tests.PlayMode
                     if (snapped) { failures.Add($"{trip}: snapped in phase {phase} ({cause})"); }
                     yield return Hold(0.5f, cable, trip + " dropped", peak);
                 }
-                // the next outlet starts with every cable back on its reel: a cable carried across others lying loose is Part 1c (CableCrossingTests)
+                // the next outlet starts with every cable back on its reel: a cable carried across others lying loose is Part 1c (ACarriedCable_CrossingThreePluggedOnes_NeverSnaps)
                 CoreLoopWorld.ResetStreet();
                 yield return new WaitForSeconds(1.5f);
             }
@@ -403,6 +404,126 @@ namespace PowerCutCrew.Tests.PlayMode
             }
             Debug.Log("[StreetCable] plug from the reel:\n" + table);
             Assert.IsEmpty(failures, "the plug did not come to the hand:\n" + string.Join("\n", failures));
+        }
+
+        /// <summary>Takes the outlet's plug the way a player does: from the reel when it is fresh, else picked up (walking to 2 m from it when it is out of reach).</summary>
+        private IEnumerator Take(NetPlayer me, int outlet, CableNet cable, string trip, float[] peak)
+        {
+            GeneratorNet gen = GeneratorNet.Instance;
+            if (cable.State == CableState.Fresh)
+            {
+                me.Controller.Teleport(StandAt(outlet), 0f);
+                yield return Hold(0.3f, cable, trip, peak);
+                CableReel reel = null;
+                foreach (CableReel r in gen.GetComponentsInChildren<CableReel>(true)) { if (r.Outlet == outlet) { reel = r; } }
+                me.RequestInteract(reel);
+            }
+            else
+            {
+                var grab = cable.GetComponentInChildren<ItemInteractable>();
+                if (!grab.InRange(me.transform.position))
+                {
+                    Vector3 plugAt = cable.Item.transform.position; plugAt.y = 0f;
+                    Vector3 here = me.transform.position; here.y = 0f;
+                    me.Controller.Teleport(plugAt + (here - plugAt).normalized * 2f, 0f);
+                    yield return Hold(0.1f, cable, trip, peak);
+                }
+                me.RequestInteract(grab);
+            }
+            float until = Time.time + 2f;
+            while (!cable.Item.IsHeld && Time.time < until) { yield return new WaitForFixedUpdate(); Watch(cable, trip, peak); }
+            yield return Hold(0.4f, cable, trip, peak);
+        }
+
+        /// <summary>Carries the held plug to the socket through the waypoints (round the generator, never through it), then plugs it in.</summary>
+        private IEnumerator CarryAndPlug(NetPlayer me, CableNet cable, PowerSocket socket, Vector3[] via, string trip, float[] peak)
+        {
+            float yaw = Mathf.Atan2(-socket.PlugPoint.forward.x, -socket.PlugPoint.forward.z) * Mathf.Rad2Deg;
+            foreach (Vector3 w in via)
+            {
+                if (cable.State != CableState.Held) { yield break; }
+                yield return WalkHandTo(me, w + (me.Controller.Hand.position - me.transform.position), yaw, cable, trip, peak);
+            }
+            if (cable.State != CableState.Held) { yield break; }
+            yield return WalkHandTo(me, socket.PlugPoint.position + socket.PlugPoint.forward * 0.4f, yaw, cable, trip, peak);
+            yield return Hold(0.5f, cable, trip, peak);
+            if (cable.State != CableState.Held) { yield break; }
+            me.RequestInteract(socket.GetComponentInChildren<SocketInteractable>());
+            float until = Time.time + 3f;
+            while (!(socket.Occupied && cable.PlugSeated) && cable.State == CableState.Held && Time.time < until) { yield return new WaitForFixedUpdate(); Watch(cable, trip, peak); }
+            yield return Hold(1f, cable, trip, peak);
+        }
+
+        /// <summary>
+        /// 1c (Decision A: the cables may catch and drag, the carried one must not snap): four outlets, three cables plugged (outlet 0 to socket 3, outlet 1 to socket 2,
+        /// outlet 2 to socket 4), and the fourth plug carried to each remaining socket in reach along 12 paths: through a waypoint round the generator at a random
+        /// angle (3 to 6 m out), at 2.5 to 6.5 m/s (seeds 16 to 18), plugged in, unplugged and carried back.
+        /// </summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator ACarriedCable_CrossingThreePluggedOnes_NeverSnaps([Values(16, 17, 18)] int seed)
+        {
+            Application.logMessageReceived += OnLog;
+            yield return StartStreet(true);
+            NetPlayer me = NetPlayer.Local;
+            me.Controller.enabled = false;
+            GeneratorNet gen = GeneratorNet.Instance;
+            var failures = new List<string>();
+            var table = new StringBuilder();
+            foreach ((int outlet, int socket) in new[] { (0, 3), (1, 2), (2, 4) })
+            {
+                CableNet c = Live(outlet);
+                var p = new float[1];
+                string trip = $"set-up: outlet {outlet} -> socket {socket}";
+                yield return Take(me, outlet, c, trip, p);
+                yield return CarryAndPlug(me, c, Socket(socket), new Vector3[0], trip, p);
+                Assert.AreEqual(CableState.Plugged, c.State, trip + ": not plugged");
+                NetworkPhysicsItem.HostReleaseAllHeldBy(me.PlayerId);
+            }
+            yield return new WaitForSeconds(2f);   // the plugged ropes settle
+
+            var rng = new System.Random(seed);
+            int[] targets = { 0, 1, 5, 6 };
+            Vector3 c0 = gen.transform.position; c0.y = 0f;
+            for (int path = 0; path < 12; path++)
+            {
+                int s = targets[path % targets.Length];
+                float angle = (float)rng.NextDouble() * 360f, radius = 3f + (float)rng.NextDouble() * 3f;
+                _speed = 2.5f + (float)rng.NextDouble() * 4f;
+                Vector3 via = c0 + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * radius;
+                string trip = $"path {path}: outlet 3 -> socket {s} via {angle:F0} deg {radius:F1} m at {_speed:F1} m/s";
+                CableNet cable = Live(3);
+                if (cable == null || !cable.CanGrab) { yield return Until(() => Live(3) != null && Live(3).CanGrab, 8f, "outlet 3's cable"); cable = Live(3); }
+                int causesBefore = _causes.Count;
+                var peak = new float[1];
+                _probePeak = 0f;
+                _dumped = false;
+                yield return Take(me, 3, cable, trip, peak);
+                PowerSocket socket = Socket(s);
+                yield return CarryAndPlug(me, cable, socket, new[] { via }, trip, peak);
+                bool plugged = cable.State == CableState.Plugged;
+                if (plugged)
+                {
+                    me.RequestInteract(socket.GetComponentInChildren<SocketInteractable>());
+                    float until = Time.time + 2f;
+                    while (!cable.Item.IsHeld && Time.time < until) { yield return new WaitForFixedUpdate(); Watch(cable, trip, peak); }
+                    yield return WalkHandTo(me, via + Vector3.up * 1.3f, 0f, cable, trip + " back", peak);
+                    yield return WalkHandTo(me, StandAt(3) + Vector3.up * 1.3f, 0f, cable, trip + " back", peak);
+                }
+                NetworkPhysicsItem.HostReleaseAllHeldBy(me.PlayerId);
+                yield return Hold(0.5f, cable, trip, peak);
+                bool snapped = _causes.Count > causesBefore;
+                string row = $"{trip}: peak stretch {peak[0]:P0}, {(plugged ? "plugged" : "not plugged (" + cable.State + ")")}{(snapped ? ", SNAPPED: " + _causes[_causes.Count - 1] : "")}";
+                table.AppendLine(row);
+                if (snapped) { failures.Add(row); }
+                foreach ((int o, int so) in new[] { (0, 3), (1, 2), (2, 4) })
+                {
+                    if (Live(o) == null || Live(o).State != CableState.Plugged) { table.AppendLine($"    (the plugged cable of outlet {o} is {(Live(o) != null ? Live(o).State.ToString() : "gone")}: noted, not a failure)"); }
+                }
+            }
+            _speed = WalkSpeed;
+            Application.logMessageReceived -= OnLog;
+            Debug.Log("[StreetCable] crossing paths:\n" + table + "\n[StreetCable] probe:\n" + _probe);
+            Assert.IsEmpty(failures, "a cable carried across plugged ones snapped:\n" + string.Join("\n", failures));
         }
 
         /// <summary>Doc picture (run by name, with graphics): the host 1.5 m in front of outlet 0 with its plug in the hand, docs/screenshots/prompt16/plug_front_of_outlet0.png.</summary>
