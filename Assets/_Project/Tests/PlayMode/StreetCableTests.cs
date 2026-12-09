@@ -530,6 +530,7 @@ namespace PowerCutCrew.Tests.PlayMode
         [UnityTest, Explicit, Timeout(300000)]
         public IEnumerator Shot_ThePlugOfOutlet0_TakenInFrontOfIt()
         {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) { Assert.Ignore("a picture needs graphics (run without -nographics)"); }
             yield return StartStreet(false);
             NetPlayer me = NetPlayer.Local;
             GeneratorNet gen = GeneratorNet.Instance;
