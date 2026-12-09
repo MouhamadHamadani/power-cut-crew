@@ -449,6 +449,15 @@ namespace PowerCutCrew.Tests.PlayMode
             yield return WaitForConditionOrTimeOut(() => hostCable.Item.HolderClientId == nm.LocalClientId);
             AssertOnTimeout("the plug was not taken from the reel");
             Assert.AreEqual("plug", hostCable.Item.Kind);
+            // the rope never stops a walking player, the holder included: the segment under a raised hand used to block a sprint at 88 % (Prompt 15)
+            CharacterController body = walker.GetComponentInChildren<CharacterController>();
+            var solid = new List<string>();
+            foreach (Transform b in hostCable.Bodies)
+            {
+                Collider c = b != null ? b.GetComponent<Collider>() : null;
+                if (c != null && c.gameObject.layer != NetworkPhysicsItem.HeldLayer && !Physics.GetIgnoreCollision(c, body)) { solid.Add(b.name); }
+            }
+            Assert.IsEmpty(solid, $"rope segments that collide with the {role} holder's CharacterController");
             Place(walker, Vector3.zero, 0f);
             yield return new WaitForSeconds(0.6f);
             var table = new StringBuilder();
