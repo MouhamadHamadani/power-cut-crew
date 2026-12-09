@@ -10,6 +10,7 @@ namespace PowerCutCrew.Net
         public override void Send(ulong clientId, ArraySegment<byte> payload, NetworkDelivery networkDelivery)
         {
             NetMetrics.AddSent(payload.Count);
+            if (UploadBreakdown.Enabled) { UploadBreakdown.Count(payload, networkDelivery); }
             base.Send(clientId, payload, networkDelivery);
         }
 

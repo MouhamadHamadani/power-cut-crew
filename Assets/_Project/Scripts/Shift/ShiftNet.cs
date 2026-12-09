@@ -208,6 +208,7 @@ namespace PowerCutCrew.Shift
             {
                 if (Instance != this) { return; }
                 StreetState.PowerCut = (ShiftState)now == ShiftState.Running;
+                if (UploadBreakdown.Enabled) { UploadBreakdown.SetPhase((ShiftState)now == ShiftState.Running ? "shift" + _runShift.Value : "between"); }
                 StateChanged?.Invoke((ShiftState)previous, (ShiftState)now);
             };
             if (Instance == this) { StreetState.PowerCut = (ShiftState)_state.Value == ShiftState.Running; }

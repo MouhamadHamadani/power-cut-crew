@@ -46,13 +46,20 @@ namespace PowerCutCrew.Net
         public float InterpolationBufferSeconds = 0.1f;
 
         [Header("Snapshot streams")]
-        public float SnapshotRateHz = 20f;
+        [Tooltip("Full rate of a moving stream (cables, the chain). Prompt 16: 20 -> 15 (a quarter fewer fast snapshots; the 0.1 s interpolation buffer still spans more than one interval).")]
+        public float SnapshotRateHz = 15f;
         public float SnapshotExtentMeters = 32f;
         public float SnapshotHeartbeatSeconds = 1f;
         public float SnapshotMotionThresholdMeters = 0.0005f;
         [Tooltip("Adaptive streams (cables): above this speed (m/s) of any sent point the stream runs at its full rate, below it at CableSlowRateHz, at rest not at all (the heartbeat stays).")]
         public float CableFastSpeed = 0.5f;
         public float CableSlowRateHz = 10f;
+
+        [Header("Item transforms")]
+        [Tooltip("Grabbable items (cans, wrench, extinguisher, belt): the host sends the NetworkTransform only when the item moved this far (m). NGO's default 0.001 sent the jitter of resting items.")]
+        public float ItemPositionThreshold = 0.005f;
+        [Tooltip("The same for rotation (degrees); NGO's default is 0.01.")]
+        public float ItemRotationThreshold = 1f;
 
         [Header("Held items")]
         public float HeldBlendSeconds = 0.15f;

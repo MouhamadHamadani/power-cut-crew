@@ -294,6 +294,7 @@ namespace PowerCutCrew.Cables
             GeneratorNet gen = GeneratorNet.Instance;
             CableTuning t = CableTuning.Instance;
             _outlet.Value = outlet;
+            if (TryGetComponent(out SnapshotStream stream)) { stream.Label = "Cable" + outlet; }   // the upload breakdown names it per outlet
             _model = new CableModel(t.ToSettings());
             _heatModel = new CableHeatModel(t.ToHeatSettings());
             _tier.Value = (byte)TierOf(outlet);

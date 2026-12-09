@@ -133,6 +133,11 @@ namespace PowerCutCrew.Net
             _rb = GetComponent<Rigidbody>();
             _originalLayer = gameObject.layer;
             if (_kind == "can") { SettleLikeACan(); }
+            if (TryGetComponent(out Unity.Netcode.Components.NetworkTransform nt))
+            {
+                nt.PositionThreshold = NetTuning.Instance.ItemPositionThreshold;
+                nt.RotAngleThreshold = NetTuning.Instance.ItemRotationThreshold;
+            }
         }
 
         private bool _ghostRegrabbed;

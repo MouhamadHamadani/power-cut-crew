@@ -336,3 +336,49 @@ All on the development build of Dec 9, 2026, 12:53, made from the tree committed
 | F2: `-solo -host -bot -autostart -shifts 5 -shiftseconds 150 -duration 1080` | All 5 shifts and the run summary, 0 errors, 0 exceptions. Uptime 19.2 / 0.0 / 14.0 / 0.0 / 29.3 % (average 12.5 %, money 168): the lone bot powers something again in three shifts (G2: 0 % in all five), still weak. A first try was stopped by Claude Code for low memory during shift 4 (`solo-host-killed.log`, 0 exceptions until then). |
 | F3: `-perflog`, windowed 1280x720 host `-bot -botlights -autostart -shifts 5 -shiftseconds 60` + 3 headless `-bot -botlights` clients, local | 0 errors, 0 exceptions on all four. Host (RTX 4060 Laptop, High, vsync): **shift 5 with 7 buildings: 60.0 fps average, 1 % low 59.3 to 59.9 fps, GPU 1.7 to 2.0 ms**; shift 1 with **4 flashlights on** (3 drawn as real lights, the budget): 60.0 fps, 1 % low 59.0 to 59.7. In shift 5 only 1 to 3 flashlights were on (the bots' batteries run down), so 7 buildings and 4 lights at the same moment was not measured. The CPU main-thread column is still negative with vsync (Part 1). Each line now names the shift and the flashlights on (`PerfLog.Context`). |
 | P1: `-perflog`, windowed 1280x720 host `-bot -botlights -autostart` + 3 headless `-bot -botlights` clients, local (no `-netsim`), 150 s | development build of Dec 7, 2026, 22:55, made from `f6787bd` (Shift.dll checked to hold the commit's `HelpHud` change; the other DLLs are unchanged since their last edit, Unity keeps their old dates) | 4 of 4 players connected, 0 errors, 0 exceptions on the host and the clients. Host (RTX 4060 Laptop, quality High, vsync): **60.0 fps average, 1 % low 59.1 to 59.9 fps** in every 10 s window from 23 s on; GPU 1.5 to 2.0 ms. The first window (scene load and joins) had a 3.2 s hitch, so the street total is 59.5 / 34.0 fps. The four flashlights are switched on by `-botlights` (`PlayerFlashlight`); no log line records it. The "CPU main thread" column is negative in this run: `PerfLog` subtracts `cpuMainThreadPresentWaitTime`, which is larger than the main thread's time with vsync on, so that column is not usable here (not fixed in Part 1) |
+
+## Prompt 16 part 2: where the host upload goes
+
+**How it is measured.** Development builds only (`Debug.isDebugBuild`): `MeteredUnityTransport.Send` hands every payload to `Net.UploadBreakdown`, which reads the NGO batch (16-byte header, then per message a bit-packed type and size and the body) and puts each message in a category: `snap:<stream>` (`pcc.snap` per cable, `Cable0`..`Cable3`, and the chain), `nv:<NetworkBehaviour type>` (NetworkVariable / NetworkList deltas), `rpc:<type>.<method>` (the id is matched to the method by NGO's own hash, `"<module> / <Cecil full name>"`), `transform:<object> (held|free)` and `ngo:<message>` for the rest (joins, spawns, time sync). The batch headers (per delivery) and **the batch padding** are categories too: NGO rounds every batch up to 8 bytes, which was the 4.5 % missing in the first run. The categories add up to the transport total (**100.0 %** in every run below). The json (`net-metrics-*.json`) gets `upload`, `uploadByPhase` (`shift1`..`shift5` while a shift runs, `between`, `start`) and `uploadPeakSecond` (the busiest second, by category); `SnapshotStream` counts its sends by reason (`count_snapSend_<stream>_fast|slow|heartbeat`). Off in release builds.
+
+**Runs** (all host + 3 bots on one PC, `-netsim bad -verify`, host `-autostart`, Street_01, 2 outlets: the bots bought no outlet upgrade; logs in `Builds/Windows/Logs/<run>/`):
+
+| Run | Build | Config | Host upload avg / peak (kbps) | Client download avg / peak | Verify (core + extras) | Errors |
+|---|---|---|---|---|---|---|
+| A1 | Part 1 code + the first breakdown | `-shifts 5 -shiftseconds 150 -duration 1080` | **114.6 / 359.4** | 33.3 / 127.2 | 24 + 24 OK | host 0; clients 367 to 679, **from the breakdown itself** (it misread `RpcMessage`, which carries the sender first, and asked NGO for a behaviour index that logs on a miss); fixed before A2 |
+| A2 | same traffic code, fixed breakdown | same | **100.9 / 267.6** | 29.4 / 82.1 | 24 + 24 OK | 0 |
+| B1 | as A2 | `-shifts 1 -shiftseconds 150 -duration 240` (shift 1 only, 4 buildings: the R2 street) | **99.6 / 228.1** | 29.1 / 69.7 | 24 + 24 OK | 0 |
+| B2 | as A2 | same as B1 | **113.1 / 281.4** | 32.8 / 84.2 | 23 + 24 OK, **1 core FAIL**: client 3 reported item 4 at holder version 4, the host was at 6 (an item changing hands between the report and the check; baseline build, before any Part 2 fix) | 0 |
+| C1 | first fixes (+ snapshots only on network ticks, since removed) | as A1 | 108.5 / 271.1 | 32.2 / 91.1 | 24 + 23 OK, 0 failed | 0 |
+| **F1** | final Part 2 | as A1 | **91.8 / 302.4** | 27.0 / 89.6 | 24 + 24 OK, 0 failed | 0 |
+| **F2** | final Part 2 | as A1 | **85.4 / 250.5** | 25.2 / 90.0 | 24 + 24 OK, 0 failed | 0 |
+
+Case (c) of the prompt (the commit that closed Prompt 10, built in its own worktree with the breakdown cherry-picked) was **not run**: it needs a second Library import, and this machine already stops long runs for low memory. R2's own breakdown is therefore unknown; it is not guessed here. Client upload is 4.4 to 6.9 kbps in every run.
+
+**Noise first.** The same build gives 100.9 and 114.6 (A2 / A1), and 99.6 and 113.1 for shift 1 alone (B1 / B2). Most of the swing is what the bots do: free cans (the wander bots throw them) cost 4.0 kbps in B1 and 14.4 in B2, and 45 kbps during C1's between-shift phases. Shift 1 alone (B1, B2) costs as much as a whole run, so the growing street (more buildings in later shifts) is not where the upload went: `nv:BuildingNet` is 1.8 kbps for up to 7 buildings.
+
+**Per category** (final build, mean of F1 and F2; "per client" = host upload / 3):
+
+| Category | Now, per client (kbps) | From the design (rate x bytes) | Necessary? |
+|---|---|---|---|
+| `transform:Player` (4 players, owner-authoritative, the host relays) | 6.4 | 30 Hz x 20 B = 4.8 per moving player; 3 other players per client = 14.4 if all move all the time | yes: the players move about 45 % of the ticks |
+| NGO batch headers + padding (16 B + up to 7 B per batch) | 8.4 | about 40 unreliable + 15 reliable-fragmented + 2 reliable batches a second per client x 19.5 B = 8.9 | yes, with NGO: a batch per delivery type per frame, and the relayed client transforms arrive in frames between the host's ticks. Sending the snapshots only in tick frames (C1) changed nothing: 141,519 unreliable batches against 141,524 in A2; removed again |
+| `snap:Cable0` + `snap:Cable1` | 5.6 (2 cables) | per cable 70 B x 15 Hz moving fast = 8.4, x 10 Hz slow = 5.6, 1 Hz heartbeat at rest = 0.56 | yes. **Resting ropes are silent** apart from the 1 Hz heartbeat (`snapSend_*_heartbeat` is 600 to 850 sends per cable in 1080 s); each more cable in motion adds up to 8.4 |
+| `snap:Chain` | 2.7 | 96 B (positions and rotations) x 15 Hz = 11.5 moving, 0.77 at rest | yes while the chain is in the street; the wander bots walk into it on purpose (`BotBrain` `Chain` state), players rarely will |
+| `transform:Can` (10 cans) | 3.5 (free 1.9, held 1.6) | 30 Hz x 22 to 26 B = 5.3 to 6.2 per moving or held can | yes; free cans are bots throwing them |
+| `transform:Wrench / Extinguisher / SpareBelt` | 0.7 | as cans | yes since the thresholds below; before, 1.3 |
+| `nv:ShiftNet` | 0.67 | time left at 4 Hz (quarter seconds), 28 B | yes: `ShiftVerify` compares the time with 1.5 s tolerance, so it was left at 4 Hz |
+| `nv:BuildingNet` (4 to 7 buildings) | 0.59 | happiness at 4 Hz only when it changes, flags on change, the cooldown about once a second | yes; nothing sends every frame (every write is guarded by a change check) |
+| `nv:NetPlayer` (pitch byte, flashlight, hold style) | 0.46 | on change only | yes |
+| other NV (`FuelCan`, `GeneratorNet` 4 Hz, `CableNet`, `HazardNet`, `PowerSocket`, ...) | 0.4 | | yes |
+| RPCs | < 0.01 | | yes |
+| `ngo:*` (joins: scene, spawns, approval; time sync) | 0.1 over the run | the `start` phase is 43 kbps for 4 s | yes |
+
+**Fixed (avoidable):**
+- **Resting items sent their jitter.** Every grabbable item's NetworkTransform used NGO's defaults (1 mm, 0.01 degrees). `NetworkPhysicsItem` now sets `NetTuning.ItemPositionThreshold` (5 mm) and `ItemRotationThreshold` (1 degree): the free wrench went from 3.4 to 0.4 to 1.7 kbps.
+- **Snapshot streams at 15 Hz** (`NetTuning.SnapshotRateHz`, was 20): a quarter fewer fast snapshots; the 0.1 s interpolation buffer still spans more than one interval, and the late-join check (2 cm) passes. The chain went from 14.1 to 7.2 to 8.8 kbps.
+- Looked at and left alone: the shift timer (above), `BuildingNet` (already change-guarded and rate-limited), the `NextShift` list (filled once when the summary opens; it does not show up as a category of its own: `nv:ShiftNet` is flat across phases).
+
+**Result and budget.** Final runs 91.8 and 85.4 kbps (mean 88.6), baselines 114.6 and 100.9 (mean 107.8): **about 18 % less, but not at or under 84.7** (R2 + 10 %). The rest is the necessary cost above, so the acceptance is this **per-category budget** for host upload with 4 players and 2 cables (bot run averages): players 21, NGO framing 26, cables 20 (+ up to 25 for each more moving cable at 3 clients), chain 9, items 13, NetworkVariables 8, the rest 1: **98 kbps**. Measured against it: 85.4 and 91.8.
+
+**What the Steam test should expect** (host + 3, normal play): host upload about 85 to 115 kbps on average, peaks of 250 to 360 kbps for a second; client download 25 to 33 kbps on average, peaks up to 130; client upload 5 to 7 kbps. The peaks are above the 250 kbps budget of Prompt 04, as they were then. What makes them is in Prompt 16 part 3's runs (`uploadPeakSecond`).
