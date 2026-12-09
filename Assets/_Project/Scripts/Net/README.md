@@ -1,10 +1,10 @@
 # PowerCutCrew.Net
 
-Sessions, Steam lobbies, networked players, grabbable physics items, the snapshot stream for many-body physics, bots and run metrics.
-Lobbies, sessions and state sync. See `docs/NETWORKING.md`.
+Sessions, Steam lobbies, networked players, grabbable physics items, the snapshot stream for many-body physics, bots and run metrics. See `docs/NETWORKING.md`.
+May reference only `Core` and `Localization`; every assembly except `Core` and `Localization` references it.
 
-- `NetSession`: start host / client over Local (UDP) or Steam, approval, scene flow, spawning, disconnects.
-- `Players/`: `NetPlayer` (slot, name, requests to the host), `PlayerController` (owner movement and interaction raycast), input sources.
-- `Items/`: `NetworkPhysicsItem` (host simulated, holder sees a local copy in the hand).
+- `NetSession`: start host / client over Local (UDP) or Steam, approval (`ConnectionRules`), scene flow (unloads extra scenes such as the menu backdrop first), spawning, disconnects.
+- `Players/`: `NetPlayer` (slot, name, requests to the host, `HandPoint(style)` for the hold styles, look pitch as one byte `HandPitch`, `FlashlightOn`), `PlayerController` (owner movement and the interaction raycast), input sources (`HumanInput`, bot input), `HoldRegistry` (the host ticks hold interactions: pour, fill).
+- `Items/`: `NetworkPhysicsItem` (host simulated, the holder sees a local copy in the hand; held items live on `HeldLayer`, Ignore Raycast, which no `PlayerController` collides with, so a carried item never blocks anybody; it still hits the world and cables), `ReleasePoseRule` (the host trusts the holder's hand pose within 2.5 m).
 - `Snapshots/`: `SnapshotCodec`, `SnapshotInterpolator`, `SnapshotStream` (use this for cables and chains).
-- `Bots/`, `Verification/`, `NetMetrics`: bot runs and the late-join assertion.
+- `Bots/`, `Verification/` (`-verify`, the late-join assertion), `NetMetrics`, `PerfLog` (`-perflog`), `NetDebugOverlay` (F1, development builds).

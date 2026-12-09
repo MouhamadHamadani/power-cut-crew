@@ -1,6 +1,8 @@
 # PowerCutCrew.Fuel
 
-Jerrycans, refill point, spills and fire.
+Jerrycans, the fuel drum and the refill point. May reference `Core` and `Net`; `Generator`, `Cables`, `Hazards`, `Shift`, `Audio`, `Vfx`, `Editor` and the tests reference it.
+
+- `FuelContainer` (plain C#, unit tested), `FuelCan` (a grabbable can; pour and fill are hold interactions), `FuelDrum` (fills cans; drips). The tank they pour into is `Generator.GeneratorTank`. Numbers in `FuelTuning`.
 
 Spills: pouring far from the cap loses fuel (`GeneratorTank.PourEfficiency`, set by Hazards) and raises `GeneratorTank.Spilled`; a can that lands hard spills some (`Hazards/CanSpillSensor`). The puddles and fire live in `PowerCutCrew.Hazards`.
 

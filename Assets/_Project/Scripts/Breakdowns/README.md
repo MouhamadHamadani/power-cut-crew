@@ -1,6 +1,6 @@
 # PowerCutCrew.Breakdowns
 
-Typed failures of the generator, each with a physical fix someone has to walk over and do. May reference `Core`, `Generator` and `Net`; only `Shift` (neighbour lines, markers, summary), `Editor` and the tests reference it.
+Typed failures of the generator, each with a physical fix someone has to walk over and do. May reference `Core`, `Generator`, `Net` and `Localization`; `Shift` (neighbour lines, markers, summary), `Hazards`, `Characters` (the fix poses), `Audio`, `Vfx`, `Editor` and the tests reference it.
 
 | Type | Symptom | Fix |
 |---|---|---|

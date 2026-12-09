@@ -331,6 +331,11 @@ Figures are third-party estimates as of October 2026; sources are listed in the 
 - [ ] Prompt 10 Proposed items: spills and fire, the three events, the five-shift run (see "Beta 0.1" above): keep, tune or drop?
 - [ ] AI-generated models (Meshy, Hunyuan, Tripo): allowed or not? Beta 0.1 uses only scripted models
 - [ ] Skinned characters: download Quaternius (or Kenney Mini Characters) by hand to replace the box-limb crew?
+- [ ] Outlet 1 snaps in `Street_01` (every snap of the 50-minute solo bot run; see "Prompt 15: where a held cable plug sits"): a prop the rope catches on, or the reel path?
+- [ ] A plug taken from in front of the generator can hang on its corner until the player steps aside: change the reel spot or the starting coil?
+- [ ] Cables catch on each other: carrying a fourth cable across three plugged ones snapped it (`hit_by_CableSegments`, stretch 16 to 57 %) in 3 of 5 How to Play shot runs (the shot tool now tries the next socket). Funny or frustrating? Needs a human to judge in play.
+- [ ] The "drum" entry of `HoldStyleTuning` is unused (the drum is a fixed refill point): keep it for a carriable drum later, or drop it?
+- [ ] How to Play in Arabic and the tutorial on a fresh profile in Arabic, by a native reader.
 
 ## Beta 0.2 (Prompt 13), decisions of Nov 29, 2026
 
@@ -338,7 +343,11 @@ Figures are third-party estimates as of October 2026; sources are listed in the 
 - **Angry cooldown (done):** Angry, then 25 s cooldown (no request, no payment, no angrier), then back at happiness 50 and a new demand window. Defaults to tune.
 - **Pacing director (done):** quiet = nothing broken, no hazard, no waiting or Angry building; after 35 s (shift 1) / 22 s (later) it picks one minor problem (demand bump, small leak, early window, early breakdown if the breakdown director allows it). The demand bump uses the regular spike rules (x1.5 for 20 s), not +30 %, so the marker badge stays right.
 - **Flashlight (built, Prompt 14):** left hand, 90 s drain, recharge 1.5 times slower, flicker under 20 %, 3 s lock after it dies, 10 % to switch on, off while the hands are busy. The light is a spot light from the left hand aimed at the crosshair (14 m), no shadows on remote players, 2 remote real lights (the rest a cone mesh), counted in the 8-light budget of the street; replicated as one bool in the player state; reuses the breaker click and the spark sounds (no new audio).
-- **Tutorial (built, Prompt 14):** steps advance by replicated state, skip what is done, late joiners jump ahead; one-time contextual tips kept in a saved bit set. The UI card, the arrow and the one-time tips are built and `TipLogic` is gone. Open: How to Play and the replay button (Prompt 15).
+- **Tutorial (built, Prompt 14):** steps advance by replicated state, skip what is done, late joiners jump ahead; one-time contextual tips kept in a saved bit set. The UI card, the arrow and the one-time tips are built and `TipLogic` is gone. The replay button is on the last How to Play page (Prompt 15).
+- **How to Play (built, Prompt 15 part 3):** a button in the main menu and the pause menu, seven pages (goal, controls with the flashlight and the two-hand rule, generator and fuel, cables and plugs, buildings and the growing street, breakdowns and fire, upgrades), each one picture and 2 to 3 lines; Esc / East go back one screen; mirrored in Arabic. The pictures are game renders with no text in them (`-shot howto1..7`); the labels are live localized callouts placed from `HowToPlayPages` at normalized positions, so a language change needs no new picture. Replay tutorial clears `TutorialSeen`.
+- **Arabic in the player (fixed, Prompt 15):** Lalezar's ر disappeared under the next letter in built games only (رجوع read "جوع"). RTLTMPro hands TextMeshPro text already in visual order, so the font's kerning pairs were applied to the wrong letter pairs; the dynamic font assets read the pair table at runtime, which is why the Editor looked fine. Arabic text now has no font features; English keeps kerning.
+
+*Status (Dec 9, 2026): everything in Beta 0.2 is built. What remains is hand-testing (`docs/BETA_TEST_PLAN.md` section 21, the rows marked "needs a human").*
 - **Hands (done):** one hold style per item kind (`HoldStyleTuning`), read by the first-person arms, the avatar and the host's item follow; the look pitch is replicated in one byte.
 
 ### Prompt 14b report: held items blocked the player (Dec 6, 2026)
