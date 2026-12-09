@@ -45,7 +45,7 @@ namespace PowerCutCrew.Editor
             { "howto.p6.c3", (new Vector2(0.668f, 0.40f), new Vector2(0.72f, 0.18f)) },
             { "howto.p6.c4", (new Vector2(0.40f, 0.25f), new Vector2(0.18f, 0.40f)) },
             { "howto.p7.c1", (new Vector2(0.594f, 0.514f), new Vector2(0.78f, 0.80f)) },
-            { "howto.p7.c2", (new Vector2(0.234f, 0.167f), new Vector2(0.17f, 0.34f)) },
+            { "howto.p7.c2", (new Vector2(0.44f, 0.17f), new Vector2(0.20f, 0.30f)) },
         };
 
         /// <summary>The callouts of a page, in order (their keys are howto.pN.cK).</summary>

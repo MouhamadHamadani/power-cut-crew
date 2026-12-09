@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using RTLTMPro;
 using TMPro;
 using UnityEngine;
@@ -68,9 +69,20 @@ namespace PowerCutCrew.Localization
                 && LocalizationSettings.SelectedLocale.Identifier.Code == "ar";
             if (arabic) { IsolatedForms.Fill(_arabicFont); }
             _label.font = arabic ? _arabicFont : _englishFont;
+            ApplyDirection(_label, arabic);
             _label.alignment = arabic ? Mirror(_baseAlignment) : _baseAlignment;
             _last = value;
             _label.text = Shown(value);
+        }
+
+        /// <summary>
+        /// No font features (kerning) on Arabic text. RTLTMPro hands TextMeshPro the text already reversed into visual order, so the font's pair adjustments
+        /// are applied to the wrong pairs: in Lalezar the ر before a letter was moved under that letter (رجوع drew as "جوع"), in the player only, where the
+        /// pair table is read from the font at runtime. English keeps its kerning.
+        /// </summary>
+        public static void ApplyDirection(TMP_Text label, bool arabic)
+        {
+            label.fontFeatures = arabic ? new List<UnityEngine.TextCore.OTL_FeatureTag>() : new List<UnityEngine.TextCore.OTL_FeatureTag> { UnityEngine.TextCore.OTL_FeatureTag.kern };
         }
 
         /// <summary>The formatted text, with Arabic-Indic digits in Arabic and every number in the order RTLTMPro draws it right (one rule for every number on screen).</summary>

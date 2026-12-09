@@ -162,7 +162,20 @@ namespace PowerCutCrew.Shift
                 }
                 case 7:
                 {
-                    for (int o = 0; o < Mathf.Min(gen.OutletCount, 4); o++) { yield return Plug(o, o); }
+                    // every outlet into the nearest free socket its rope reaches (12 m of rope: a socket further than ~12 m snaps it, as in the game)
+                    var near = new List<BuildingNet>();
+                    foreach (BuildingNet b in BuildingNet.All) { if (b != null && b.IsServer && b.Active && b.Socket != null) { near.Add(b); } }
+                    near.Sort((a, b) => Vector3.Distance(a.Socket.transform.position, _g).CompareTo(Vector3.Distance(b.Socket.transform.position, _g)));
+                    for (int o = 0; o < Mathf.Min(gen.OutletCount, 4); o++)
+                    {
+                        // a rope can snag on the cables already plugged and snap on the way: then the next socket in reach
+                        List<BuildingNet> reach = near.FindAll(b => !b.Socket.Occupied && Vector3.Distance(b.Socket.PlugPoint.position, gen.Outlets[o].position) < 12f);
+                        foreach (BuildingNet pick in reach)
+                        {
+                            yield return Plug(o, pick.Index);
+                            if (pick.Socket.Occupied) { near.Remove(pick); break; }
+                        }
+                    }
                     Away();
                     Photo(_g + new Vector3(0.4f, 2.1f, -3.4f), _g + new Vector3(0f, 0.7f, 0f));
                     callouts.Add(("howto.p7.c1", gen.Outlets[0].position));
@@ -221,6 +234,7 @@ namespace PowerCutCrew.Shift
                 if (attempt > 0) { NetworkPhysicsItem.HostReleaseAllHeldBy(me.PlayerId); yield return new WaitForSeconds(2f); }   // the plug falls; take it again from the reel
                 yield return PlugOnce(me, gen, outlet, reel, cable, socket);
             }
+            if (!socket.Occupied) { NetworkPhysicsItem.HostReleaseAllHeldBy(me.PlayerId); }   // never carry a failed plug into the next socket
             Debug.Log($"[HowTo] outlet {outlet} into building {building}: {(socket.Occupied ? "plugged" : "NOT plugged")}");
             yield return new WaitForSeconds(0.5f);
         }
@@ -233,14 +247,32 @@ namespace PowerCutCrew.Shift
             float until = Time.time + 3f;
             while (!cable.Item.IsHeld && Time.time < until) { yield return null; }
             if (!cable.Item.IsHeld) { cable.Item.HostGrab(me.PlayerId); yield return new WaitForSeconds(0.3f); }   // a dropped plug lies on the ground, not on its reel
+            // face the socket first: turning swings the hand around the body, so the walk is measured from the turned hand
+            float yaw = Mathf.Atan2(-socket.PlugPoint.forward.x, -socket.PlugPoint.forward.z) * Mathf.Rad2Deg;
+            me.Controller.Teleport(me.transform.position, yaw);
+            yield return new WaitForFixedUpdate();
+            yield return new WaitForFixedUpdate();
             Vector3 target = socket.PlugPoint.position + socket.PlugPoint.forward * 0.4f;
             Vector3 delta = target - me.Controller.Hand.position;
+            delta.y = 0f;
             int steps = Mathf.Max(1, Mathf.CeilToInt(delta.magnitude / (4f * Time.fixedDeltaTime)));
-            for (int i = 0; i < steps; i++) { me.Controller.Teleport(me.transform.position + delta / steps, Mathf.Atan2(-socket.PlugPoint.forward.x, -socket.PlugPoint.forward.z) * Mathf.Rad2Deg); yield return new WaitForFixedUpdate(); }
+            for (int i = 0; i < steps; i++) { me.Controller.Teleport(me.transform.position + delta / steps, yaw); yield return new WaitForFixedUpdate(); }
+            for (int i = 0; i < 4; i++)   // small corrections (the hand sways with the look pitch and the walk)
+            {
+                Vector3 miss = target - me.Controller.Hand.position;
+                miss.y = 0f;
+                if (miss.magnitude < 0.1f) { break; }
+                me.Controller.Teleport(me.transform.position + miss, yaw);
+                yield return new WaitForFixedUpdate();
+                yield return new WaitForFixedUpdate();
+            }
             yield return new WaitForSeconds(0.6f);
+            float reach = Vector3.Distance(me.Controller.Hand.position, socket.PlugPoint.position);
             me.RequestInteract(socket.GetComponentInChildren<SocketInteractable>());
             until = Time.time + 3f;
             while (!socket.Occupied && Time.time < until) { yield return null; }
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "[HowTo] outlet {0}: hand {1:F2} m from the plug point (reach {2:F2} m), cable {3}, {4}", outlet, reach,
+                CableTuning.Instance.PlugReach, cable.State, socket.Occupied ? "plugged" : "refused"));
         }
 
         private static BuildingNet Building(int index)
