@@ -341,6 +341,105 @@ namespace PowerCutCrew.Tests.PlayMode
             Assert.IsEmpty(failures, "cables snapped by themselves in Street_01:\n" + string.Join("\n", failures));
         }
 
+        /// <summary>
+        /// 1b: the plug of every outlet, taken from its reel by a player standing in front of, behind, left of or right of the generator (1.5 m out from its side,
+        /// facing it), reaches the right-hand socket within 1 s and stays there (10 cm) for another second.
+        /// </summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator ThePlugOfEveryOutlet_TakenFromAnySide_ReachesTheHandWithinOneSecond_AndStaysThere()
+        {
+            yield return StartStreet(true);
+            NetPlayer me = NetPlayer.Local;   // the controller stays on: a real body on the ground (no input)
+            GeneratorNet gen = GeneratorNet.Instance;
+            Transform g = gen.transform;
+            float half = 0.6f;   // the generator is 1.2 m square
+            var stands = new (string name, Vector3 at)[]
+            {
+                ("front", g.position - g.forward * (half + 1.5f)), ("behind", g.position + g.forward * (half + 1.5f)),
+                ("left", g.position - g.right * (half + 1.5f)), ("right", g.position + g.right * (half + 1.5f)),
+            };
+            var failures = new List<string>();
+            var table = new StringBuilder();
+            for (int outlet = 0; outlet < gen.OutletCount; outlet++)
+            {
+                // and where the corner case was seen (docs/DESIGN.md): 1.5 m in front of the outlet itself
+                Vector3 op = gen.Outlets[outlet].position;
+                var all = new List<(string name, Vector3 at)>(stands) { ("front of its outlet", new Vector3(op.x, 0f, op.z) - g.forward * 1.5f) };
+                foreach ((string name, Vector3 at) in all)
+                {
+                    CoreLoopWorld.ResetStreet();
+                    NetworkPhysicsItem.HostReleaseAllHeldBy(me.PlayerId);
+                    int o = outlet;
+                    yield return Until(() => Live(o) != null && Live(o).State == CableState.Fresh, 5f, $"a fresh cable on outlet {outlet}");
+                    yield return new WaitForSeconds(1f);
+                    CableNet cable = Live(outlet);
+                    Vector3 toGen = g.position - at; toGen.y = 0f;
+                    me.Controller.Teleport(new Vector3(at.x, 0f, at.z), Mathf.Atan2(toGen.x, toGen.z) * Mathf.Rad2Deg);
+                    yield return new WaitForSeconds(0.3f);
+                    CableReel reel = null;
+                    foreach (CableReel r in gen.GetComponentsInChildren<CableReel>(true)) { if (r.Outlet == outlet) { reel = r; } }
+                    me.RequestInteract(reel);
+                    yield return Until(() => cable.Item.IsHeld, 3f, $"outlet {outlet} from the {name}: the plug taken");
+                    float taken = Time.time, arrived = -1f, worstAfter = 0f;
+                    Transform hand = me.HandPoint(PowerCutCrew.Core.HoldStyle.OneHandRight);
+                    while (Time.time - taken < 2f)
+                    {
+                        yield return new WaitForFixedUpdate();
+                        float gap = Vector3.Distance(cable.Item.Body.position, hand.position);
+                        if (arrived < 0f && gap <= 0.1f) { arrived = Time.time - taken; }
+                        if (Time.time - taken >= 1f) { worstAfter = Mathf.Max(worstAfter, gap); }
+                    }
+                    var touching = new List<string>();
+                    foreach (Collider c in Physics.OverlapSphere(cable.Item.Body.position, 0.12f, ~0, QueryTriggerInteraction.Ignore))
+                    {
+                        if (c.GetComponentInParent<CableNet>() == cable || c.GetComponent<CableContact>()?.Owner == cable) { continue; }
+                        if (!Physics.GetIgnoreCollision(cable.Item.GetComponent<Collider>(), c)) { touching.Add(Path(c.transform)); }
+                    }
+                    string row = $"outlet {outlet} from the {name}: at the hand after {(arrived < 0f ? "never" : arrived.ToString("F2") + " s")}, worst gap 1 to 2 s {worstAfter * 100f:F0} cm, state {cable.State}{(touching.Count > 0 ? ", plug touching " + string.Join(", ", touching) : "")}";
+                    table.AppendLine(row);
+                    if (arrived < 0f || arrived > 1f || worstAfter > 0.1f) { failures.Add(row); }
+                    NetworkPhysicsItem.HostReleaseAllHeldBy(me.PlayerId);
+                }
+            }
+            Debug.Log("[StreetCable] plug from the reel:\n" + table);
+            Assert.IsEmpty(failures, "the plug did not come to the hand:\n" + string.Join("\n", failures));
+        }
+
+        /// <summary>Doc picture (run by name, with graphics): the host 1.5 m in front of outlet 0 with its plug in the hand, docs/screenshots/prompt16/plug_front_of_outlet0.png.</summary>
+        [UnityTest, Explicit, Timeout(300000)]
+        public IEnumerator Shot_ThePlugOfOutlet0_TakenInFrontOfIt()
+        {
+            yield return StartStreet(false);
+            NetPlayer me = NetPlayer.Local;
+            GeneratorNet gen = GeneratorNet.Instance;
+            Vector3 op = gen.Outlets[0].position;
+            me.Controller.Teleport(new Vector3(op.x, 0f, op.z) - gen.transform.forward * 1.5f, gen.transform.eulerAngles.y);
+            yield return new WaitForSeconds(0.5f);
+            CableReel reel = null;
+            foreach (CableReel r in gen.GetComponentsInChildren<CableReel>(true)) { if (r.Outlet == 0) { reel = r; } }
+            me.RequestInteract(reel);
+            yield return Until(() => Live(0).Item.IsHeld, 3f, "the plug taken");
+            me.Controller.DevPitch = 35f;   // looking down at the hand, the reel and the generator's corner
+            yield return new WaitForSeconds(1.5f);
+            float gap = Vector3.Distance(Live(0).Item.Body.position, me.HandPoint(PowerCutCrew.Core.HoldStyle.OneHandRight).position);
+            me.Controller.DevPitch = null;
+            Camera cam = Camera.main;
+            Assert.IsNotNull(cam, "a camera");
+            var rt = new RenderTexture(1280, 720, 24);
+            cam.targetTexture = rt;
+            cam.Render();
+            RenderTexture.active = rt;
+            var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+            tex.Apply();
+            cam.targetTexture = null;
+            RenderTexture.active = null;
+            string dir = System.IO.Path.Combine(Application.dataPath, "..", "docs", "screenshots", "prompt16");
+            System.IO.Directory.CreateDirectory(dir);
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, "plug_front_of_outlet0.png"), tex.EncodeToPNG());
+            Debug.Log($"[StreetCable] shot: plug {gap * 100f:F0} cm from the right-hand socket, state {Live(0).State}");
+        }
+
         [UnityTearDown]
         public IEnumerator LeaveAnEmptyScene()
         {
