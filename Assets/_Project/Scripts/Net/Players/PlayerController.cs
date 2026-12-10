@@ -44,8 +44,7 @@ namespace PowerCutCrew.Net
         /// <summary>Dev only (F1 overlay, tests): the collider that last stopped this controller while it was pushing against it, or "" (Prompt 14b).</summary>
         public static string LastBlocker { get; private set; } = "";
         public static int BlockedHits { get; private set; }
-        private float _nextBlockLog;
-        private Collider _lastBlockCollider;
+        private readonly BlockLogLimit _blockLog = new BlockLogLimit(1f);
 
         /// <summary>Dev only: every collider that blocked a horizontal move this session, by path (tests read it, then clear it).</summary>
         public static readonly System.Collections.Generic.HashSet<string> BlockerPaths = new System.Collections.Generic.HashSet<string>();
@@ -62,12 +61,7 @@ namespace PowerCutCrew.Net
             LastBlocker = text;
             BlockedHits++;
             BlockerPaths.Add(path);
-            if (Time.unscaledTime >= _nextBlockLog || hit.collider != _lastBlockCollider)
-            {
-                _nextBlockLog = Time.unscaledTime + 1f;
-                _lastBlockCollider = hit.collider;
-                Debug.Log(text);
-            }
+            if (_blockLog.ShouldLog(hit.collider.GetInstanceID(), Time.unscaledTime)) { Debug.Log(text); }
         }
 
         private static string PathOf(Transform t)
