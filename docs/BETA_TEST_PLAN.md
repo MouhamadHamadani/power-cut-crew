@@ -245,6 +245,15 @@ What Prompt 15 proved for the rows above (screenshots in `docs/screenshots/promp
 
 Fixed in Prompt 15: Arabic **ر** was missing in the built game (رجوع showed as "جوع"); Arabic text no longer uses the font's kerning (`RtlKerningTests`, screenshots `menu_ar`, `menusettings_ar`).
 
+### Cables (Prompt 16)
+
+- [x] Every outlet (2 and 4 open) to every socket in reach in `Street_01`: plug in, unplug, walk back, no snap (`StreetCableTests.EveryOutlet_ToEverySocketInReach_PlugsUnplugsAndComesBack_WithoutASnap`).
+- [ ] The same by hand: take each outlet's plug, walk it to the far sockets (5, 6) and back, at walking and sprinting speed. Does any cable snap without a reason you can see? **Needs a human.**
+- [x] The plug of every outlet, taken from in front of, behind and beside the generator and in front of its own outlet, reaches the hand within 1 s and stays within 10 cm (`StreetCableTests.ThePlugOfEveryOutlet_TakenFromAnySide_...`; picture `docs/screenshots/prompt16/plug_front_of_outlet0.png`).
+- [ ] By hand, standing right in front of the generator: does the plug ever hang on the generator's corner? **Needs a human.**
+- [x] A fourth cable carried across three plugged ones does not snap, 36 paths at 2.5 to 6.5 m/s (`StreetCableTests.ACarriedCable_CrossingThreePluggedOnes_NeverSnaps`).
+- [ ] Carry cables across each other, also across a cable a friend is holding: is the catching funny or annoying, and can you always free a caught cable by walking back? (Decision A: the tangling stays.) **Needs a human.**
+
 ## Known issues (Prompt 12)
 
 - A **killed** client process makes Unity Transport drop every connection on the host on one PC (Prompt 10, older than Beta 0.1); a client that leaves normally is fine. Check across two PCs.

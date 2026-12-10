@@ -231,7 +231,7 @@ namespace PowerCutCrew.Net
                     sb.Append("    }");
                     first = false;
                 }
-                sb.Append($"\n  }},\n  \"uploadPeakSecond\": {{\n    \"when\": \"{_peakAt}\",\n");
+                sb.Append($"\n  }},\n  \"uploadPeakSecond\": {{\n    \"when\": \"{_peakAt}\"{(_peak.Count > 0 ? "," : "")}\n");   // a solo host sends nothing: no comma before an empty list
                 AppendTallies(sb, _peak, 1.0, "    ");
                 sb.Append("  },\n");
             }

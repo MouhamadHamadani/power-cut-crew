@@ -381,4 +381,22 @@ Case (c) of the prompt (the commit that closed Prompt 10, built in its own workt
 
 **Result and budget.** Final runs 91.8 and 85.4 kbps (mean 88.6), baselines 114.6 and 100.9 (mean 107.8): **about 18 % less, but not at or under 84.7** (R2 + 10 %). The rest is the necessary cost above, so the acceptance is this **per-category budget** for host upload with 4 players and 2 cables (bot run averages): players 21, NGO framing 26, cables 20 (+ up to 25 for each more moving cable at 3 clients), chain 9, items 13, NetworkVariables 8, the rest 1: **98 kbps**. Measured against it: 85.4 and 91.8.
 
-**What the Steam test should expect** (host + 3, normal play): host upload about 85 to 115 kbps on average, peaks of 250 to 360 kbps for a second; client download 25 to 33 kbps on average, peaks up to 130; client upload 5 to 7 kbps. The peaks are above the 250 kbps budget of Prompt 04, as they were then. What makes them is in Prompt 16 part 3's runs (`uploadPeakSecond`).
+**What the Steam test should expect** (host + 3, normal play): host upload about 85 to 115 kbps on average, peaks of 250 to 360 kbps for a second; client download 25 to 33 kbps on average, peaks up to 130; client upload 5 to 7 kbps. The peaks are above the 250 kbps budget of Prompt 04, as they were then. **What makes them** (`uploadPeakSecond` of Part 3's run P1, 284 kbps, between shifts 4 and 5): free cans 60 kbps, one cable moving fast 53, held cans 31, the wrench in the air 26, NGO framing 57, the chain 19, players 18. Several items and a cable in motion in the same second; not a join (the `start` phase, with the full snapshots and spawns, is 43 kbps). On Steam relay 284 kbps is 36 KB/s for a second; SteamNetworkingSockets paces sends itself, so a one-second burst of that size should not matter there. Not measured on Steam.
+
+## Prompt 16 part 3: the bot runs of the final code (Dec 10, 2026)
+
+Development builds of `5630302` + the Part 3 changes (the snap probe, the upper coils turned, the upload json fix), built Dec 10, 2026 (Managed DLLs 03:15 and 08:47). Host + 3 bots as Part 2 (`-netsim bad -verify`, host `-autostart`, `-shifts 5 -shiftseconds 150 -duration 1080`). Logs: `Builds/Windows/Logs/<run>/`.
+
+| Run | Build | Host upload avg / peak (kbps) | Client download avg / peak | Verify (core + extras) | Errors / exceptions | Snaps by cause (outlet) | Pop-outs by cause |
+|---|---|---|---|---|---|---|---|
+| P1 | snap probe, coils as Part 1 | 107.8 / 284.2 | 31.4 / 91.7 | 24 + 23 OK, 0 failed | 0 / 0 | `hit_by_Can` 4 (0: 2, 1: 2), `hit_by_CableSegments` 2 (0), `hit_by_Extinguisher` 1 (1) | `hit_by_Can` 7, `hit_by_CableSegments` 2, `touched_by_player` 2, `rope_stretched_alone` 1 |
+| **P2** | final | **87.4 / 282.1** | 25.8 / 97.6 | 24 + 24 OK, 0 failed | 0 / 0 | `hit_by_Can` 3 (0), `hit_by_CableSegments` 1 (1), `rope_stretched_in_reach` 1 (1) | `hit_by_Can` 2, `touched_by_player` 1 |
+| **S1** | final, `-solo -host -bot -autostart` | (no clients) | | | 0 / 0, 5 shifts | `holder0_dragged_past_reach` 1 (0) | `hit_by_Can` 1 |
+
+A first solo run is not counted: the machine slept during it (`peakFrameMs` 17,875,170, only two shifts) and its metrics file had a comma before `}` when a host sends nothing; fixed, `UploadBreakdown.AppendJson` and `UploadBreakdownTests`.
+
+**What the probe (`[Cable] outlet N snap probe`, development builds) showed for the snaps:**
+- `hit_by_Can` / `hit_by_Extinguisher`: a rope body flung at 5 to 48 m/s next to a can the bots threw, the rest of the rope behind; a cable hit hard enough snaps. That is the game (a thrown can breaks a line).
+- `hit_by_CableSegments`: the victim is a *held* cable, its holder standing; another carried cable drags its middle 5 m and more away (bodies at 12 and 21 m/s). The part 1c test covers a carried cable crossing *plugged* ones; across a held one it still snaps. Left as it is (Decision A, needs a human).
+- `rope_stretched_in_reach` (P2, outlet 1, 31 %): rope body 26 touches `Obstacle1` (the skip bin), body 27 is 4.6 m away by the holder: the rope was wrapped round the skip bin while the holder walked on. A real catch on a prop, not a rope snapping by itself; not changed.
+- Before Part 3, a snap with the plug past the rope's length could be labelled `hit_by_*` if a can had touched the rope in the last second; the past-reach check now comes first.

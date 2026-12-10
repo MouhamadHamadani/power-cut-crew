@@ -381,12 +381,14 @@ namespace PowerCutCrew.Tests.PlayMode
                     foreach (CableReel r in gen.GetComponentsInChildren<CableReel>(true)) { if (r.Outlet == outlet) { reel = r; } }
                     me.RequestInteract(reel);
                     yield return Until(() => cable.Item.IsHeld, 3f, $"outlet {outlet} from the {name}: the plug taken");
-                    float taken = Time.time, arrived = -1f, worstAfter = 0f;
+                    float taken = Time.time, arrived = -1f, near = -1f, worstAfter = 0f;
                     Transform hand = me.HandPoint(PowerCutCrew.Core.HoldStyle.OneHandRight);
+                    float start = Vector3.Distance(cable.Item.Body.position, hand.position);
                     while (Time.time - taken < 2f)
                     {
                         yield return new WaitForFixedUpdate();
                         float gap = Vector3.Distance(cable.Item.Body.position, hand.position);
+                        if (near < 0f && gap <= 0.5f) { near = Time.time - taken; }
                         if (arrived < 0f && gap <= 0.1f) { arrived = Time.time - taken; }
                         if (Time.time - taken >= 1f) { worstAfter = Mathf.Max(worstAfter, gap); }
                     }
@@ -396,7 +398,7 @@ namespace PowerCutCrew.Tests.PlayMode
                         if (c.GetComponentInParent<CableNet>() == cable || c.GetComponent<CableContact>()?.Owner == cable) { continue; }
                         if (!Physics.GetIgnoreCollision(cable.Item.GetComponent<Collider>(), c)) { touching.Add(Path(c.transform)); }
                     }
-                    string row = $"outlet {outlet} from the {name}: at the hand after {(arrived < 0f ? "never" : arrived.ToString("F2") + " s")}, worst gap 1 to 2 s {worstAfter * 100f:F0} cm, state {cable.State}{(touching.Count > 0 ? ", plug touching " + string.Join(", ", touching) : "")}";
+                    string row = $"outlet {outlet} from the {name}: at the hand after {(arrived < 0f ? "never" : arrived.ToString("F2") + " s")}, worst gap 1 to 2 s {worstAfter * 100f:F0} cm (from {start:F1} m, 50 cm at {near:F2} s), state {cable.State}{(touching.Count > 0 ? ", plug touching " + string.Join(", ", touching) : "")}";
                     table.AppendLine(row);
                     if (arrived < 0f || arrived > 1f || worstAfter > 0.1f) { failures.Add(row); }
                     NetworkPhysicsItem.HostReleaseAllHeldBy(me.PlayerId);
