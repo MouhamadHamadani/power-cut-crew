@@ -83,7 +83,7 @@ namespace PowerCutCrew.Cables
         private ParticleSystem _smoke, _sparks;
         // diagnostics: why a cable came loose (see Cause)
         private float _plugInAt, _lastHitAt = -100f, _nextTrace;
-        private string _lastHitName = "";
+        private Transform _lastHitRoot;   // the name is built only when a cause is logged (a string per hit allocated in release builds too)
         private readonly bool _debug = LaunchArgs.Has("-botlog");
         private float _nextLog;
 
@@ -927,7 +927,7 @@ namespace PowerCutCrew.Cables
             GeneratorNet g = GeneratorNet.Instance;
             float reach = g != null && g.Outlets != null ? Vector3.Distance(g.Outlets[Outlet].position, transform.position) : 0f;
             if (snap && reach > _restLength) { return $"holder{holder}_dragged_past_reach"; }   // a hit on the way does not change that (Prompt 16: two hits labelled snaps 15 and 16 m out)
-            if (Time.time - _lastHitAt < 1f) { return "hit_by_" + _lastHitName; }
+            if (Time.time - _lastHitAt < 1f) { return "hit_by_" + (_lastHitRoot != null ? _lastHitRoot.name.Replace("(Clone)", "").Replace(' ', '-') : "gone"); }
             foreach (NetPlayer p in NetPlayer.ByClient.Values)
             {
                 if (p == null || p.OwnerClientId == holder) { continue; }   // the holder's own hand is next to the rope by definition
@@ -958,7 +958,7 @@ namespace PowerCutCrew.Cables
             bool dynamic = c.rigidbody != null || who != null;
             if (!dynamic) { return; }
             _lastHitAt = Time.time;
-            _lastHitName = o.transform.root.name.Replace("(Clone)", "").Replace(' ', '-');
+            _lastHitRoot = o.transform.root;
         }
 
         private void OnCollisionEnter(Collision c) { NoteHit(c); }
