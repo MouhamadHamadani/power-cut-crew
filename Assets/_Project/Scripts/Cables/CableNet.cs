@@ -270,8 +270,59 @@ namespace PowerCutCrew.Cables
             foreach (Collider rope in _colliders) { if (rope != null) { Physics.IgnoreCollision(rope, other); } }
         }
 
+        // ---------- Decision C (Prompt 17): the rope of a carried cable passes through loose items ----------
+
+        private readonly List<Collider> _itemIgnores = new List<Collider>(32);
+        private bool _ignoresItems;
+
+        /// <summary>
+        /// Host, every physics step (it does work only when the answer changes): while somebody carries this cable (<see cref="CableState.Held"/>) its rope segments
+        /// ignore every loose item (cans, wrench, extinguisher, belts; held ones too): a can lying on the light rope pinned it and snapped it (Prompt 16, run D).
+        /// Plugged, loose and snapped ropes and the plug itself collide with items as before. <see cref="CableTuning.HeldRopeIgnoresLooseItems"/> turns it off.
+        /// </summary>
+        private void SyncLooseItems()
+        {
+            bool want = _model.State == CableState.Held && CableTuning.Instance.HeldRopeIgnoresLooseItems;
+            if (want == _ignoresItems) { return; }
+            _ignoresItems = want;
+            if (want)
+            {
+                foreach (NetworkPhysicsItem item in NetworkPhysicsItem.All) { IgnoreItem(item); }
+                return;
+            }
+            foreach (Collider other in _itemIgnores) { SetRopeIgnores(other, false); }
+            _itemIgnores.Clear();
+        }
+
+        /// <summary>A belt spawned from the crate while this cable is carried joins the ignored items.</summary>
+        private void OnItemSpawned(NetworkPhysicsItem item)
+        {
+            if (_ignoresItems) { IgnoreItem(item); }
+        }
+
+        private void IgnoreItem(NetworkPhysicsItem item)
+        {
+            if (item == null || item.GetComponent<CableNet>() != null) { return; }   // a plug is a cable, not a loose item
+            foreach (Collider c in item.GetComponentsInChildren<Collider>(true))
+            {
+                if (c.isTrigger || _itemIgnores.Contains(c)) { continue; }
+                _itemIgnores.Add(c);
+                SetRopeIgnores(c, true);
+            }
+        }
+
+        private void SetRopeIgnores(Collider other, bool ignore)
+        {
+            if (other == null || _colliders == null) { return; }
+            for (int i = 0; i < _colliders.Length - 1; i++)   // the segments; the last collider is the plug
+            {
+                if (_colliders[i] != null) { Physics.IgnoreCollision(_colliders[i], other, ignore); }
+            }
+        }
+
         public override void OnNetworkDespawn()
         {
+            NetworkPhysicsItem.Spawned -= OnItemSpawned;
             PlayerPushCollider.Added -= IgnorePlayer;
             All.Remove(this);
             if (_segmentRoot != null) { Destroy(_segmentRoot); }
@@ -280,6 +331,7 @@ namespace PowerCutCrew.Cables
         public override void OnDestroy()
         {
             base.OnDestroy();
+            NetworkPhysicsItem.Spawned -= OnItemSpawned;
             PlayerPushCollider.Added -= IgnorePlayer;
             if (_segmentRoot != null) { Destroy(_segmentRoot); }
             if (_mesh != null) { Destroy(_mesh); }
@@ -354,6 +406,7 @@ namespace PowerCutCrew.Cables
             _colliders = colliders;
             foreach (Collider push in PlayerPushCollider.All) { IgnorePlayer(push); }
             PlayerPushCollider.Added += IgnorePlayer;
+            NetworkPhysicsItem.Spawned += OnItemSpawned;
             _restLength = t.RestLength;
             // segments must not collide with each other (or the plug)
             for (int i = 0; i <= n; i++)
@@ -498,6 +551,7 @@ namespace PowerCutCrew.Cables
             bool held = _item.IsHeld;
             if (held && (_model.State == CableState.Fresh || _model.State == CableState.Loose)) { _model.Grab(); PublishState(); }
             else if (!held && _model.State == CableState.Held) { _model.Release(); PublishState(); }
+            SyncLooseItems();
 
             if (_model.State == CableState.Plugged && _socketRef != null) { TickSeat(); }
 

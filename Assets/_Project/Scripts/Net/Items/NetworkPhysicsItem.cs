@@ -48,6 +48,9 @@ namespace PowerCutCrew.Net
 
         /// <summary>Every machine: an item was picked up (true) or let go (false).</summary>
         public static event System.Action<NetworkPhysicsItem, bool> HeldChanged;
+
+        /// <summary>Every machine: an item was spawned (a carried cable's rope starts ignoring it, Cables).</summary>
+        public static event System.Action<NetworkPhysicsItem> Spawned;
         private static readonly Dictionary<ulong, NetworkPhysicsItem> _byObjectId = new Dictionary<ulong, NetworkPhysicsItem>();
 
         [SerializeField] private string _kind = "can";
@@ -190,6 +193,7 @@ namespace PowerCutCrew.Net
                 _holder.OnValueChanged += OnHolderChanged;
                 if (HeldByLocalClient) { BeginHeldCopy(); }
             }
+            Spawned?.Invoke(this);
         }
 
         public override void OnNetworkDespawn()

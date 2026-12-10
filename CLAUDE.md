@@ -15,6 +15,8 @@ Design knowledge base: `docs/DESIGN.md`. Networking details and the two-PC Steam
 - NGO's own tests are enabled (`testables`) for its integration helpers, so always pass `-testFilter PowerCutCrew` (without it PlayMode runs thousands of NGO tests and looks hung).
 - Net integration tests: `NetIntegrationTests` (host + 2 clients; the shift tests loosen `CableTuning` pop-out / snap stretch, because client body copies stretch the host rope in one process) and `CableSettleTests` (host only). In one process all network managers share one physics world, so client copies of bodies
   disturb host physics: tests of physics settling must be host-only. Test players only supply poses (disable `PlayerController` and push colliders).
+- The cable soak (`StreetCableTests.Soak_CrossingPaths_TenSeedsEach`, 360 crossing paths, about 55 min) is skipped unless the command line has `-soak`:
+  `-testFilter StreetCableTests.Soak -soak`. A pose-only test player must move a held item at walking pace (`MoveHand`): a grab from afar moves it in one step and flings what it passes.
 
 ```powershell
 $u = 'C:\Program Files\Unity\Hub\Editor\6000.3.26f1\Editor\Unity.exe'; $p = 'C:\Dev\power-cut-crew'
@@ -77,7 +79,7 @@ transport (`Steam`), Steamworks.NET. Host-authoritative P2P over Steam lobbies. 
 - **Held items:** the host owns the real item (kinematic follow of the holder's hold point). The **holder sees a local
   copy** attached to the hand (never trails the camera) and the networked item is hidden for them; on release the copy
   blends back (`NetTuning.HeldBlendSeconds`). Everyone else sees the networked item.
-- **Held layer:** a held item lives on `NetworkPhysicsItem.HeldLayer` (Ignore Raycast) and no `PlayerController` collides with it (`excludeLayers`); it still collides with the world and cables. Cable ropes ignore every player's `CharacterController` and push capsule (`CableNet.IgnorePlayer`): players walk through cables, the holder included. Any new ray that should see the world through a carried item must mask this layer out.
+- **Held layer:** a held item lives on `NetworkPhysicsItem.HeldLayer` (Ignore Raycast) and no `PlayerController` collides with it (`excludeLayers`); it still collides with the world and cables, with one exception: **the rope of a cable somebody carries ignores every loose item** (cans, wrench, extinguisher, belts, held or not; Decision C, Prompt 17, `CableNet.SyncLooseItems`, switch `CableTuning.HeldRopeIgnoresLooseItems`). Plugged, loose and snapped ropes, and every plug, collide with items. Cable ropes ignore every player's `CharacterController` and push capsule (`CableNet.IgnorePlayer`): players walk through cables, the holder included. Any new ray that should see the world through a carried item must mask this layer out.
 - **Release:** drop / throw / plug-in requests carry the holder's hand pose (+ velocity); the host trusts the pose within `NetTuning.ReleasePoseTolerance`
   (2.5 m, `ReleasePoseRule`) and teleports the item to it. The holder's copy keeps simulating as a ghost until the networked item catches up.
 - **Hold interactions** (pour, fill the can): `Interactable.IsHold`; the owner sends begin / keep-alive (0.2 s) / end, the host's `HoldRegistry` ticks them.
