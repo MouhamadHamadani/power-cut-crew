@@ -2,10 +2,8 @@
 
 How to send a build to 3-5 friends, what to ask, where the logs are, and how to merge them. Gate 1 of the roadmap: friends ask for another round and 10+ funny moments are captured.
 
-**Beta 0.2:** the full test matrix, the bug report template, the severity guide and the one-page "first 10 minutes" script for testers are in
-[`docs/BETA_TEST_PLAN.md`](BETA_TEST_PLAN.md). Give testers section 0 of it with the zip; use the rest yourself. The version on the main menu must read "Version Beta 0.2" on every PC.
-
-**Hand tests (no test or bot covers them):** every row marked **Needs a human** in `BETA_TEST_PLAN.md` section 21 (the five-shift run with friends, gamepad on How to Play, Replay tutorial, carrying each outlet's plug to the far sockets by hand), How to Play and the tutorial read in Arabic by a native reader, solo winnability on shift 1, and whether a carried cable catching on a held one is funny or frustrating (`DESIGN.md` open questions).
+**Beta 0.1 (Prompt 10):** the full test matrix, the bug report template, the severity guide and the one-page "first 10 minutes" script for testers are in
+[`docs/BETA_TEST_PLAN.md`](BETA_TEST_PLAN.md). Give testers section 0 of it with the zip; use the rest yourself. The version on the main menu must read "Version Beta 0.1" on every PC.
 
 ## 1. Make and send the build
 

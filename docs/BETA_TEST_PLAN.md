@@ -68,7 +68,7 @@ The version (bottom left of the main menu) must read **Version Beta 0.1** on eve
 - [ ] A lost wrench is back on its hook after 30 s.
 - [ ] Markers over the generator for each breakdown, with an edge arrow when off screen.
 
-## 6. Spills, fire and the extinguisher (Prompt 10)
+## 6. Spills, fire and the extinguisher (Proposed, Prompt 10)
 
 - [ ] Pour standing more than about 2 m from the cap: part of the fuel lands on the ground (a dark puddle, a splash).
 - [ ] Drop or throw a nearly full can hard: some fuel spills where it lands.
@@ -81,7 +81,7 @@ The version (bottom left of the main menu) must read **Version Beta 0.1** on eve
 - [ ] The extinguisher hangs by the crate; hold right click to spray (white cloud and hiss); about 1.5 s of spray puts a fire out; 6 s of charge; Interact at the red hook refills it.
 - [ ] A lost extinguisher returns to its hook after 30 s.
 
-## 7. Shift events (Prompt 10)
+## 7. Shift events (Proposed, Prompt 10)
 
 - [ ] Shift 1 of a run never has an event; later shifts have one at most, never the same as the shift before.
 - [ ] Heatwave: banner and stinger; for 90 s every building draws 35 % more and the generator cools worse.
@@ -96,7 +96,7 @@ The version (bottom left of the main menu) must read **Version Beta 0.1** on eve
 - [ ] A purchase shows for everybody at once (wallet and levels); a burst of sparks and a jingle; applies next shift.
 - [ ] A client cannot buy.
 
-## 9. Five-shift run and end screen (Prompt 10)
+## 9. Five-shift run and end screen (Proposed, Prompt 10)
 
 - [ ] "Shift n/5" in the top left; shifts get harder (more demand, more buildings asking at once every second shift).
 - [ ] After shift 5 the host has a "Run results" button; the end screen shows total money, average uptime, breakdowns fixed, cables melted, fires put out, best and worst shift (or the F8 moment in them).

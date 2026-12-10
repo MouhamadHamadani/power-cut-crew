@@ -22,7 +22,6 @@ Design knowledge base: `docs/DESIGN.md`. Networking details and the two-PC Steam
   `SetThreadExecutionState`, changes no power plan). A sleep mid-run fails client tests with a destroyed `NetPlayer` (Prompt 16 run C was a sleep, not a bug):
   check `Get-WinEvent` Kernel-Power events before chasing such a failure. The helper cannot stop every sleep (Prompt 17: unplugged, the laptop slept 100 minutes
   with it running and a test showed a 100-minute "timeout"): a run that spans a sleep does not count.
-- An interrupted test run leaves `Assets/InitTestScene<guid>.unity` (+ `.meta`): git ignores them; `tools/clean-test-leftovers.ps1` deletes them.
 
 ```powershell
 $u = 'C:\Program Files\Unity\Hub\Editor\6000.3.26f1\Editor\Unity.exe'; $p = 'C:\Dev\power-cut-crew'

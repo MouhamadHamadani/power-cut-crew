@@ -42,6 +42,3 @@ Assets/AddressableAssetsData/link.xml*
 # Python bytecode (tools/)
 __pycache__/
 *.pyc
-
-# Unity Test Framework bootstrap scenes left by an interrupted run (tools/clean-test-leftovers.ps1 deletes them)
-/Assets/InitTestScene*.unity*
