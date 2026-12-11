@@ -179,6 +179,7 @@ namespace PowerCutCrew.Net
                     sb.Append($"  \"{kv.Key}_max\": {kv.Value.Max.ToString("F4", ci)},\n  \"{kv.Key}_n\": {kv.Value.Count},\n");
                 }
             }
+            if (UploadBreakdown.Enabled) { UploadBreakdown.AppendJson(sb, elapsed); }
             sb.Append($"  \"avgFrameMs\": {(_frameSum / Mathf.Max(1, _frames) * 1000f).ToString("F2", ci)},\n  \"peakFrameMs\": {(_framePeak * 1000f).ToString("F1", ci)},\n");
             sb.Append($"  \"avgRttMs\": {(_rttCount > 0 ? _rttSum / _rttCount : 0).ToString("F1", ci)},\n");
             sb.Append($"  \"errors\": {_errors},\n  \"exceptions\": {_exceptions}\n}}\n");

@@ -375,7 +375,8 @@ namespace PowerCutCrew.Net
 
         private void FixedUpdate()
         {
-            if (_holdBody != null) { _holdBody.MovePosition(HandPoint(HoldStyle.OneHandRight).position); }   // the spring-held plug is a one-handed item: it follows the right hand
+            // the spring-held plug is a one-handed item: it follows the right hand, never faster than HoldBodyMaxSpeed (a jump of the hand would fling it)
+            if (_holdBody != null) { _holdBody.MovePosition(Vector3.MoveTowards(_holdBody.position, HandPoint(HoldStyle.OneHandRight).position, NetTuning.Instance.HoldBodyMaxSpeed * Time.fixedDeltaTime)); }
         }
     }
 }

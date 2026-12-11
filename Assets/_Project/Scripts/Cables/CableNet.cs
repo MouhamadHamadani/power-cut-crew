@@ -250,6 +250,26 @@ namespace PowerCutCrew.Cables
             }
         }
 
+        private static readonly List<Collider> PassThroughColliders = new List<Collider>();
+
+        /// <summary>
+        /// Host: every rope, now and later, passes through this collider, as through the generator. For light props right next to the generator that a rope rising
+        /// to the hand hooks on: the clipboard board (Prompt 16, 1a: outlet 1's rope caught on it and snapped on the way to socket 2).
+        /// </summary>
+        public static void PassThrough(Collider other)
+        {
+            if (other == null || PassThroughColliders.Contains(other)) { return; }
+            PassThroughColliders.RemoveAll(c => c == null);
+            PassThroughColliders.Add(other);
+            foreach (CableNet cable in All) { cable.IgnoreAll(other); }
+        }
+
+        private void IgnoreAll(Collider other)
+        {
+            if (other == null || _colliders == null) { return; }
+            foreach (Collider rope in _colliders) { if (rope != null) { Physics.IgnoreCollision(rope, other); } }
+        }
+
         public override void OnNetworkDespawn()
         {
             PlayerPushCollider.Added -= IgnorePlayer;
@@ -274,6 +294,7 @@ namespace PowerCutCrew.Cables
             GeneratorNet gen = GeneratorNet.Instance;
             CableTuning t = CableTuning.Instance;
             _outlet.Value = outlet;
+            if (TryGetComponent(out SnapshotStream stream)) { stream.Label = "Cable" + outlet; }   // the upload breakdown names it per outlet
             _model = new CableModel(t.ToSettings());
             _heatModel = new CableHeatModel(t.ToHeatSettings());
             _tier.Value = (byte)TierOf(outlet);
@@ -285,8 +306,10 @@ namespace PowerCutCrew.Cables
             Vector3 outwards = outletT.forward;
             outwards.y = 0f;
             outwards.Normalize();
-            // the third and fourth cable lie on top of the first two (their outlets are above): the same coil, a little higher, so they never start inside each other
-            Vector3[] pos = Coil(outletT.position, outwards, n + 1, length, outlet >= 2 ? 0.25f : 0.05f);
+            // the third and fourth cable (their outlets are above the first two) are coiled behind the generator, not on the first two coils:
+            // a coil lying on another pins the lower rope, and carrying that one out snaps it (Prompt 16, 1a)
+            Vector3 shift = outlet >= 2 ? gen.transform.forward * t.UpperCoilBehind : Vector3.zero;
+            Vector3[] pos = Coil(outletT.position, outwards, n + 1, length, shift);
 
             _rbs = new Rigidbody[n + 1];
             _joints = new ConfigurableJoint[n + 1];
@@ -342,6 +365,7 @@ namespace PowerCutCrew.Cables
             {
                 foreach (Collider c in colliders) { Physics.IgnoreCollision(c, g); }
             }
+            foreach (Collider other in PassThroughColliders) { IgnoreAll(other); }
         }
 
         private static PhysicsMaterial _ropeMaterial;
@@ -381,24 +405,59 @@ namespace PowerCutCrew.Cables
             j.highAngularXLimit = lim;
         }
 
-        /// <summary>A flat spiral on the ground starting at the outlet: bodies spaced one segment length apart.</summary>
-        private static Vector3[] Coil(Vector3 outlet, Vector3 outwards, int count, float step, float height = 0.05f)
+        /// <summary>
+        /// A flat spiral on the ground starting at the outlet: bodies spaced one segment length apart. With a shift the spiral lies that far away, and a lead
+        /// runs to it from inside the generator (ropes ignore the generator's colliders), above the outlet's lower neighbour's coil.
+        /// </summary>
+        private static Vector3[] Coil(Vector3 outlet, Vector3 outwards, int count, float step, Vector3 shift)
         {
+            const float height = 0.05f;
             var pos = new Vector3[count];
             pos[0] = outlet;
             Vector3 side = Vector3.Cross(Vector3.up, outwards);
-            Vector3 centre = new Vector3(outlet.x, height, outlet.z) + outwards * 0.9f;
-            float theta = Mathf.PI;               // start on the generator side of the coil
+            Vector3 ground = new Vector3(outlet.x, height, outlet.z);
+            Vector3 centre = ground + outwards * 0.9f + shift;
+            float theta0 = Mathf.PI;              // start on the generator side of the coil
+            int i = 1;
+            if (shift.sqrMagnitude > 1e-4f)
+            {
+                i = CoilPath(pos, outlet, ground, outwards, side, centre, shift, step, theta0);
+                // turn the spiral so its outer end, the plug, lies on the generator side: on the far side it was 6.1 m from a player
+                // in front of the generator and reached the hand only after 1 s (Prompt 16 part 3)
+                Vector3 home = -shift.normalized;
+                float want = Mathf.Atan2(Vector3.Dot(home, side), Vector3.Dot(home, outwards));
+                float end = theta0;
+                for (float rr = 0.5f, k = i; k < count; k++) { end += step / rr; rr = 0.5f + 0.09f * (end - theta0); }
+                theta0 += Mathf.DeltaAngle(end * Mathf.Rad2Deg, want * Mathf.Rad2Deg) * Mathf.Deg2Rad;
+                i = CoilPath(pos, outlet, ground, outwards, side, centre, shift, step, theta0);
+            }
+            float theta = theta0;
             float r = 0.5f;
-            for (int i = 1; i < count; i++)
+            for (; i < count; i++)
             {
                 theta += step / r;
-                r = 0.5f + 0.09f * (theta - Mathf.PI);
+                r = 0.5f + 0.09f * (theta - theta0);
                 Vector3 p = centre + (outwards * Mathf.Cos(theta) + side * Mathf.Sin(theta)) * r;
                 p.y = height;
                 pos[i] = p;
             }
             return pos;
+        }
+
+        /// <summary>The rope of an upper outlet: into the generator (0.56 m in from the outlet: 0.1 m from its middle), up over the lower coil, along the shift, out to the spiral's start at angle theta0. Returns the first spiral index.</summary>
+        private static int CoilPath(Vector3[] pos, Vector3 outlet, Vector3 ground, Vector3 outwards, Vector3 side, Vector3 centre, Vector3 shift, float step, float theta0)
+        {
+            Vector3 inner = ground - outwards * 0.56f;
+            Vector3[] path = { outlet, inner + Vector3.up * 0.2f, inner + shift, centre + (outwards * Mathf.Cos(theta0) + side * Mathf.Sin(theta0)) * 0.5f };
+            int i = 1;
+            float along = step;
+            for (int k = 0; k < path.Length - 1 && i < pos.Length; k++)
+            {
+                float len = Vector3.Distance(path[k], path[k + 1]);
+                while (along <= len && i < pos.Length) { pos[i++] = Vector3.Lerp(path[k], path[k + 1], along / len); along += step; }
+                along -= len;
+            }
+            return i;
         }
 
         // ---------- host: rules ----------
@@ -811,6 +870,9 @@ namespace PowerCutCrew.Cables
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
             if (Time.time < _testYankUntil) { return "yanked_test_hook"; }
 #endif
+            GeneratorNet g = GeneratorNet.Instance;
+            float reach = g != null && g.Outlets != null ? Vector3.Distance(g.Outlets[Outlet].position, transform.position) : 0f;
+            if (snap && reach > _restLength) { return $"holder{holder}_dragged_past_reach"; }   // a hit on the way does not change that (Prompt 16: two hits labelled snaps 15 and 16 m out)
             if (Time.time - _lastHitAt < 1f) { return "hit_by_" + _lastHitName; }
             foreach (NetPlayer p in NetPlayer.ByClient.Values)
             {
@@ -820,13 +882,7 @@ namespace PowerCutCrew.Cables
                     if (Vector3.Distance(p.transform.position + Vector3.up * 0.5f, _bodies[i].position) < 0.8f) { return $"touched_by_player{p.OwnerClientId}"; }
                 }
             }
-            if (snap)
-            {
-                GeneratorNet gen = GeneratorNet.Instance;
-                float reach = gen != null && gen.Outlets != null ? Vector3.Distance(gen.Outlets[Outlet].position, transform.position) : 0f;
-                return reach > _restLength ? $"holder{holder}_dragged_past_reach" : "rope_stretched_in_reach";
-            }
-            return "rope_stretched_alone";
+            return snap ? "rope_stretched_in_reach" : "rope_stretched_alone";
         }
 
         private void NoteCause(string kind, string cause, string extra)
@@ -886,6 +942,30 @@ namespace PowerCutCrew.Cables
             PublishState();
             NetMetrics.Count("snaps");
             Debug.Log($"[Cable] outlet {Outlet} SNAPPED at joint {worst} (stretch {_stretch:P0}, {WorstGap()})");
+            if (Debug.isDebugBuild) { Debug.Log($"[Cable] outlet {Outlet} snap probe: {SnapProbe(worst, holder)}"); }
+        }
+
+        /// <summary>Development builds: the two bodies at the broken joint (where, how fast, what they touch) and the holder's hand, for the snap's cause.</summary>
+        private string SnapProbe(int joint, ulong holder)
+        {
+            var sb = new System.Text.StringBuilder();
+            for (int i = Mathf.Max(0, joint - 1); i <= joint && i < _bodies.Length; i++)
+            {
+                Rigidbody rb = _bodies[i].GetComponent<Rigidbody>();
+                sb.Append($"body {i} at {_bodies[i].position:F2} v {(rb != null ? rb.linearVelocity.magnitude : 0f):F1} touches [");
+                foreach (Collider c in Physics.OverlapSphere(_bodies[i].position, 0.15f, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    if (c.transform.IsChildOf(transform) || c.transform.IsChildOf(_segmentRoot.transform)) { continue; }   // its own rope
+                    sb.Append(c.transform.root.name.Replace("(Clone)", "")).Append('/').Append(c.name).Append(' ');
+                }
+                sb.Append("]; ");
+            }
+            if (NetPlayer.ByClient.TryGetValue(holder, out NetPlayer p) && p != null)
+            {
+                Vector3 hand = p.HandPoint(HoldStyle.OneHandRight).position;
+                sb.Append($"holder {holder} at {p.transform.position:F2}, plug {Vector3.Distance(hand, _item.Body.position):F2} m from the hand, outlet {Vector3.Distance(GeneratorNet.Instance.Outlets[Outlet].position, hand):F1} m from the hand");
+            }
+            return sb.ToString();
         }
 
         // ---------- clients (and host display): orientation, hand rope ----------

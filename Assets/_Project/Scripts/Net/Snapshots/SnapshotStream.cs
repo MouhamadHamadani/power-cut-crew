@@ -55,6 +55,9 @@ namespace PowerCutCrew.Net
         private readonly Dictionary<ushort, Vector3[]> _history = new Dictionary<ushort, Vector3[]>();
 
         public ulong StreamKey => (NetworkObjectId << 8) | _streamIndex;
+
+        /// <summary>Name in the upload breakdown and the send counters (the object's name when empty).</summary>
+        public string Label { get; set; }
         public int BodyCount => _bodies.Length;
 
         /// <summary>Indices (into <see cref="Bodies"/>) of the bodies that are actually sent; the others are interpolated on clients.</summary>
@@ -151,6 +154,7 @@ namespace PowerCutCrew.Net
             _tickTime = now;
             if (!moved && now - _lastSendTime < t.SnapshotHeartbeatSeconds) { return; }
             if (_adaptiveRate && moved && fastestStep / elapsed <= t.CableFastSpeed && now - _lastSendTime < 0.9f / Mathf.Max(0.1f, t.CableSlowRateHz)) { return; }   // slow: half rate
+            if (UploadBreakdown.Enabled) { NetMetrics.Count("snapSend_" + (string.IsNullOrEmpty(Label) ? name.Replace("(Clone)", "") : Label) + "_" + (!moved ? "heartbeat" : fastestStep / elapsed > t.CableFastSpeed ? "fast" : "slow")); }
             _lastSendTime = Time.unscaledTime;
             byte[] data = Capture(false);
             Send(data, NetworkDelivery.UnreliableSequenced, ulong.MaxValue);

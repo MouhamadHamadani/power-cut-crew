@@ -21,7 +21,9 @@ namespace PowerCutCrew.Shift
             CoreLoopAnchors a = CoreLoopAnchors.Instance;
             if (catalog == null || catalog.ShiftManager == null || a == null) { return; }
             Vector3 position = a.Generator.position + new Vector3(1.9f, 0f, 1.3f);
-            spawner.Spawn(catalog.ShiftManager, position, Quaternion.LookRotation(new Vector3(-0.6f, 0f, -1f)));
+            NetworkObject manager = spawner.Spawn(catalog.ShiftManager, position, Quaternion.LookRotation(new Vector3(-0.6f, 0f, -1f)));
+            // the clipboard stands 2 m from outlet 1: a rope rising to the hand hooked on its board and snapped (Prompt 16, 1a)
+            if (manager != null) { foreach (Collider c in manager.GetComponentsInChildren<Collider>()) { CableNet.PassThrough(c); } }
         }
     }
 }
