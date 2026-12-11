@@ -1,6 +1,6 @@
 # PowerCutCrew.Hazards
 
-Spills, fire and the extinguisher (Proposed in Prompt 10; every number in `HazardTuning`). Host-authoritative: the host runs the rules, every machine draws them from replicated state. May reference `Core`, `Net`, `Generator`, `Cables`, `Fuel`, `Breakdowns` and `Buildings`; `Shift`, `Audio`, `Vfx`, `Editor` and the tests reference it.
+Spills, fire and the extinguisher (built in Prompt 10; every number in `HazardTuning`). Host-authoritative: the host runs the rules, every machine draws them from replicated state. May reference `Core`, `Net`, `Generator`, `Cables`, `Fuel`, `Breakdowns` and `Buildings`; `Shift`, `Audio`, `Vfx`, `Editor` and the tests reference it.
 
 - `HazardModel` (plain C#, unit tested): fuel on the ground lies in puddles (they grow with what lands in them, at most 12, dry after 60 s). A spark within 1 m of a puddle's edge lights it (breaker bang, plug popping out, a melting cable); so does a generator hotter than 90 within 1.2 m. Fire walks to touching puddles after 1.5 s and burns out after 20 s. A fire within 2.5 m heats the generator by 2 a second; buildings within 7 m lose patience twice as fast. Nobody is hurt: players in a fire only stumble (45 % speed).
 - Where fuel comes from: pouring from more than 2.2 m from the tank cap (`GeneratorTank.PourEfficiency`, up to 60 % lost at twice the distance), and a nearly full can landing faster than 4.2 m/s (`CanSpillSensor`).

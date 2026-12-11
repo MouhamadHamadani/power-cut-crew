@@ -32,6 +32,13 @@ namespace PowerCutCrew.Tests.PlayMode
         private const float WalkSeconds = 0.8f;
         private const float SettleSeconds = 0.45f;
 
+        /// <summary>
+        /// About three times a case's normal length (Prompt 17, 2.2; measured in the Prompt 17 baseline run, Dec 10, 2026): a walking matrix takes 61 s, or 122 s when it
+        /// is the first of the fixture and also measures the baselines; a release case 13 to 14 s, the two-player walk 7 s. A hang now fails with the last step in
+        /// the log (<see cref="OnTearDown"/>) instead of stalling the run for 30 minutes.
+        /// </summary>
+        private const int MatrixTimeoutMs = 400000, ReleaseTimeoutMs = 60000;
+
         private NetPrefabCatalog _net;
         private BreakdownCatalog _breakdowns;
         private HazardCatalog _hazards;
@@ -88,8 +95,14 @@ namespace PowerCutCrew.Tests.PlayMode
             _ground.transform.localScale = new Vector3(400f, 1f, 400f);
         }
 
+        /// <summary>Where the test is (a case that hits its <c>Timeout</c> fails with this in the log instead of a silent half-hour stall; Prompt 17, 2.2).</summary>
+        private static string _step = "";
+        private static float _stepAt;
+        private static void Step(string what) { _step = what; _stepAt = Time.realtimeSinceStartup; }
+
         protected override IEnumerator OnTearDown()
         {
+            Debug.Log($"[HeldItemMovement] {TestContext.CurrentContext.Test.Name} ended {TestContext.CurrentContext.Result.Outcome.Status}; last step: {_step} ({Time.realtimeSinceStartup - _stepAt:F0} s before the tear-down)");
             if (m_ServerNetworkManager != null && m_ServerNetworkManager.IsListening)
             {
                 foreach (NetworkObject spawned in new List<NetworkObject>(m_ServerNetworkManager.SpawnManager.SpawnedObjectsList))
@@ -119,6 +132,7 @@ namespace PowerCutCrew.Tests.PlayMode
         /// <summary>Spawns the player owned by this manager and puts a scripted input on its real controller.</summary>
         private IEnumerator SpawnWalker(NetworkManager nm, ScriptedInput input, System.Action<NetPlayer> done)
         {
+            Step($"spawn the player of client {nm.LocalClientId}");
             SpawnObject(_net.Player.gameObject, nm);
             yield return WaitForConditionOrTimeOut(() => PlayerOf(nm) != null && NetPlayer.ByClient.ContainsKey(nm.LocalClientId));
             AssertOnTimeout("the player did not spawn");
@@ -189,6 +203,7 @@ namespace PowerCutCrew.Tests.PlayMode
 
         private IEnumerator Walk(NetPlayer p, ScriptedInput input, Vector3 start, float yaw, Vector2 move, bool sprint, float pitch, System.Action<float> done, System.Action tick = null)
         {
+            Step($"walk client {p.NetworkManager.LocalClientId} move {move} sprint {sprint} pitch {pitch}");
             PlaceWalker(p, start, yaw, input);
             p.Controller.DevPitch = pitch;
             Isolate(p);
@@ -258,6 +273,7 @@ namespace PowerCutCrew.Tests.PlayMode
             NetworkObject hostItem = NetworkObject.InstantiateAndSpawn(prefab, m_ServerNetworkManager, position: p.transform.position + new Vector3(0f, 0.5f, 1.5f), rotation: Quaternion.identity);
             NetworkManager nm = p.NetworkManager;
             Vector3 spawnedAt = hostItem.transform.position;
+            Step($"wait for the {kind} to spawn on client {nm.LocalClientId}");
             yield return WaitForConditionOrTimeOut(() => { IsolateItems(); return Mirror(nm, hostItem) != null; });
             IsolateItems();
             AssertOnTimeout(kind + " did not spawn on the walker's machine");
@@ -267,6 +283,7 @@ namespace PowerCutCrew.Tests.PlayMode
             var item = mine.GetComponent<NetworkPhysicsItem>();
             Assert.AreEqual(kind, item.Kind);
             p.RequestInteract(mine.GetComponentInChildren<Interactable>());
+            Step($"wait for the {kind} grab of client {nm.LocalClientId}");
             yield return WaitForConditionOrTimeOut(() => item.HolderClientId == nm.LocalClientId);
             AssertOnTimeout($"{kind} was not picked up through the interaction path (player at {p.transform.position}, host copy of the player at {NetPlayer.ByClient[nm.LocalClientId].transform.position}, item spawned at {spawnedAt} now at {hostItem.transform.position}, holder {item.HolderClientId}, holds anything {NetworkPhysicsItem.PlayerHoldsAnything((int)nm.LocalClientId)})");
             yield return new WaitForSeconds(0.4f);
@@ -312,7 +329,7 @@ namespace PowerCutCrew.Tests.PlayMode
             yield return Walk(p, input, origin + new Vector3(-4f, 0f, 1.1f), 90f, new Vector2(0f, 1f), false, 0f, done);
         }
 
-        [UnityTest, Timeout(1800000)]
+        [UnityTest, Timeout(ReleaseTimeoutMs)]
         public IEnumerator APlayerWalksThroughAndAround_AnotherPlayersHeldItem_AndTheOtherWayRound()
         {
             var inB = new ScriptedInput();
@@ -404,25 +421,25 @@ namespace PowerCutCrew.Tests.PlayMode
             finally { Object.Destroy(wall); }
         }
 
-        [UnityTest, Timeout(1800000)] public IEnumerator Drop_Host() { yield return ReleaseCase(true, false); }
-        [UnityTest, Timeout(1800000)] public IEnumerator Drop_Client() { yield return ReleaseCase(false, false); }
-        [UnityTest, Timeout(1800000)] public IEnumerator Throw_Host() { yield return ReleaseCase(true, true); }
-        [UnityTest, Timeout(1800000)] public IEnumerator Throw_Client() { yield return ReleaseCase(false, true); }
+        [UnityTest, Timeout(ReleaseTimeoutMs)] public IEnumerator Drop_Host() { yield return ReleaseCase(true, false); }
+        [UnityTest, Timeout(ReleaseTimeoutMs)] public IEnumerator Drop_Client() { yield return ReleaseCase(false, false); }
+        [UnityTest, Timeout(ReleaseTimeoutMs)] public IEnumerator Throw_Host() { yield return ReleaseCase(true, true); }
+        [UnityTest, Timeout(ReleaseTimeoutMs)] public IEnumerator Throw_Client() { yield return ReleaseCase(false, true); }
 
         // ---------- the matrix: every item kind, host and client ----------
 
-        [UnityTest, Timeout(1800000)] public IEnumerator EmptyCan_Host() { yield return Matrix(_net.Can.gameObject, "can", true, 0f); }
-        [UnityTest, Timeout(1800000)] public IEnumerator EmptyCan_Client() { yield return Matrix(_net.Can.gameObject, "can", false, 0f); }
-        [UnityTest, Timeout(1800000)] public IEnumerator FullCan_Host() { yield return Matrix(_net.Can.gameObject, "can", true, 20f); }
-        [UnityTest, Timeout(1800000)] public IEnumerator FullCan_Client() { yield return Matrix(_net.Can.gameObject, "can", false, 20f); }
-        [UnityTest, Timeout(1800000)] public IEnumerator PouringCan_Host() { yield return Matrix(_net.Can.gameObject, "can", true, 20f, pour: true); }
-        [UnityTest, Timeout(1800000)] public IEnumerator PouringCan_Client() { yield return Matrix(_net.Can.gameObject, "can", false, 20f, pour: true); }
-        [UnityTest, Timeout(1800000)] public IEnumerator Wrench_Host() { yield return Matrix(_breakdowns.Wrench.gameObject, "wrench", true); }
-        [UnityTest, Timeout(1800000)] public IEnumerator Wrench_Client() { yield return Matrix(_breakdowns.Wrench.gameObject, "wrench", false); }
-        [UnityTest, Timeout(1800000)] public IEnumerator Extinguisher_Host() { yield return Matrix(_hazards.Extinguisher.gameObject, "extinguisher", true); }
-        [UnityTest, Timeout(1800000)] public IEnumerator Extinguisher_Client() { yield return Matrix(_hazards.Extinguisher.gameObject, "extinguisher", false); }
-        [UnityTest, Timeout(1800000)] public IEnumerator SpareBelt_Host() { yield return Matrix(_breakdowns.Belt.gameObject, "belt", true); }
-        [UnityTest, Timeout(1800000)] public IEnumerator SpareBelt_Client() { yield return Matrix(_breakdowns.Belt.gameObject, "belt", false); }
+        [UnityTest, Timeout(MatrixTimeoutMs)] public IEnumerator EmptyCan_Host() { yield return Matrix(_net.Can.gameObject, "can", true, 0f); }
+        [UnityTest, Timeout(MatrixTimeoutMs)] public IEnumerator EmptyCan_Client() { yield return Matrix(_net.Can.gameObject, "can", false, 0f); }
+        [UnityTest, Timeout(MatrixTimeoutMs)] public IEnumerator FullCan_Host() { yield return Matrix(_net.Can.gameObject, "can", true, 20f); }
+        [UnityTest, Timeout(MatrixTimeoutMs)] public IEnumerator FullCan_Client() { yield return Matrix(_net.Can.gameObject, "can", false, 20f); }
+        [UnityTest, Timeout(MatrixTimeoutMs)] public IEnumerator PouringCan_Host() { yield return Matrix(_net.Can.gameObject, "can", true, 20f, pour: true); }
+        [UnityTest, Timeout(MatrixTimeoutMs)] public IEnumerator PouringCan_Client() { yield return Matrix(_net.Can.gameObject, "can", false, 20f, pour: true); }
+        [UnityTest, Timeout(MatrixTimeoutMs)] public IEnumerator Wrench_Host() { yield return Matrix(_breakdowns.Wrench.gameObject, "wrench", true); }
+        [UnityTest, Timeout(MatrixTimeoutMs)] public IEnumerator Wrench_Client() { yield return Matrix(_breakdowns.Wrench.gameObject, "wrench", false); }
+        [UnityTest, Timeout(MatrixTimeoutMs)] public IEnumerator Extinguisher_Host() { yield return Matrix(_hazards.Extinguisher.gameObject, "extinguisher", true); }
+        [UnityTest, Timeout(MatrixTimeoutMs)] public IEnumerator Extinguisher_Client() { yield return Matrix(_hazards.Extinguisher.gameObject, "extinguisher", false); }
+        [UnityTest, Timeout(MatrixTimeoutMs)] public IEnumerator SpareBelt_Host() { yield return Matrix(_breakdowns.Belt.gameObject, "belt", true); }
+        [UnityTest, Timeout(MatrixTimeoutMs)] public IEnumerator SpareBelt_Client() { yield return Matrix(_breakdowns.Belt.gameObject, "belt", false); }
 
         // ---------- the plug: taken from a generator reel, carried away on its rope ----------
 
@@ -467,8 +484,8 @@ namespace PowerCutCrew.Tests.PlayMode
             Assert.IsEmpty(failures, $"holding the plug on the {role} blocked walking in {failures.Count} case(s):\n" + string.Join("\n", failures));
         }
 
-        [UnityTest, Timeout(1800000)] public IEnumerator Plug_Host() { yield return PlugCase(true); }
-        [UnityTest, Timeout(1800000)] public IEnumerator Plug_Client() { yield return PlugCase(false); }
+        [UnityTest, Timeout(MatrixTimeoutMs)] public IEnumerator Plug_Host() { yield return PlugCase(true); }
+        [UnityTest, Timeout(MatrixTimeoutMs)] public IEnumerator Plug_Client() { yield return PlugCase(false); }
     }
 }
 #endif

@@ -44,6 +44,8 @@ namespace PowerCutCrew.Cables
         public float PlugBackOffset = 0.15f;
         [Tooltip("The fresh coils of the third and fourth cable lie this far behind the generator (m), clear of the first two coils (Prompt 16, 1a).")]
         public float UpperCoilBehind = 3.2f;
+        [Tooltip("Decision C (Prompt 17): the rope of a cable somebody carries passes through loose items (cans, wrench, extinguisher, belts; held ones and ghosts too). A heavy can lying on the light rope pinned it and snapped it. Plugged, loose and snapped ropes still collide with items.")]
+        public bool HeldRopeIgnoresLooseItems = true;
         [Tooltip("When plugged, the rope is at least this much longer than the straight line from the outlet to the socket, so it sags (0.05 = 5 %).")]
         public float SlackFraction = 0.05f;
         [Tooltip("The rope can be lengthened to this many times its rest length to make that slack.")]
