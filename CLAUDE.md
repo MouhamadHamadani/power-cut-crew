@@ -18,10 +18,10 @@ Design knowledge base: `docs/DESIGN.md`. Networking details and the two-PC Steam
 - The cable soak (`StreetCableTests.Soak_CrossingPaths_TenSeedsEach`, 360 crossing paths, about 55 min) is skipped unless the command line has `-soak`:
   `-testFilter StreetCableTests.Soak -soak`. A pose-only test player must move a held item at walking pace (`MoveHand`): a grab from afar moves it in one step and flings what it passes.
 
-- Long runs (PlayMode is about 35 min, bot runs 18 min): keep the laptop plugged in and run `tools/stay-awake.ps1 -ProcessId <Unity pid>` next to them (it holds
-  `SetThreadExecutionState`, changes no power plan). A sleep mid-run fails client tests with a destroyed `NetPlayer` (Prompt 16 run C was a sleep, not a bug):
-  check `Get-WinEvent` Kernel-Power events before chasing such a failure. The helper cannot stop every sleep (Prompt 17: unplugged, the laptop slept 100 minutes
-  with it running and a test showed a 100-minute "timeout"): a run that spans a sleep does not count.
+- Long runs (full PlayMode is about 62 min, bot runs 18 min): keep the laptop plugged in, the lid open, and run `tools/stay-awake.ps1 -ProcessId <Unity pid>` next to them (it holds
+  `SetThreadExecutionState` with the system and display flags, so the screen stays on; it changes no power plan). This laptop has Modern Standby: with the system flag
+  alone the idle display-off still put it in standby and later hibernated it (Prompt 17, 01:18 to 09:49). A sleep mid-run fails client tests with a destroyed `NetPlayer`
+  (Prompt 16 run C was a sleep, not a bug): check `Get-WinEvent` Kernel-Power events (42, 107, 506) before chasing such a failure; a run that spans a sleep does not count.
 - An interrupted test run leaves `Assets/InitTestScene<guid>.unity` (+ `.meta`): git ignores them; `tools/clean-test-leftovers.ps1` deletes them.
 
 ```powershell

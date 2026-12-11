@@ -400,3 +400,23 @@ A first solo run is not counted: the machine slept during it (`peakFrameMs` 17,8
 - `hit_by_CableSegments`: the victim is a *held* cable, its holder standing; another carried cable drags its middle 5 m and more away (bodies at 12 and 21 m/s). The part 1c test covers a carried cable crossing *plugged* ones; across a held one it still snaps. Left as it is (Decision A, needs a human).
 - `rope_stretched_in_reach` (P2, outlet 1, 31 %): rope body 26 touches `Obstacle1` (the skip bin), body 27 is 4.6 m away by the holder: the rope was wrapped round the skip bin while the holder walked on. A real catch on a prop, not a rope snapping by itself; not changed.
 - Before Part 3, a snap with the plug past the rope's length could be labelled `hit_by_*` if a can had touched the rope in the last second; the past-reach check now comes first.
+
+## Prompt 17 part 4: bot runs after Decision C (Dec 11, 2026)
+
+Development build of `2bb7f54` (Decision C: the rope of a carried cable ignores loose items; built Dec 11, 01:15). Host + 3 bots `-netsim bad -verify`, host `-autostart`, `-shifts 5 -shiftseconds 150 -duration 1080`; L runs with a leaver (client 3 quits at 400 s) and a late joiner at about 500 s. Logs: `Builds/Windows/Logs/p17-*/` (the P16 comparison in `Builds/p16-perf/Logs/p17-perf-p16/`).
+
+| Run | Build | Host upload avg / peak (kbps) | Verify (core + extras) | Late joiner | Errors / exceptions | Snaps by cause (outlet) | Pop-outs by cause (outlet) |
+|---|---|---|---|---|---|---|---|
+| perf-p16 | P16 final, `-perflog -uncap` | 107.7 / 251.9 | 24 + 24 OK, 0 failed | | 0 / 0 | `hit_by_CableSegments` (0), `hit_by_Can` (0), `rope_stretched_in_reach` (0), `holder2_dragged_past_reach` (1) | `hit_by_Can` 5 (0: 3, 1: 2), `touched_by_player2` (0) |
+| **P4** | P17, `-perflog -uncap` | 101.4 / 293.1 | 24 + 24 OK, 0 failed | | 0 / 0 | `dragged_past_reach` 3 (0: 2, 1: 1) | `hit_by_Can` 4 (0), `hit_by_CableSegments` 2 (0, 1) |
+| L1 | P17, leaver + late joiner | 104.9 / 306.4 | 32 + 32 OK, 0 failed | 8 of 8 OK | 0 / 0 | `dragged_past_reach` (1), `touched_by_player3` (0) | `hit_by_Can` 8 (0: 3, 1: 5), `hit_by_Extinguisher` 2 (0), `hit_by_Wrench` (0), `hit_by_CableSegments` (0) |
+| L2 | P17, leaver + late joiner | 89.1 / 244.7 | 32 + 32 OK (1 on the re-check: shift timer 1.8 s apart), 0 failed | 8 of 8 OK | 0 / 0 | `dragged_past_reach` 2 (0) | `hit_by_Can` 2 (0, 1) |
+| L3 | P17, leaver + late joiner | 96.3 / 263.2 | 32 + 32 OK, 0 failed | 8 of 8 OK | 0 / 0 | `dragged_past_reach` 3 (0: 1, 1: 2), `rope_stretched_in_reach` (0: the rope caught on the generator, body 2 touching it, body 3 2.6 m away) | `hit_by_Can` 4 (0: 2, 1: 2), `hit_by_Extinguisher` (0) |
+| S1 | P17, `-solo -host -bot -autostart` | (no clients) | | | 0 / 0, 5 shifts | `holder0_dragged_past_reach` (0) | none |
+
+- **Snaps after the rule:** no `hit_by_Can` / `hit_by_Extinguisher` snap in five P17 runs (P16 Part 3: 3 to 4 per run). What is left is bots walking past the rope's length, a rope caught on a prop, and once a player. Pop-outs by thrown items stay: plugged cables still collide with items, by design.
+- **Host frame cost** (`-perflog -uncap`, same config, same day, 107 samples of 10 s each): CPU main thread 18.67 ms (P16) and 18.62 ms (P17). The rule costs nothing measurable.
+- **`count_snaps` in the json counts the sabotage event's cut too** (`CableNet`, `NetMetrics.Count("snaps")` on a cut): one more than the `SNAPPED` lines when the Sabotage event ran.
+- **B2's late-join failure** (Prompt 16, `[Verify] FAIL client 3: ... item 4: client v4 holder 18446744073709551615, host latest v6 (known=True current=False)`) did not come back in L1 to L3 (24 of 24 late-joiner checks OK). Nothing was changed for it: not reproduced, not fixed.
+- **Host log size:** 85 MB (P16) to 2 to 3 MB (P17): the `[Move] blocked by` lines are now at most one per blocker per second.
+- Runs that do not count: `p17-perf-p16-slept` (the laptop slept 01:18 to 09:49 during it) and `p17-P4-stopped` (stopped for the stay-awake fix).
